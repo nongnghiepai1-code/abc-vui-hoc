@@ -183,19 +183,22 @@ function charSVG(a, ex, size, o){
   s += chTop(a.top, tc);
   s += chArms(E.arms, skin, a.top===4 ? '#3B8BFF' : tc);
   s += `</g>`;
-  s += chHairBack(a.hair, hc);
-  s += `<g class="head ${o.photo?'hd-'+ex:''}"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
   if (o.photo){
     const id = 'fc'+Math.random().toString(36).slice(2,8);
-    s += `<clipPath id="${id}"><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}"/></clipPath><image href="${o.photo}" x="${100-rx}" y="${92-ry}" width="${rx*2}" height="${ry*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-width="3"/>`;
-    if (ex==='sad'||ex==='worried') s += `<path d="M60 70 Q100 52 140 70" fill="none" stroke="#00000022" stroke-width="10"/>`;
-  }
-  if (!o.photo && E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
-  if (!o.photo && a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
-  if (!o.photo) s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
+    s += `<g class="head hd-${ex}"><rect x="90" y="124" width="20" height="16" rx="6" fill="${skin}"/><clipPath id="${id}"><circle cx="100" cy="86" r="50"/></clipPath><circle cx="100" cy="86" r="53" fill="#fff"/><image href="${o.photo}" x="50" y="36" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
+    if (ex==='sad'||ex==='worried') s += `<path d="M56 60 Q100 40 144 60" fill="none" stroke="#00000022" stroke-width="10" clip-path="url(#${id})"/>`;
+    if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
+    s += `</g>`;
+  } else {
+  s += chHairBack(a.hair, hc);
+  s += `<g class="head ${o.photo?'hd-'+ex:''}"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  if (E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
+  if (a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
+  s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
   s += chHairFront(a.hair, hc);
   s += chAcc(a.acc);
   s += `</g>`;
+  }
   s += chVehicleFront(a.veh);
   s += chFx(E.fx);
   return s + `</svg>`;

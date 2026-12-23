@@ -118,7 +118,7 @@ function handlePhoto(file, tab){
       const c = document.createElement('canvas'); c.width = c.height = 160;
       const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
       c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);
-      a.photo = c.toDataURL('image/jpeg', .75); save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('wink'),80);
+      a.photo = c.toDataURL('image/jpeg', .75); a.avatar.useFace = true; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('wink'),80);
     };
     img.src = fr.result;
   };
@@ -148,7 +148,7 @@ function avatarScreen(tab){
       h('p',{class:'mute'}, 'Chọn ảnh của bạn, ảnh sẽ hiện thành hình tròn cạnh nhân vật và trên bảng xếp hạng. Thêm sticker hài hước nếu thích.'),
       a.photo ? htmlEl(photoHTML(a, 110)) : null,
       a.photo ? h('button',{class:'optbtn'+(a.avatar.useFace?' on':''),onclick:()=>{ a.avatar.useFace=!a.avatar.useFace; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('happy'),60); }}, a.avatar.useFace ? '✅ Đang dùng ảnh thật làm khuôn mặt nhân vật' : '🙂 Dùng ảnh thật làm khuôn mặt nhân vật') : null,
-      a.avatar.useFace ? h('p',{class:'mute',style:'font-size:14px'},'Mẹo: chụp gần mặt, nhìn thẳng, đủ sáng để ảnh trong khung tròn đẹp nhất. Cảm xúc sẽ thể hiện qua dáng người, hiệu ứng và âm thanh.') : null,
+      a.avatar.useFace ? h('p',{class:'mute',style:'font-size:14px'},'Ảnh thay luôn phần đầu của nhân vật, vừa khít khung tròn. Mẹo: chụp gần mặt, nhìn thẳng, đủ sáng. Cảm xúc thể hiện qua dáng người, hiệu ứng và âm thanh.') : null,
       h('label',{class:'btn soft filebtn'}, '📷 Chọn ảnh', h('input',{type:'file',accept:'image/*',id:'phfile',onchange:e=>handlePhoto(e.target.files[0],tab)})),
       a.photo ? h('div',{class:'optgrid'}, PHOTO_FX.map(([k,l])=>h('button',{class:'optbtn'+(sel===k?' on':''),onclick:()=>{ a.photoFx=k; save(); cloudSync(); avatarScreen(tab); }}, l))) : null,
       a.photo ? h('button',{class:'btn soft',onclick:()=>{ a.photo=''; a.photoFx='none'; save(); cloudSync(); avatarScreen(tab); }},'Xóa ảnh') : null
