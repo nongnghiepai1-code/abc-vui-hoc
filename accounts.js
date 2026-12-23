@@ -147,6 +147,8 @@ function avatarScreen(tab){
     body = [
       h('p',{class:'mute'}, 'Chọn ảnh của bạn, ảnh sẽ hiện thành hình tròn cạnh nhân vật và trên bảng xếp hạng. Thêm sticker hài hước nếu thích.'),
       a.photo ? htmlEl(photoHTML(a, 110)) : null,
+      a.photo ? h('button',{class:'optbtn'+(a.avatar.useFace?' on':''),onclick:()=>{ a.avatar.useFace=!a.avatar.useFace; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('happy'),60); }}, a.avatar.useFace ? '✅ Đang dùng ảnh thật làm khuôn mặt nhân vật' : '🙂 Dùng ảnh thật làm khuôn mặt nhân vật') : null,
+      a.avatar.useFace ? h('p',{class:'mute',style:'font-size:14px'},'Mẹo: chụp gần mặt, nhìn thẳng, đủ sáng để ảnh trong khung tròn đẹp nhất. Cảm xúc sẽ thể hiện qua dáng người, hiệu ứng và âm thanh.') : null,
       h('label',{class:'btn soft filebtn'}, '📷 Chọn ảnh', h('input',{type:'file',accept:'image/*',id:'phfile',onchange:e=>handlePhoto(e.target.files[0],tab)})),
       a.photo ? h('div',{class:'optgrid'}, PHOTO_FX.map(([k,l])=>h('button',{class:'optbtn'+(sel===k?' on':''),onclick:()=>{ a.photoFx=k; save(); cloudSync(); avatarScreen(tab); }}, l))) : null,
       a.photo ? h('button',{class:'btn soft',onclick:()=>{ a.photo=''; a.photoFx='none'; save(); cloudSync(); avatarScreen(tab); }},'Xóa ảnh') : null

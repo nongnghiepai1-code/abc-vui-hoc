@@ -184,10 +184,15 @@ function charSVG(a, ex, size, o){
   s += chArms(E.arms, skin, a.top===4 ? '#3B8BFF' : tc);
   s += `</g>`;
   s += chHairBack(a.hair, hc);
-  s += `<g class="head"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
-  if (E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
-  if (a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
-  s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
+  s += `<g class="head ${o.photo?'hd-'+ex:''}"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  if (o.photo){
+    const id = 'fc'+Math.random().toString(36).slice(2,8);
+    s += `<clipPath id="${id}"><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}"/></clipPath><image href="${o.photo}" x="${100-rx}" y="${92-ry}" width="${rx*2}" height="${ry*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="none" stroke="#fff" stroke-width="3"/>`;
+    if (ex==='sad'||ex==='worried') s += `<path d="M60 70 Q100 52 140 70" fill="none" stroke="#00000022" stroke-width="10"/>`;
+  }
+  if (!o.photo && E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
+  if (!o.photo && a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
+  if (!o.photo) s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
   s += chHairFront(a.hair, hc);
   s += chAcc(a.acc);
   s += `</g>`;
@@ -215,9 +220,10 @@ function photoHTML(acc, size){
   return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
+const faceOpt = acc => (acc.avatar && acc.avatar.useFace && acc.photo) ? {photo:acc.photo} : {};
 function avatarHTML(acc, ex, size, live){
-  const badge = acc.photo ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
-  return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size)}${badge}</div>`;
+  const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
+  return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;
 }
 
 /* ---------- character voice (synthesized, pitch is per character) ---------- */
@@ -254,7 +260,7 @@ function react(ex, quiet){
   document.querySelectorAll('[data-live]').forEach(el=>{
     const size = +el.dataset.size || 100; const svgWrap = el;
     const old = el.querySelector('svg'); if (!old) return;
-    const tmp = document.createElement('div'); tmp.innerHTML = charSVG(acc.avatar, ex, size); old.replaceWith(tmp.firstChild);
+    const tmp = document.createElement('div'); tmp.innerHTML = charSVG(acc.avatar, ex, size, faceOpt(acc)); old.replaceWith(tmp.firstChild);
     el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
   });
   if (!quiet) charVoice(ex, CH_VOICE[acc.avatar.voice==null?1:acc.avatar.voice]);
