@@ -155,112 +155,28 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 <div id="app"></div>
 <script>
 'use strict';
-/* ============ Data ============ */
-const art = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
-const TEMPL = {
-  see: w => `I see ${art(w)} ${w}.`,
-  color: w => `It is ${w}.`,
-  num: w => `This is number ${w}.`,
-  my: w => `This is my ${w}.`
-};
-const G1_RAW = [
-  {n:'Con vật', i:'🐾', t:'see', w:[['cat','con mèo','🐱'],['dog','con chó','🐶'],['bird','con chim','🐦'],['fish','con cá','🐟'],['duck','con vịt','🦆'],['cow','con bò','🐮'],['pig','con heo','🐷'],['frog','con ếch','🐸']]},
-  {n:'Màu sắc', i:'🌈', t:'color', w:[['red','màu đỏ','❤️'],['blue','màu xanh dương','💙'],['green','màu xanh lá','💚'],['yellow','màu vàng','💛'],['orange','màu cam','🧡'],['purple','màu tím','💜'],['black','màu đen','🖤'],['white','màu trắng','🤍']]},
-  {n:'Số đếm', i:'🔢', t:'num', w:[['one','số 1','1️⃣'],['two','số 2','2️⃣'],['three','số 3','3️⃣'],['four','số 4','4️⃣'],['five','số 5','5️⃣'],['six','số 6','6️⃣'],['seven','số 7','7️⃣'],['eight','số 8','8️⃣'],['nine','số 9','9️⃣'],['ten','số 10','🔟']]},
-  {n:'Trái cây', i:'🍎', t:'see', w:[['apple','quả táo','🍎'],['banana','quả chuối','🍌'],['mango','quả xoài','🥭'],['grape','quả nho','🍇'],['lemon','quả chanh','🍋'],['pear','quả lê','🍐'],['strawberry','quả dâu','🍓'],['watermelon','quả dưa hấu','🍉']]},
-  {n:'Gia đình & cơ thể', i:'👨‍👩‍👧', t:'my', w:[['mom','mẹ','👩'],['dad','bố','👨'],['baby','em bé','👶'],['brother','anh/em trai','👦'],['sister','chị/em gái','👧'],['hand','bàn tay','✋'],['eye','con mắt','👁️'],['nose','cái mũi','👃'],['ear','cái tai','👂'],['mouth','cái miệng','👄']]},
-  {n:'Đồ vật quanh em', i:'🎒', t:'see', w:[['ball','quả bóng','⚽'],['book','quyển sách','📖'],['bag','cái cặp','🎒'],['pen','cái bút','🖊️'],['car','xe hơi','🚗'],['bus','xe buýt','🚌'],['sun','mặt trời','☀️'],['moon','mặt trăng','🌙'],['star','ngôi sao','⭐'],['tree','cái cây','🌳'],['house','ngôi nhà','🏠']]}
-];
-const G7_RAW = [
-  {n:'Sở thích', i:'🎨', w:[
-    ['hobby','sở thích','Reading is my favourite hobby.','Đọc sách là sở thích yêu thích nhất của tớ.'],
-    ['collect','sưu tầm','I like to collect old coins.','Tớ thích sưu tầm tiền xu cũ.'],
-    ['cycling','đạp xe','Cycling is good for your legs.','Đạp xe tốt cho đôi chân của bạn.'],
-    ['gardening','làm vườn','My grandma loves gardening.','Bà tớ rất thích làm vườn.'],
-    ['pottery','làm gốm','We made a bowl in pottery class.','Chúng tớ làm một cái bát trong giờ làm gốm.'],
-    ['painting','vẽ tranh','Her painting is on the wall.','Bức tranh của cô ấy treo trên tường.'],
-    ['board game','trò chơi cờ bàn','We play a board game on Sundays.','Chúng tớ chơi một trò chơi cờ bàn vào Chủ nhật.'],
-    ['creative','sáng tạo','He is a creative boy.','Cậu ấy là một cậu bé sáng tạo.']]},
-  {n:'Sống khỏe', i:'🥦', w:[
-    ['healthy','khỏe mạnh','Eat healthy food every day.','Hãy ăn thức ăn lành mạnh mỗi ngày.'],
-    ['vegetable','rau củ','Eat one vegetable at every meal.','Hãy ăn một món rau ở mỗi bữa.'],
-    ['exercise','tập thể dục','I exercise for thirty minutes every morning.','Tớ tập thể dục ba mươi phút mỗi sáng.'],
-    ['sleep','ngủ','Children need to sleep nine hours.','Trẻ em cần ngủ chín tiếng.'],
-    ['junk food','đồ ăn vặt, đồ ăn nhanh','Do not eat too much junk food.','Đừng ăn quá nhiều đồ ăn vặt.'],
-    ['energy','năng lượng','Fruit gives you a lot of energy.','Trái cây cho bạn nhiều năng lượng.'],
-    ['balanced','cân bằng','A balanced diet is important.','Chế độ ăn cân bằng rất quan trọng.'],
-    ['habit','thói quen','Brushing your teeth is a good habit.','Đánh răng là một thói quen tốt.']]},
-  {n:'Cộng đồng', i:'🤝', w:[
-    ['volunteer','tình nguyện viên','My sister is a volunteer at the library.','Chị tớ là tình nguyện viên ở thư viện.'],
-    ['donate','quyên góp','We donate old books to the school.','Chúng tớ quyên góp sách cũ cho trường.'],
-    ['recycle','tái chế','Please recycle your plastic bottles.','Hãy tái chế chai nhựa của bạn.'],
-    ['clean up','dọn dẹp','We clean up the park on Saturday.','Chúng tớ dọn dẹp công viên vào thứ Bảy.'],
-    ['community','cộng đồng','Our community is very friendly.','Cộng đồng của chúng tớ rất thân thiện.'],
-    ['neighbour','hàng xóm','My neighbour has a small dog.','Hàng xóm của tớ có một chú chó nhỏ.'],
-    ['charity','từ thiện','They raise money for charity.','Họ gây quỹ từ thiện.'],
-    ['support','hỗ trợ, giúp đỡ','Good friends support each other.','Bạn tốt luôn giúp đỡ nhau.']]},
-  {n:'Âm nhạc & nghệ thuật', i:'🎵', w:[
-    ['musician','nhạc sĩ','The musician plays the guitar.','Nhạc sĩ chơi đàn ghi-ta.'],
-    ['perform','biểu diễn','They perform on the stage.','Họ biểu diễn trên sân khấu.'],
-    ['concert','buổi hòa nhạc','We went to a concert last night.','Tối qua chúng tớ đi xem hòa nhạc.'],
-    ['instrument','nhạc cụ','The piano is my favourite instrument.','Đàn piano là nhạc cụ tớ thích nhất.'],
-    ['puppet','con rối','The puppet show was funny.','Buổi diễn múa rối rất vui.'],
-    ['theatre','nhà hát','There is a new theatre in my city.','Có một nhà hát mới ở thành phố của tớ.'],
-    ['audience','khán giả','The audience clapped loudly.','Khán giả vỗ tay thật to.'],
-    ['talented','có tài năng','She is a talented singer.','Cô ấy là một ca sĩ tài năng.']]},
-  {n:'Ẩm thực', i:'🍜', w:[
-    ['ingredient','nguyên liệu','Rice is the main ingredient.','Gạo là nguyên liệu chính.'],
-    ['recipe','công thức nấu ăn','This recipe is easy to follow.','Công thức này rất dễ làm theo.'],
-    ['delicious','ngon','The soup is delicious.','Món súp rất ngon.'],
-    ['fry','chiên, rán','First, fry the eggs.','Đầu tiên, hãy chiên trứng.'],
-    ['boil','luộc, đun sôi','Boil the water for five minutes.','Đun sôi nước trong năm phút.'],
-    ['slice','thái lát','Slice the tomatoes thinly.','Thái cà chua thành lát mỏng.'],
-    ['sauce','nước sốt, nước chấm','I like chilli sauce with noodles.','Tớ thích ăn mì với sốt ớt.'],
-    ['bowl','bát, tô','He eats a bowl of noodles.','Cậu ấy ăn một tô mì.']]},
-  {n:'Giao thông', i:'🚦', w:[
-    ['traffic','giao thông','There is a lot of traffic in the morning.','Buổi sáng có rất nhiều xe cộ.'],
-    ['pavement','vỉa hè','Walk on the pavement.','Hãy đi trên vỉa hè.'],
-    ['helmet','mũ bảo hiểm','Always wear a helmet.','Luôn đội mũ bảo hiểm.'],
-    ['zebra crossing','vạch qua đường','Use the zebra crossing to cross the road.','Dùng vạch qua đường để sang đường.'],
-    ['traffic light','đèn giao thông','Stop at the red traffic light.','Dừng lại ở đèn giao thông màu đỏ.'],
-    ['dangerous','nguy hiểm','It is dangerous to run across the road.','Chạy băng qua đường rất nguy hiểm.'],
-    ['rule','quy tắc','We must follow the road rule.','Chúng ta phải tuân theo quy tắc giao thông.'],
-    ['careful','cẩn thận','Be careful when you cross the street.','Hãy cẩn thận khi qua đường.']]},
-  {n:'Lễ hội', i:'🏮', w:[
-    ['festival','lễ hội','Tet is the biggest festival in Viet Nam.','Tết là lễ hội lớn nhất ở Việt Nam.'],
-    ['lantern','đèn lồng','The children carry a lantern.','Bọn trẻ cầm một chiếc đèn lồng.'],
-    ['parade','cuộc diễu hành','We watched the parade in the street.','Chúng tớ xem cuộc diễu hành trên phố.'],
-    ['costume','trang phục','She wears a beautiful costume.','Cô ấy mặc một bộ trang phục đẹp.'],
-    ['firework','pháo hoa','The firework lit up the sky.','Pháo hoa thắp sáng bầu trời.'],
-    ['celebrate','ăn mừng, kỷ niệm','We celebrate Tet with our family.','Chúng tớ đón Tết cùng gia đình.'],
-    ['tradition','truyền thống','Making banh chung is a tradition.','Gói bánh chưng là một truyền thống.'],
-    ['special','đặc biệt','Tet is a special time.','Tết là một dịp đặc biệt.']]},
-  {n:'Rô-bốt & tương lai', i:'🤖', w:[
-    ['robot','người máy','The robot can clean the house.','Rô-bốt có thể dọn nhà.'],
-    ['invent','phát minh','Scientists invent new things.','Các nhà khoa học phát minh ra những thứ mới.'],
-    ['technology','công nghệ','Technology makes life easier.','Công nghệ giúp cuộc sống dễ dàng hơn.'],
-    ['future','tương lai','In the future, cars will fly.','Trong tương lai, ô tô sẽ biết bay.'],
-    ['machine','máy móc','This machine washes clothes.','Chiếc máy này giặt quần áo.'],
-    ['smart','thông minh','My phone is very smart.','Điện thoại của tớ rất thông minh.'],
-    ['space','không gian, vũ trụ','Astronauts travel into space.','Phi hành gia du hành vào vũ trụ.'],
-    ['discover','khám phá','Scientists discover new planets.','Các nhà khoa học khám phá ra những hành tinh mới.']]}
-];
-const WORDS = {1:[], 7:[]}, UNITS = {1:[], 7:[]};
-G1_RAW.forEach((u,ui)=>{ UNITS[1].push({n:u.n,i:u.i}); u.w.forEach(([en,vi,em])=>WORDS[1].push({id:'1-'+en,en,vi,em,u:ui,s:TEMPL[u.t](en),sv:''})); });
-G7_RAW.forEach((u,ui)=>{ UNITS[7].push({n:u.n,i:u.i}); u.w.forEach(([en,vi,s,sv])=>WORDS[7].push({id:'7-'+en,en,vi,em:'',u:ui,s,sv})); });
-const ALPHA = [['A','apple','🍎'],['B','ball','⚽'],['C','cat','🐱'],['D','dog','🐶'],['E','egg','🥚'],['F','fish','🐟'],['G','grape','🍇'],['H','house','🏠'],['I','ice cream','🍦'],['J','juice','🧃'],['K','kite','🪁'],['L','lemon','🍋'],['M','moon','🌙'],['N','nose','👃'],['O','orange','🍊'],['P','pig','🐷'],['Q','queen','👑'],['R','rabbit','🐰'],['S','sun','☀️'],['T','tree','🌳'],['U','umbrella','☂️'],['V','van','🚐'],['W','watermelon','🍉'],['X','box','📦'],['Y','yellow','💛'],['Z','zebra','🦓']];
-const MINIMAL = [
-  ['think','sink','"th": đặt đầu lưỡi giữa hai hàm răng rồi thổi nhẹ. "s": lưỡi nằm sau răng, không thò ra.'],
-  ['ship','sheep','"ship" ngắn và nhanh, "sheep" kéo dài âm "ii".'],
-  ['bed','bad','"bad" mở miệng rộng hơn, giống như đang cười.'],
-  ['light','like','Âm cuối: "t" dứt khoát, "k" bật từ cổ họng.'],
-  ['price','prize','Âm cuối "s" nhẹ như tiếng rít, "z" rung ở cổ họng.'],
-  ['walk','walked','Từ "walked" có âm "t" cuối. Đừng bỏ nhé!']
-];
-const STEPS = {
-  1:[['learn','Làm quen','👀'],['listen','Nghe & chọn','👂'],['match','Ghép đôi','🧩'],['spell','Xếp chữ','🔤'],['phonics','Chữ cái đầu','🅰️']],
-  7:[['learn','Làm quen','👀'],['listen','Nghe & chọn','👂'],['match','Ghép đôi','🧩'],['order','Xếp câu','🧱'],['fill','Điền từ','✍️']]
-};
+/* ============ Content (loaded from content/g1.json and content/g7.json) ============ */
+const WORDS = {1:[], 7:[]}, UNITS = {1:[], 7:[]}, CHALL = [], CV = {};
+let ALPHA = [], MINIMAL = [];
+const BASE = {1:['learn','listen','match','spell','phonics'], 7:['learn','listen','match','order','fill']};
+const STEP_INFO = {learn:['Làm quen','👀'], listen:['Nghe & chọn','👂'], match:['Ghép đôi','🧩'], spell:['Xếp chữ','🔤'], phonics:['Chữ cái đầu','🅰️'], order:['Xếp câu','🧱'], fill:['Điền từ','✍️'], sentpic:['Nghe cả câu','🎧'], challenge:['Thử thách','🚀']};
+async function loadContent(){
+  for (const g of [1,7]){
+    const c = await fetch('content/g'+g+'.json').then(r=>{ if(!r.ok) throw new Error('content'); return r.json(); });
+    CV[g] = c;
+    c.units.forEach((u,ui)=>{ UNITS[g].push({n:u.n,nv:u.nv,i:u.i}); u.w.forEach(w=>WORDS[g].push({id:g+'-'+w.en,en:w.en,vi:w.vi,em:w.em,u:ui,s:w.s,sv:w.sv})); });
+    if (g===1) ALPHA = c.alpha; else { MINIMAL = c.minimal; c.chall.forEach(q=>CHALL.push(q)); }
+  }
+}
+function migrate(){
+  for (const g of ['1','7']){
+    const p = S.profiles[g], known = new Set(WORDS[g].map(w=>w.id));
+    p.seen = p.seen.filter(id=>known.has(id));
+    Object.keys(p.box).forEach(id=>{ if(!known.has(id)) delete p.box[id]; });
+    if (p.mission && p.mission.ids.some(id=>!known.has(id))) p.mission = null;
+  }
+  save();
+}
 const STICKERS = ['🦄','🚀','🐳','🍀','🎈','🦊','🌈','🐙','🎸','🍩','🦋','🏆','🐯','🌻','🛸','🐧'];
 const MASCOT = {1:{e:'🐻',n:'Gấu Bun'}, 7:{e:'🤖',n:'Robot Kai'}};
 
@@ -426,7 +342,7 @@ function profileScreen(){
 }
 function missionToday(){
   const p = P(), t = TODAY();
-  if (p.mission && p.mission.date === t) return p.mission;
+  if (p.mission && p.mission.date === t){ if (!p.mission.keys) p.mission.keys = BASE[cur].slice(); return p.mission; }
   if (p.mission && !p.mission.done) p.seen = p.seen.filter(id => !p.mission.newIds.includes(id));
   const all = WORDS[cur], dn = dayNum(t), N = cur==='1' ? 4 : 5;
   const fresh = all.filter(w=>!p.seen.includes(w.id)).slice(0,N);
@@ -434,12 +350,13 @@ function missionToday(){
   const ids = [...fresh, ...rev];
   if (ids.length < 5) ids.push(...shuffle(all.filter(w=>!ids.includes(w))).slice(0, 6-ids.length));
   fresh.forEach(w=>p.seen.push(w.id));
-  p.mission = {date:t, step:0, newIds:fresh.map(w=>w.id), ids:ids.map(w=>w.id), stars:[], done:false};
+  const keys = BASE[cur].slice(); if (p.days.length % 3 === 2) keys.push(cur==='1' ? 'sentpic' : 'challenge');
+  p.mission = {date:t, step:0, keys, newIds:fresh.map(w=>w.id), ids:ids.map(w=>w.id), stars:[], done:false};
   save(); return p.mission;
 }
 const byId = id => WORDS[cur].find(w=>w.id===id);
 function home(){
-  const p = P(), m = missionToday(), steps = STEPS[cur], mc = MASCOT[cur];
+  const p = P(), m = missionToday(), steps = m.keys.map(k=>[k,...STEP_INFO[k]]), mc = MASCOT[cur];
   const done = m.done, vk = m.done ? 'home_done' : m.step===0 ? 'home_new' : 'home_cont';
   setTimeout(()=>playSeq([Vv(vk)]),350);
   const msg = done ? 'Hôm nay '+p.name+' đã xong nhiệm vụ rồi. Hẹn mai nhé!' : m.step===0 ? 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.' : 'Còn '+(steps.length-m.step)+' bước nữa là xong!';
@@ -453,6 +370,7 @@ function home(){
       h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊')),
     h('div',{class:'card'},
       h('h2',{}, done ? 'Nhiệm vụ hôm nay: xong ✓' : 'Nhiệm vụ hôm nay'),
+      m.newIds.length ? h('div',{class:'mute',style:'font-size:15px'}, 'Bài hôm nay: '+UNITS[cur][byId(m.newIds[0]).u].n) : null,
       h('div',{class:'steps'}, steps.map((s,i)=>h('div',{class:'step '+(i<m.step||done?'done':i===m.step?'now':'')}, h('span',{class:'e'}, i<m.step||done?'✅':s[2]), s[1]))),
       h('button',{class:'btn block'+(done?' soft':''), onclick:()=>{ done ? freePlay() : runMission(); }}, done ? 'Chơi thêm một chút' : m.step===0 ? '▶ Bắt đầu' : '▶ Tiếp tục')),
     h('div',{class:'stats'},
@@ -480,7 +398,7 @@ function resultScreen(r, ctx){
   const st = starsFor(r), p = P();
   p.stars += st; save(); sfx('star'); setTimeout(burst,100);
   const lines = {3:'Tuyệt vời, '+p.name+'! Làm rất giỏi!',2:'Giỏi lắm, '+p.name+'! Sắp hoàn hảo rồi.',1:p.name+' đã cố gắng rất tốt! Mai mình gặp lại những từ này nhé.'};
-  const next = ctx.mission ? (STEPS[cur].length > P().mission.step+1 ? 'Bước tiếp theo →' : 'Hoàn thành nhiệm vụ 🎉') : 'Chơi lại';
+  const next = ctx.mission ? (P().mission.keys.length > P().mission.step+1 ? 'Bước tiếp theo →' : 'Hoàn thành nhiệm vụ 🎉') : 'Chơi lại';
   mount(h('div',{class:'screen result'},
     h('div',{class:'mascot pop'}, MASCOT[cur].e),
     h('div',{class:'stars pop'}, [1,2,3].map(i=>h('span',{class:i<=st?'':'off'},'⭐'))),
@@ -492,7 +410,7 @@ function resultScreen(r, ctx){
 }
 function afterStep(st){
   const p = P(), m = p.mission; m.stars.push(st); m.step++; save();
-  if (m.step >= STEPS[cur].length) return missionDone();
+  if (m.step >= m.keys.length) return missionDone();
   home();
 }
 function missionDone(){
@@ -518,18 +436,18 @@ function missionDone(){
 
 /* ----- mission runner ----- */
 function runMission(){
-  const m = P().mission, key = STEPS[cur][m.step][0];
+  const m = P().mission, key = m.keys[m.step];
   const ids = m.ids.map(byId);
   const pool = key==='learn' ? (m.newIds.length ? m.newIds.map(byId) : ids.slice(0,5)) : ids;
   launch(key, pool, {mission:true});
 }
 function launch(key, pool, ctx){
   const fin = r => resultScreen(r, ctx);
-  ({learn:gLearn, listen:gListen, match:gMatch, spell:gSpell, phonics:gPhonics, order:gOrder, fill:gFill})[key](pool, fin);
+  ({learn:gLearn, listen:gListen, match:gMatch, spell:gSpell, phonics:gPhonics, order:gOrder, fill:gFill, sentpic:gSentPic, challenge:gChallenge})[key](pool, fin);
 }
 const GAMES = {
-  1:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['spell','🔤','Xếp chữ'],['phonics','🅰️','Chữ cái đầu']],
-  7:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['order','🧱','Xếp câu'],['fill','✍️','Điền từ']]
+  1:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['spell','🔤','Xếp chữ'],['phonics','🅰️','Chữ cái đầu'],['sentpic','🎧','Nghe cả câu']],
+  7:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['order','🧱','Xếp câu'],['fill','✍️','Điền từ'],['challenge','🚀','Thử thách nâng cao']]
 };
 function freePlay(){
   if (cur==='1') setTimeout(()=>playSeq([Vv('freeplay')]),350);
@@ -712,7 +630,7 @@ function gFill(pool, fin){
     if (i >= qs.length) return fin({right,total:qs.length});
     F.prog(i); const w = qs[i]; const rx = new RegExp('\\b'+w.en+'\\b','i');
     const parts = w.s.split(rx);
-    const others = shuffle(WORDS[cur].filter(x=>x.id!==w.id && x.u===w.u)).slice(0,2);
+    const others = shuffle(WORDS[cur].filter(x=>x.id!==w.id && x.u!==w.u)).slice(0,2);
     const opts = shuffle([w,...others]); let tries = 0, locked = false; const msg = h('div',{class:'msg'});
     const blank = h('span',{class:'blank'}, '\u00A0\u00A0\u00A0\u00A0');
     const btns = opts.map(o=>h('button',{class:'opt',onclick:e=>{
@@ -730,13 +648,61 @@ function gFill(pool, fin){
   q();
 }
 
+
+function gSentPic(pool, fin){
+  const qs = shuffle(pool.filter(w=>w.em)).slice(0,5); let i=0, right=0; const F = frame('Nghe cả câu', qs.length, 'sentpic');
+  function q(){
+    if (i >= qs.length) return fin({right,total:qs.length});
+    F.prog(i); const w = qs[i];
+    const others = shuffle(WORDS[cur].filter(x=>x.em && x.id!==w.id && x.em!==w.em)).slice(0,2);
+    const opts = shuffle([w,...others]); let tries = 0, locked = false; const msg = h('div',{class:'msg'});
+    const btns = opts.map(o=>h('button',{class:'opt',onclick:e=>{
+      if (locked) return; const b = e.currentTarget;
+      if (o.id===w.id){ if(!tries){right++;mark(w.id,true);} b.classList.add('right'); msg.textContent = w.s; locked = true; sfx('ok'); playSeq([E(w.s),praise()]); setTimeout(()=>{i++;q();},3800); }
+      else { tries++; if (tries===1) mark(w.id,false); b.classList.add('wrong'); sfx('soft');
+        if (tries>=2){ locked = true; btns[opts.indexOf(w)].classList.add('right'); msg.textContent = w.s; playSeq([Vv('reveal'),E(w.s)]); setTimeout(()=>{i++;q();},4600); }
+        else { msg.textContent = 'Nghe lại cả câu rồi thử nhé!'; playSeq([Vv('retry')]); } }
+    }}, o.em));
+    F.stage.replaceChildren(h('div',{class:'prompt'}, h('button',{class:'speak','aria-label':'Nghe câu',onclick:()=>say(w.s)},'🔊'), h('button',{class:'btn soft',onclick:()=>say(w.s,true)},'🐢 Nghe chậm')),
+      h('div',{class:'opts pic'}, btns), msg);
+    setTimeout(()=>{ if (i===0) playSeq([Vv('sentpic'),E(w.s)]); else say(w.s); },250);
+  }
+  q();
+}
+function gChallenge(pool, fin){
+  const maxU = Math.max(0, ...pool.map(w=>w.u));
+  const avail = CHALL.filter(c=>c.u<=maxU);
+  const qs = shuffle(avail.length ? avail : CHALL).slice(0,4); let i=0, right=0; const F = frame('Thử thách nâng cao', qs.length);
+  function q(){
+    if (i >= qs.length) return fin({right,total:qs.length});
+    F.prog(i); const c = qs[i], full = c.t==='r' ? c.ctx : c.q.replace('___', c.o[0]);
+    const opts = shuffle(c.o.map((t,k)=>({t,ok:k===0}))); let tries = 0, locked = false; const msg = h('div',{class:'msg'});
+    const blank = h('span',{class:'blank'}, '\u00A0\u00A0\u00A0\u00A0');
+    const parts = c.q.split('___');
+    const next = ms => setTimeout(()=>{ i++; q(); }, ms);
+    const btns = opts.map(o=>h('button',{class:'opt',onclick:e=>{
+      if (locked) return; const b = e.currentTarget;
+      if (o.ok){ if(!tries) right++; b.classList.add('right'); blank.textContent = o.t; msg.textContent = 'Chính xác! '+c.why; locked = true; sfx('ok'); playSeq([E(full),praise()]); next(5200); }
+      else { tries++; b.classList.add('wrong'); sfx('soft');
+        if (tries>=2){ locked = true; btns[opts.findIndex(x=>x.ok)].classList.add('right'); blank.textContent = c.o[0]; msg.textContent = 'Đáp án: '+c.o[0]+'. '+c.why; playSeq([E(full)]); next(6000); }
+        else { msg.textContent = 'Chưa đúng. Đọc kỹ lại và thử nữa nhé!'; playSeq([Vv('retry')]); } }
+    }}, o.t));
+    F.stage.replaceChildren(
+      c.t==='r' ? h('div',{class:'sent'}, h('div',{class:'t'}, c.ctx), h('button',{class:'mini','aria-label':'Nghe đoạn văn',onclick:()=>say(c.ctx)},'🔊')) : null,
+      h('div',{class:'sentbig',style:c.t==='r'?'font-size:24px':''}, c.t==='r' ? c.q : [parts[0], blank, parts[1]||'']),
+      h('div',{class:'opts'}, btns), msg);
+    if (i===0) setTimeout(()=>playSeq([Vv('challenge')]),250);
+  }
+  q();
+}
+
 /* ----- library, sounds, parents ----- */
 function library(ui){
   const topbar = (t,back) => h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:back},'←'), h('h2',{},t), h('span',{style:'width:48px'}));
   if (cur==='1') setTimeout(()=>playSeq([Vv(ui==null?'unitpick':'library')]),350);
   if (ui == null){
     mount(h('div',{class:'screen'}, topbar('Thư viện từ',home),
-      h('div',{class:'units'}, UNITS[cur].map((u,k)=>h('button',{class:'unit',onclick:()=>library(k)}, h('span',{class:'e'},u.i), h('span',{},u.n))))));
+      h('div',{class:'units'}, UNITS[cur].map((u,k)=>h('button',{class:'unit',onclick:()=>library(k)}, h('span',{class:'e'},u.i), h('span',{}, h('span',{}, u.n), h('div',{class:'mute',style:'font-size:14px;font-weight:600;font-family:var(--body)'}, u.nv)))))));
     return;
   }
   const ws = WORDS[cur].filter(w=>w.u===ui), g1 = cur==='1';
@@ -798,6 +764,7 @@ function parents(){
         h('li',{},'Nhờ bé "dạy lại" bố mẹ 2 từ mới. Giải thích cho người khác là cách ghi nhớ rất tốt.'),
         h('li',{},'Dùng từ vừa học trong đời sống: chỉ vào đồ vật, hỏi "What color is it?".'),
         h('li',{},'Nút "Nói theo" dùng micro nếu thiết bị cho phép. Nếu không, bé tự bấm "Đã nói theo" sau khi nói to.'))),
+    h('div',{class:'card'}, h('h3',{},'Nội dung bài học'), h('p',{}, CV[cur].label), h('p',{class:'mute'}, 'Bản nội dung: '+CV[cur].v+'. '+CV[cur].source), h('p',{class:'mute'}, 'Cứ 3 ngày có một thử thách nâng cao, và những từ bé chưa nhớ chắc sẽ được ôn lại.')),
     h('div',{class:'card'}, h('h3',{},'Dữ liệu'),
       h('p',{class:'mute'},'Tiến độ chỉ lưu trên trình duyệt của thiết bị này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt sẽ mất tiến độ.'),
       resetBox, h('button',{class:'btn soft',onclick:()=>{
@@ -806,7 +773,7 @@ function parents(){
       }},'Xóa tiến độ'))));
 }
 
-loadS(); profileScreen();
+loadContent().then(()=>{ loadS(); migrate(); profileScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
 </body>
 </html>
