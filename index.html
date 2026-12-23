@@ -310,8 +310,7 @@ function mark(id, ok){
 }
 
 /* ============ Sound ============ */
-let AC, ttsNs = null;
-try { window.claude && claude.use && claude.use('tts').then(n=>{ ttsNs = n; }).catch(()=>{}); } catch(e){}
+let AC;
 function tone(f,d,at,vol){
   const o = AC.createOscillator(), g = AC.createGain(); o.type='triangle'; o.frequency.value=f;
   g.gain.setValueAtTime(0,AC.currentTime+at); g.gain.linearRampToValueAtTime(vol||.14,AC.currentTime+at+.02); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);
@@ -336,15 +335,32 @@ function browserSay(text, rate){
     ss.speak(u);
   } catch(e){}
 }
-function say(text, slow){
-  if (S && S.mute) return;
-  const rate = slow ? 0.7 : (cur==='1' ? 0.85 : 1);
-  if (ttsNs){
-    ttsNs.speak(text, {language:'en', rate:Math.max(0.7,rate)}).catch(e=>{ if (e && e.code==='not_granted') ttsNs=null; });
-    return;
-  }
-  browserSay(text, rate);
+/* Recorded voices (US English "Samantha", Vietnamese "Linh") live in audio/ with a manifest. Device voices are only a fallback. */
+let AUDIO = {}, tok = 0, unlocked = false;
+const A = new Audio();
+fetch('audio/manifest.json').then(r=>r.json()).then(m=>{ AUDIO = m; }).catch(()=>{});
+addEventListener('pointerdown', ()=>{
+  if (unlocked) return; unlocked = true;
+  try { A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; A.play().catch(()=>{}); } catch(e){}
+}, {once:true});
+const E = (text, slow) => ({k:text+(slow?'~':''), t:text, slow:!!slow});
+const Vv = name => ({k:'v:'+name});
+const praise = () => Vv('praise'+(1+Math.floor(Math.random()*3)));
+function playKey(it){
+  return new Promise(res=>{
+    const f = AUDIO[it.k];
+    if (!f){ if (it.t) browserSay(it.t, it.slow?0.7:0.85); return res(); }
+    A.onended = A.onerror = () => res();
+    A.src = 'audio/'+f; A.play().catch(()=>res());
+  });
 }
+async function playSeq(items){
+  if (S && S.mute) return;
+  const my = ++tok;
+  try { A.pause(); window.speechSynthesis && speechSynthesis.cancel(); } catch(e){}
+  for (const it of items){ if (my !== tok) return; await playKey(it); }
+}
+function say(text, slow){ playSeq([E(text, slow)]); }
 function burst(){
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const set = ['⭐','✨','🎉','💛','🌟'];
@@ -366,7 +382,7 @@ function micBlock(target){
       const b = h('button',{class:'btn mic-btn', onclick:()=>start(b)}, '🎤 Nói theo');
       box.append(b, msg);
     } else {
-      box.append(h('button',{class:'btn mic-btn', onclick:()=>{ msg.textContent='Giỏi lắm! Con đã nói theo rồi 🎉'; sfx('ok'); }}, '🗣️ Đã nói theo'), msg);
+      box.append(h('button',{class:'btn mic-btn', onclick:()=>{ msg.textContent='Giỏi lắm! Con đã nói theo rồi 🎉'; sfx('ok'); if (cur==='1') playSeq([Vv('saidok')]); }}, '🗣️ Đã nói theo'), msg);
     }
   }
   function start(b){
@@ -404,6 +420,7 @@ function profileScreen(){
   mount(h('div',{class:'screen'},
     h('div',{class:'brand'}, h('h1',{}, 'ABC vui học'), h('p',{class:'mute'}, 'Mỗi ngày 10 phút. Chơi mà học, học mà chơi.')),
     card('1'), card('7'),
+    h('button',{class:'btn soft',onclick:()=>playSeq([Vv('profile')])},'🔊 Nghe hướng dẫn'),
     h('p',{class:'mute',style:'text-align:center'}, 'Tiến độ lưu trên thiết bị này.')));
 }
 function missionToday(){
@@ -422,7 +439,8 @@ function missionToday(){
 const byId = id => WORDS[cur].find(w=>w.id===id);
 function home(){
   const p = P(), m = missionToday(), steps = STEPS[cur], mc = MASCOT[cur];
-  const done = m.done;
+  const done = m.done, vk = m.done ? 'home_done' : m.step===0 ? 'home_new' : 'home_cont';
+  if (cur==='1') setTimeout(()=>playSeq([Vv(vk)]),350);
   const msg = done ? 'Hôm nay con đã xong nhiệm vụ rồi. Hẹn mai nhé!' : m.step===0 ? 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.' : 'Còn '+(steps.length-m.step)+' bước nữa là xong!';
   mount(h('div',{class:'screen'},
     h('div',{class:'topbar'},
@@ -431,7 +449,7 @@ function home(){
       h('button',{class:'icon-btn','aria-label':S.mute?'Bật âm thanh':'Tắt âm thanh',onclick:()=>{S.mute=!S.mute;save();home();}}, S.mute?'🔇':'🔊')),
     h('div',{class:'hero'},
       h('div',{class:'mascot'}, mc.e),
-      h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg)),
+      h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), cur==='1' ? h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊') : null),
     h('div',{class:'card'},
       h('h2',{}, done ? 'Nhiệm vụ hôm nay: xong ✓' : 'Nhiệm vụ hôm nay'),
       h('div',{class:'steps'}, steps.map((s,i)=>h('div',{class:'step '+(i<m.step||done?'done':i===m.step?'now':'')}, h('span',{class:'e'}, i<m.step||done?'✅':s[2]), s[1]))),
@@ -449,10 +467,10 @@ function home(){
 }
 
 /* ----- game frame & results ----- */
-function frame(title, total){
+function frame(title, total, gkey){
   const bar = h('div',{class:'bar-in'}), stage = h('div',{class:'stage'});
   mount(h('div',{class:'screen'},
-    h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Thoát',onclick:home},'✕'), h('div',{class:'bar'},bar)),
+    h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Thoát',onclick:home},'✕'), h('div',{class:'bar'},bar), (cur==='1' && gkey) ? h('button',{class:'icon-btn','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(gkey)])},'🔊') : null),
     h('h2',{class:'gtitle'}, title), stage));
   return {stage, prog:i=>{ bar.style.width = Math.round(i/Math.max(1,total)*100)+'%'; }};
 }
@@ -469,6 +487,7 @@ function resultScreen(r, ctx){
     h('p',{class:'mute'}, r.right+' / '+r.total+' đúng ngay lần đầu'),
     h('button',{class:'btn block',onclick:()=>{ if (ctx.mission) afterStep(st); else ctx.again(); }}, next),
     !ctx.mission && h('button',{class:'btn soft block',onclick:home},'Về trang chủ')));
+  if (cur==='1') setTimeout(()=>playSeq([Vv('result'+st)].concat(ctx.mission?[Vv('nextbtn')]:[])),500);
 }
 function afterStep(st){
   const p = P(), m = p.mission; m.stars.push(st); m.step++; save();
@@ -493,6 +512,7 @@ function missionDone(){
     h('p',{}, 'Con nhận được một sticker mới. Hôm nay học thế là đủ rồi, nghỉ ngơi thôi!'),
     h('p',{class:'mute'}, 'Mẹo: nói thử một câu tiếng Anh với bố mẹ trước khi đi ngủ.'),
     h('button',{class:'btn block',onclick:home},'Về trang chủ')));
+  if (cur==='1') setTimeout(()=>playSeq([Vv('missiondone')]),700);
 }
 
 /* ----- mission runner ----- */
@@ -511,6 +531,7 @@ const GAMES = {
   7:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['order','🧱','Xếp câu'],['fill','✍️','Điền từ']]
 };
 function freePlay(){
+  if (cur==='1') setTimeout(()=>playSeq([Vv('freeplay')]),350);
   const p = P();
   const learned = WORDS[cur].filter(w=>p.seen.includes(w.id));
   const avail = learned.length >= 5 ? learned : WORDS[cur].slice(0, Math.max(8, learned.length));
@@ -525,7 +546,7 @@ function freePlay(){
 
 /* ----- games ----- */
 function gLearn(pool, fin){
-  let i = 0; const F = frame('Làm quen từ mới', pool.length);
+  let i = 0; const F = frame('Làm quen từ mới', pool.length, 'learn');
   function show(){
     if (i >= pool.length) return fin({right:pool.length,total:pool.length});
     F.prog(i); const w = pool[i], g1 = cur==='1'; F.stage.replaceChildren();
@@ -544,12 +565,12 @@ function gLearn(pool, fin){
       tips[0] ? h('div',{class:'tip'}, '💡 '+tips[0]) : null,
       micBlock(w.en),
       h('button',{class:'btn good block',onclick:()=>{ mark(w.id,true); i++; show(); }}, i<pool.length-1 ? 'Tiếp →' : 'Xong ✓'));
-    setTimeout(()=>say(w.en), 250);
+    setTimeout(()=>playSeq(i===0 && cur==='1' ? [Vv('learn'),E(w.en),Vv('saysay')] : [E(w.en)]), 250);
   }
   show();
 }
 function gListen(pool, fin){
-  const qs = shuffle(pool).slice(0,8); let i=0, right=0; const F = frame('Nghe & chọn', qs.length);
+  const qs = shuffle(pool).slice(0,8); let i=0, right=0; const F = frame('Nghe & chọn', qs.length, 'listen');
   function q(){
     if (i >= qs.length) return fin({right,total:qs.length});
     F.prog(i); const w = qs[i], g1 = cur==='1';
@@ -558,19 +579,19 @@ function gListen(pool, fin){
     const opts = shuffle([w,...others]); let tries = 0, locked = false;
     const msg = h('div',{class:'msg','aria-live':'polite'});
     const label = o => mode==='pic' ? o.em : mode==='vi' ? o.vi : o.en;
-    const next = () => setTimeout(()=>{ i++; q(); }, 1200);
+    const next = () => setTimeout(()=>{ i++; q(); }, cur==='1' ? 2800 : 1200);
     const btns = opts.map(o=>{
       const b = h('button',{class:'opt',onclick:()=>{
         if (locked) return;
         if (mode==='en') say(o.en);
         if (o.id===w.id){
           if (!tries){ right++; mark(w.id,true); }
-          b.classList.add('right'); msg.textContent = 'Đúng rồi! '+w.en+' = '+w.vi; sfx('ok'); locked = true; if (mode!=='en') say(w.en); next();
+          b.classList.add('right'); msg.textContent = 'Đúng rồi! '+w.en+' = '+w.vi; sfx('ok'); locked = true; if (cur==='1') playSeq([E(w.en),praise()]); else if (mode!=='en') say(w.en); next();
         } else {
           tries++; if (tries===1) mark(w.id,false);
           b.classList.add('wrong'); sfx('soft');
-          if (tries>=2){ locked=true; btns[opts.indexOf(w)].classList.add('right'); msg.textContent = 'Đáp án là '+w.en+' ('+w.vi+'). Mình nhớ lần sau nhé!'; if (mode!=='en') say(w.en); next(); }
-          else msg.textContent = 'Gần rồi! Thử lại nhé 💪';
+          if (tries>=2){ locked=true; btns[opts.indexOf(w)].classList.add('right'); msg.textContent = 'Đáp án là '+w.en+' ('+w.vi+'). Mình nhớ lần sau nhé!'; if (cur==='1') playSeq([Vv('reveal'),E(w.en)]); else if (mode!=='en') say(w.en); next(); }
+          else { msg.textContent = 'Gần rồi! Thử lại nhé 💪'; if (cur==='1') playSeq([Vv('retry')]); }
         }
       }}, label(o));
       return b;
@@ -580,12 +601,12 @@ function gListen(pool, fin){
         mode==='en' ? h('div',{class:'bigvi'}, w.vi) : h('button',{class:'speak','aria-label':'Nghe lại',onclick:()=>say(w.en)},'🔊'),
         h('div',{class:'mute'}, mode==='en' ? 'Chọn từ tiếng Anh đúng' : 'Nghe và chọn')),
       h('div',{class:'opts'+(mode==='pic'?' pic':'')}, btns), msg);
-    if (mode!=='en') setTimeout(()=>say(w.en),250);
+    if (mode!=='en') setTimeout(()=>{ if (cur==='1' && i===0) playSeq([Vv('listen'),E(w.en)]); else say(w.en); },250);
   }
   q();
 }
 function gMatch(pool, fin){
-  const ws = shuffle(pool).slice(0,5), g1 = cur==='1'; const F = frame('Ghép đôi', ws.length);
+  const ws = shuffle(pool).slice(0,5), g1 = cur==='1'; const F = frame('Ghép đôi', ws.length, 'match');
   let sel = null, got = 0, wrong = 0;
   const left = shuffle(ws), right = shuffle(ws), msg = h('div',{class:'msg'});
   const lb = left.map(w=>h('button',{class:'opt',onclick:e=>{
@@ -595,20 +616,21 @@ function gMatch(pool, fin){
     say(w.en); if (!sel){ msg.textContent='Chọn một ô bên trái trước nhé.'; return; }
     if (sel.id===w.id){
       const li = left.indexOf(sel); lb[li].classList.remove('sel'); lb[li].classList.add('done'); e.currentTarget.classList.add('done');
-      mark(w.id, true); got++; sel=null; msg.textContent=''; sfx('ok'); F.prog(got);
+      mark(w.id, true); got++; sel=null; msg.textContent=''; sfx('ok'); F.prog(got); if (cur==='1') playSeq([E(w.en),praise()]);
       if (got===ws.length) setTimeout(()=>fin({right:Math.max(0,ws.length-wrong),total:ws.length}),700);
     } else {
       wrong++; mark(sel.id,false); sfx('soft'); e.currentTarget.classList.add('wrong'); const t=e.currentTarget; setTimeout(()=>t.classList.remove('wrong'),450);
-      msg.textContent='Chưa đúng. Thử ô khác nhé!';
+      msg.textContent='Chưa đúng. Thử ô khác nhé!'; if (cur==='1') playSeq([Vv('retry')]);
     }
   }}, w.en));
   F.stage.append(h('p',{class:'mute',style:'text-align:center'}, g1 ? 'Chạm hình, rồi chạm từ tiếng Anh giống nhau.' : 'Chạm nghĩa tiếng Việt, rồi chạm từ tiếng Anh đúng.'),
     h('div',{class:'pairs'}, h('div',{class:'col'},lb), h('div',{class:'col'},rb)), msg);
+  if (cur==='1') setTimeout(()=>playSeq([Vv('match')]),300);
 }
 function gSpell(pool, fin){
   let cand = pool.filter(w=>/^[a-z]{2,6}$/.test(w.en));
   if (cand.length < 3) cand = WORDS[cur].filter(w=>/^[a-z]{2,5}$/.test(w.en));
-  const qs = shuffle(cand).slice(0,5); let i=0, right=0; const F = frame('Xếp chữ', qs.length);
+  const qs = shuffle(cand).slice(0,5); let i=0, right=0; const F = frame('Xếp chữ', qs.length, 'spell');
   function q(){
     if (i >= qs.length) return fin({right,total:qs.length});
     F.prog(i); const w = qs[i], L = w.en.toUpperCase().split(''); let pos = 0, miss = 0;
@@ -618,10 +640,10 @@ function gSpell(pool, fin){
       const b = h('button',{class:'tilebtn',onclick:()=>{
         if (t.c===L[pos] && !b.classList.contains('used')){
           slots[pos].textContent = t.c; slots[pos].classList.add('on'); b.classList.add('used'); pos++; sfx('ok');
-          if (pos===L.length){ if (!miss){ right++; mark(w.id,true);} msg.textContent='Tuyệt! '+w.en; say(w.en); burst(); setTimeout(()=>{i++;q();},1300); }
+          if (pos===L.length){ if (!miss){ right++; mark(w.id,true);} msg.textContent='Tuyệt! '+w.en; if (cur==='1') playSeq([E(w.en),praise()]); else say(w.en); burst(); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
         } else if (!b.classList.contains('used')){
           miss++; if (miss===1) mark(w.id,false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx('soft');
-          msg.textContent = miss>=3 ? 'Gợi ý: chữ tiếp theo là '+L[pos] : 'Thử chữ khác nhé!';
+          msg.textContent = miss>=3 ? 'Gợi ý: chữ tiếp theo là '+L[pos] : 'Thử chữ khác nhé!'; if (cur==='1' && miss===1) playSeq([Vv('retry')]);
         }
       }}, t.c);
       return b;
@@ -630,12 +652,12 @@ function gSpell(pool, fin){
       h('div',{class:'emo'}, w.em),
       h('div',{class:'row',style:'justify-content:center'}, h('button',{class:'btn soft',onclick:()=>say(w.en)},'🔊 Nghe'), h('span',{class:'mute'}, w.vi)),
       h('div',{class:'slots'}, slots), h('div',{class:'tray'}, tiles), msg);
-    setTimeout(()=>say(w.en),250);
+    setTimeout(()=>playSeq(i===0 && cur==='1' ? [Vv('spell'),E(w.en)] : [E(w.en)]),250);
   }
   q();
 }
 function gPhonics(pool, fin){
-  const qs = shuffle(pool.filter(w=>w.em)).slice(0,5); let i=0, right=0; const F = frame('Chữ cái đầu', qs.length);
+  const qs = shuffle(pool.filter(w=>w.em)).slice(0,5); let i=0, right=0; const F = frame('Chữ cái đầu', qs.length, 'phonics');
   function q(){
     if (i >= qs.length) return fin({right,total:qs.length});
     F.prog(i); const w = qs[i], c = w.en[0].toUpperCase();
@@ -644,15 +666,15 @@ function gPhonics(pool, fin){
     const btns = opts.map(o=>{
       const b = h('button',{class:'opt',style:'font-size:44px',onclick:()=>{
         if (locked) return;
-        if (o===c){ if(!tries){right++;mark(w.id,true);} b.classList.add('right'); msg.textContent = c+' for '+w.en+'!'; locked=true; sfx('ok'); say(w.en); setTimeout(()=>{i++;q();},1300); }
-        else { tries++; if (tries===1) mark(w.id,false); b.classList.add('wrong'); sfx('soft'); msg.textContent='Nghe lại từ rồi thử nữa nhé!';
-          if (tries>=2){ locked=true; btns[opts.indexOf(c)].classList.add('right'); msg.textContent='Là chữ '+c+'. Mình nhớ lần sau!'; say(w.en); setTimeout(()=>{i++;q();},1500); } }
+        if (o===c){ if(!tries){right++;mark(w.id,true);} b.classList.add('right'); msg.textContent = c+' for '+w.en+'!'; locked=true; sfx('ok'); if (cur==='1') playSeq([E(w.en),praise()]); else say(w.en); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
+        else { tries++; if (tries===1) mark(w.id,false); b.classList.add('wrong'); sfx('soft'); msg.textContent='Nghe lại từ rồi thử nữa nhé!'; if (cur==='1') playSeq([Vv('retry')]);
+          if (tries>=2){ locked=true; btns[opts.indexOf(c)].classList.add('right'); msg.textContent='Là chữ '+c+'. Mình nhớ lần sau!'; playSeq([Vv('reveal'),E(w.en)]); setTimeout(()=>{i++;q();},3200); } }
       }}, o+' '+o.toLowerCase());
       return b;
     });
     F.stage.replaceChildren(h('div',{class:'prompt'}, h('div',{class:'emo'}, w.em), h('button',{class:'btn soft',onclick:()=>say(w.en)},'🔊 Nghe từ'), h('div',{class:'mute'},'Từ này bắt đầu bằng chữ nào?')),
       h('div',{class:'opts pic'}, btns), msg);
-    setTimeout(()=>say(w.en),250);
+    setTimeout(()=>playSeq(i===0 && cur==='1' ? [Vv('phonics'),E(w.en)] : [E(w.en)]),250);
   }
   q();
 }
@@ -710,6 +732,7 @@ function gFill(pool, fin){
 /* ----- library, sounds, parents ----- */
 function library(ui){
   const topbar = (t,back) => h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:back},'←'), h('h2',{},t), h('span',{style:'width:48px'}));
+  if (cur==='1') setTimeout(()=>playSeq([Vv(ui==null?'unitpick':'library')]),350);
   if (ui == null){
     mount(h('div',{class:'screen'}, topbar('Thư viện từ',home),
       h('div',{class:'units'}, UNITS[cur].map((u,k)=>h('button',{class:'unit',onclick:()=>library(k)}, h('span',{class:'e'},u.i), h('span',{},u.n))))));
@@ -724,6 +747,7 @@ function library(ui){
 function soundLab(){
   const topbar = t => h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:home},'←'), h('h2',{},t), h('span',{style:'width:48px'}));
   if (cur==='1'){
+    setTimeout(()=>playSeq([Vv('alphabet')]),350);
     const info = h('div',{class:'card',style:'text-align:center'}, h('div',{class:'mute'},'Chạm một chữ cái để nghe'));
     const btns = ALPHA.map(([L,w,e])=>{
       const b = h('button',{onclick:()=>{
