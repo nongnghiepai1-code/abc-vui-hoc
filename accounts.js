@@ -1,0 +1,285 @@
+/* Accounts, login, character customizer, leaderboard, parent area. Uses globals from index.html at call time (h, mount, S, save, cur, TODAY, home...). */
+'use strict';
+const SEED = [
+  {id:'ngocy', name:'Ngọc Ý', grade:'1', vp:'',   seed:3},
+  {id:'ngocmy',name:'Ngọc Mỹ',grade:'7', vp:'m_', seed:8},
+  {id:'rubi',  name:'Rubi',   grade:'7', vp:'r_', seed:13},
+  {id:'dau',   name:'Dâu',    grade:'5', vp:'d_', seed:21}
+];
+const MONTH = d => (d || TODAY()).slice(0,7);
+const monthLabel = k => 'Tháng '+k.slice(5)+'/'+k.slice(0,4);
+let ACC = null, PREVIEW = null, adminOK = false;
+const curAcc = () => S.accounts[ACC || PREVIEW] || null;
+const htmlEl = s => { const d = document.createElement('div'); d.innerHTML = s; return d.firstElementChild; };
+
+function newAccount(id, name, grade, vp, seed){
+  return {id, name, grade:String(grade), vp, pw:null, avatar:defaultAvatar(seed), photo:'', photoFx:'none', stars:0, months:{}, daily:null, days:[], streak:0, last:'', box:{}, seen:[], stickers:[], mission:null};
+}
+function ensureAccounts(){
+  S.accounts = S.accounts || {}; S.prize = S.prize || {}; S.admin = S.admin || {pw:null};
+  SEED.forEach(sd=>{
+    if (S.accounts[sd.id]) return;
+    const a = newAccount(sd.id, sd.name, sd.grade, sd.vp, sd.seed);
+    const old = S.profiles && ((sd.id==='ngocy' && S.profiles['1']) || (sd.id==='ngocmy' && S.profiles['7']));
+    if (old) Object.assign(a, old, {name:sd.name});
+    S.accounts[sd.id] = a;
+  });
+  Object.values(S.accounts).forEach(a=>{
+    if (!a.avatar) a.avatar = defaultAvatar(7);
+    if (!a.months) a.months = {};
+    if (a.stars && !Object.keys(a.months).length) a.months[MONTH()] = a.stars;
+  });
+  delete S.profiles;
+}
+const hex = buf => [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function hashPw(id, pw){
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode('abc-vui-hoc:'+id), iterations:100000, hash:'SHA-256'}, key, 256);
+  return hex(bits);
+}
+function addStars(n, mission){
+  const a = P(), t = TODAY();
+  if (!mission){
+    if (!a.daily || a.daily.date !== t) a.daily = {date:t, free:0};
+    n = Math.min(n, Math.max(0, 6 - a.daily.free)); a.daily.free += n;
+  }
+  a.stars = (a.stars||0) + n;
+  const mk = MONTH(); a.months[mk] = (a.months[mk]||0) + n;
+  save(); cloudSync(); return n;
+}
+function topbarEl(title, back){
+  return h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:back},'←'), h('h2',{},title), h('span',{style:'width:48px'}));
+}
+
+/* ---------------- login ---------------- */
+function loginScreen(){
+  ACC = null; PREVIEW = null; cur = null; adminOK = false; S.session = null; save(); CH_BASE = 'idle';
+  const accs = Object.values(S.accounts);
+  mount(h('div',{class:'screen'},
+    h('div',{class:'brand'}, h('h1',{}, 'ABC vui học'), h('p',{class:'mute'}, 'Chọn nhân vật của bạn để vào học')),
+    h('div',{class:'ltiles'}, accs.map(a=>h('button',{class:'ltile',onclick:()=>pwScreen(a.id)},
+      htmlEl(avatarHTML(a,'idle',104)), h('b',{}, a.name), h('span',{class:'mute',style:'font-size:14px'}, 'Lớp '+a.grade+(a.pw?'':' · tạo mật khẩu'))))),
+    h('div',{class:'row wrap',style:'justify-content:center'},
+      h('button',{class:'btn soft',onclick:()=>boardScreen(null,'login')},'🏆 Bảng xếp hạng'),
+      h('button',{class:'btn soft',onclick:()=>adminGate(adminScreen)},'👪 Phụ huynh')),
+    h('p',{class:'mute',style:'text-align:center;font-size:14px'}, CLOUD.on ? 'Bảng xếp hạng chung đã bật.' : 'Bảng xếp hạng đang tính trên thiết bị này.')));
+}
+function pwScreen(id){
+  const a = S.accounts[id]; PREVIEW = id; CH_BASE = 'idle';
+  const first = !a.pw;
+  const msg = h('div',{class:'msg','aria-live':'polite'});
+  const i1 = h('input',{class:'field',id:'pw1',type:'password',placeholder:first?'Tạo mật khẩu (ít nhất 4 ký tự)':'Mật khẩu',autocomplete:first?'new-password':'current-password'});
+  const i2 = first ? h('input',{class:'field',id:'pw2',type:'password',placeholder:'Nhập lại mật khẩu để tạo mới',autocomplete:'new-password'}) : null;
+  const btn = h('button',{class:'btn block',type:'submit'}, first ? 'Tạo mật khẩu và vào học' : 'Vào học');
+  const fail = t => { msg.textContent = t; react('sad'); i1.classList.remove('shake'); void i1.offsetWidth; i1.classList.add('shake'); btn.disabled = false; };
+  const ok = async hash => {
+    a.pw = hash; ACC = id; PREVIEW = null; cur = a.grade; S.session = id; save(); cloudSync();
+    react('cheer'); setTimeout(home, 650);
+  };
+  const form = h('form',{class:'pwform'}, h('label',{for:'pw1',class:'mute'}, first ? 'Lần đầu vào học, hãy tạo mật khẩu riêng cho '+a.name+'. Nếu đã tạo trên máy khác, chỉ cần nhập mật khẩu cũ vào ô đầu tiên.' : 'Mật khẩu của '+a.name), i1, i2, btn, msg);
+  form.addEventListener('submit', async e=>{
+    e.preventDefault(); btn.disabled = true; msg.textContent = '';
+    const p1 = i1.value;
+    if (p1.length < 4) return fail('Mật khẩu cần ít nhất 4 ký tự.');
+    let hash; try { hash = await hashPw(id, p1); } catch(err){ return fail('Trình duyệt này chưa hỗ trợ đăng nhập an toàn.'); }
+    if (!first){ if (hash === a.pw) return ok(hash); return fail('Sai mật khẩu rồi. '+a.name+' thử lại nhé!'); }
+    if (CLOUD.on){
+      const r = await cloudLogin(id, hash);
+      if (r === 'mismatch') return fail('Tài khoản này đã có trên mạng với mật khẩu khác.');
+      if (r && typeof r === 'object'){
+        a.avatar = r.avatar || a.avatar; a.photo = r.photo || ''; a.photoFx = r.fx || 'none';
+        a.stars = Math.max(a.stars||0, r.stars_total||0); Object.keys(r.months||{}).forEach(k=>{ a.months[k] = Math.max(a.months[k]||0, r.months[k]); });
+        return ok(hash);
+      }
+    }
+    if (p1 !== i2.value) return fail('Hai ô mật khẩu chưa giống nhau. Nhập lại ở ô dưới để tạo mới nhé.');
+    ok(hash);
+  });
+  mount(h('div',{class:'screen'},
+    h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:loginScreen},'←'), h('h2',{}, a.name), h('span',{style:'width:48px'})),
+    h('div',{class:'row',style:'justify-content:center'}, h('button',{class:'tapchar','aria-label':'Chạm vào nhân vật',onclick:()=>react(['happy','wink','surprised','cheer'][Math.floor(Math.random()*4)])}, htmlEl(avatarHTML(a,'idle',190,true)))),
+    form));
+  setTimeout(()=>i1.focus(), 100);
+}
+
+/* ---------------- character customizer ---------------- */
+const AV_GROUPS = [
+  ['hair','Tóc','opt'],['hairC','Màu tóc','color',CH_HAIRC],['skin','Màu da','color',CH_SKIN],['face','Khuôn mặt','opt'],['eyes','Mắt','opt'],
+  ['top','Áo','opt'],['topC','Màu áo','color',CH_CLOTH],['shoes','Giày dép','opt'],['shoeC','Màu giày','color',CH_CLOTH],
+  ['acc','Phụ kiện','opt'],['veh','Phương tiện','opt'],['bg','Nền','color',CH_BG],['voice','Giọng nói','opt'],['photo','Ảnh đại diện','photo'],['pw','Mật khẩu','pw']
+];
+function handlePhoto(file, tab){
+  if (!file) return;
+  const a = P(), fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 160;
+      const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
+      c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);
+      a.photo = c.toDataURL('image/jpeg', .75); save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('wink'),80);
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function avatarScreen(tab){
+  tab = tab || 'hair'; const a = P(); CH_BASE = 'idle';
+  const msg = h('div',{class:'msg','aria-live':'polite'});
+  const g = AV_GROUPS.find(x=>x[0]===tab);
+  const pick = (key, i, group) => {
+    if (group && !isUnlocked(group, i, a.stars||0)){ msg.textContent = 'Cần '+CH_OPT[group][i][1]+' ⭐ để mở khóa. Bạn đang có '+(a.stars||0)+' ⭐.'; react('worried'); return; }
+    a.avatar[key] = i; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('happy'),60);
+  };
+  let body;
+  if (g[2]==='opt'){
+    const group = g[0];
+    body = [h('div',{class:'optgrid'}, CH_OPT[group].map((o,i)=>{
+      const lock = !isUnlocked(group, i, a.stars||0);
+      return h('button',{class:'optbtn'+(a.avatar[group]===i?' on':'')+(lock?' lock':''), onclick:()=>pick(group,i,group)}, lock?'🔒 ':'', o[0], lock ? h('small',{}, ' '+o[1]+'⭐') : null);
+    }))];
+    if (group==='face') body.push(h('button',{class:'optbtn'+(a.avatar.freckles?' on':''),onclick:()=>{ a.avatar.freckles=!a.avatar.freckles; save(); cloudSync(); avatarScreen(tab); }}, 'Tàn nhang'));
+  } else if (g[2]==='color'){
+    body = [h('div',{class:'swatches'}, g[3].map((c,i)=>h('button',{class:'sw'+(a.avatar[g[0]]===i?' on':''),style:'background:'+c,'aria-label':'Màu '+(i+1),onclick:()=>pick(g[0],i)})))];
+  } else if (g[2]==='photo'){
+    const sel = a.photoFx || 'none';
+    body = [
+      h('p',{class:'mute'}, 'Chọn ảnh của bạn, ảnh sẽ hiện thành hình tròn cạnh nhân vật và trên bảng xếp hạng. Thêm sticker hài hước nếu thích.'),
+      a.photo ? htmlEl(photoHTML(a, 110)) : null,
+      h('label',{class:'btn soft filebtn'}, '📷 Chọn ảnh', h('input',{type:'file',accept:'image/*',id:'phfile',onchange:e=>handlePhoto(e.target.files[0],tab)})),
+      a.photo ? h('div',{class:'optgrid'}, PHOTO_FX.map(([k,l])=>h('button',{class:'optbtn'+(sel===k?' on':''),onclick:()=>{ a.photoFx=k; save(); cloudSync(); avatarScreen(tab); }}, l))) : null,
+      a.photo ? h('button',{class:'btn soft',onclick:()=>{ a.photo=''; a.photoFx='none'; save(); cloudSync(); avatarScreen(tab); }},'Xóa ảnh') : null
+    ];
+  } else {
+    const o = h('input',{class:'field',type:'password',id:'oldpw',placeholder:'Mật khẩu hiện tại',autocomplete:'current-password'});
+    const n = h('input',{class:'field',type:'password',id:'newpw',placeholder:'Mật khẩu mới (ít nhất 4 ký tự)',autocomplete:'new-password'});
+    body = [CLOUD.on ? h('p',{class:'mute'}, 'Khi đã bật bảng xếp hạng chung, hãy nhờ phụ huynh đặt lại mật khẩu.') : [o, n, h('button',{class:'btn',onclick:async()=>{
+      if (n.value.length<4){ msg.textContent='Mật khẩu mới cần ít nhất 4 ký tự.'; react('worried'); return; }
+      if (await hashPw(a.id,o.value) !== a.pw){ msg.textContent='Mật khẩu hiện tại chưa đúng.'; react('sad'); return; }
+      a.pw = await hashPw(a.id,n.value); save(); msg.textContent='Đã đổi mật khẩu.'; react('cheer'); }}, 'Đổi mật khẩu')]];
+  }
+  mount(h('div',{class:'screen'},
+    topbarEl('Nhân vật của mình', home),
+    h('div',{class:'row',style:'justify-content:center'}, htmlEl(avatarHTML(a,'idle',200,true))),
+    h('div',{class:'exprs'}, CH_EXPR.map(([k,e,l])=>h('button',{class:'ebtn','aria-label':l,title:l,onclick:()=>react(k)}, e))),
+    h('div',{class:'tabs'}, AV_GROUPS.map(x=>h('button',{class:'tab'+(x[0]===tab?' on':''),onclick:()=>avatarScreen(x[0])}, x[1]))),
+    h('div',{class:'card'}, body, msg),
+    h('p',{class:'mute',style:'text-align:center;font-size:14px'}, 'Chạm vào các nút mặt cười để nghe giọng của nhân vật. Chơi nhiều để mở khóa đồ mới!')));
+}
+
+/* ---------------- leaderboard ---------------- */
+async function boardRows(){
+  const rows = Object.values(S.accounts).map(a=>({id:a.id,name:a.name,grade:a.grade,avatar:a.avatar,photo:a.photo,photoFx:a.photoFx,total:a.stars||0,months:a.months||{}}));
+  if (CLOUD.on){
+    (await cloudBoard()).forEach(c=>{
+      const row = {id:c.username,name:c.name,grade:String(c.grade),avatar:c.avatar||defaultAvatar(5),photo:c.photo||'',photoFx:c.fx||'none',total:c.stars_total||0,months:c.months||{}};
+      const i = rows.findIndex(r=>r.id===row.id);
+      if (i < 0) rows.push(row);
+      else if (row.id !== ACC){
+        const mm = Object.assign({}, rows[i].months); Object.keys(row.months).forEach(k=>{ mm[k] = Math.max(mm[k]||0, row.months[k]); });
+        rows[i] = Object.assign(row, {months:mm, total:Math.max(row.total, rows[i].total)});
+      }
+    });
+  }
+  return rows;
+}
+async function boardScreen(mk, from){
+  mk = mk || MONTH(); const back = from==='login' ? loginScreen : home;
+  mount(h('div',{class:'screen'}, topbarEl('Bảng xếp hạng', back), h('p',{class:'mute',style:'text-align:center'},'Đang tải bảng xếp hạng...')));
+  const rows = await boardRows();
+  const st = r => r.months[mk] || 0;
+  const order = (list, key) => list.slice().sort((a,b)=>(b.months[key]||0)-(a.months[key]||0) || b.total-a.total || a.name.localeCompare(b.name));
+  const sorted = order(rows, mk);
+  const months = [...new Set([MONTH(), ...rows.flatMap(r=>Object.keys(r.months))])].sort();
+  const idx = months.indexOf(mk), now = MONTH(), isNow = mk === now;
+  const d = new Date(), daysIn = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), left = daysIn - d.getDate();
+  const pz = S.prize && S.prize[mk];
+  const win = sorted[0] && st(sorted[0]) > 0 ? sorted[0] : null;
+  const exFor = i => i===0 ? 'cheer' : i===1 ? 'happy' : i===2 ? 'wink' : 'idle';
+  const pod = (r, i, size, cls) => h('div',{class:'pod '+cls},
+    i===0 && st(r)>0 ? h('div',{class:'crown'},'👑') : h('div',{class:'crown'},'\u00A0'),
+    htmlEl(avatarHTML(r, st(r)>0 ? exFor(i) : 'sleepy', size)),
+    h('b',{}, r.name), h('span',{class:'mute'}, st(r)+' ⭐'),
+    h('div',{class:'block'}, String(i+1)));
+  const podium = sorted.length >= 3 ? [pod(sorted[1],1,92,'p2'), pod(sorted[0],0,112,'p1'), pod(sorted[2],2,92,'p3')] : sorted.slice(0,2).map((r,i)=>pod(r,i,104,'p'+(i+1)));
+  const myIdx = sorted.findIndex(r=>r.id===ACC);
+  const maxSt = Math.max(1, ...sorted.map(st));
+  const list = sorted.map((r,i)=>h('div',{class:'lrow'+(r.id===ACC?' me':'')},
+    h('div',{class:'rk'}, i===0&&st(r)>0?'🥇':i===1&&st(r)>0?'🥈':i===2&&st(r)>0?'🥉':String(i+1)),
+    htmlEl(avatarHTML(r, 'idle', 54)),
+    h('div',{class:'lmid'}, h('b',{}, r.name+(r.id===ACC?' (bạn)':'')), h('span',{class:'mute',style:'font-size:13px'}, 'Lớp '+r.grade), h('div',{class:'lbar'}, h('i',{style:'width:'+Math.round(st(r)/maxSt*100)+'%'}))),
+    h('div',{class:'lstar'}, st(r)+' ⭐')));
+  let gap = null;
+  if (isNow && myIdx > 0) gap = 'Còn '+(st(sorted[myIdx-1])-st(sorted[myIdx])+1)+' ⭐ nữa để vượt '+sorted[myIdx-1].name+'!';
+  else if (isNow && myIdx === 0 && st(sorted[0])>0) gap = 'Bạn đang đứng đầu! Giữ vững nhé 💪';
+  const prizeBox = isNow
+    ? h('div',{class:'prize'}, h('div',{class:'giftbox'},'🎁'), h('div',{}, h('b',{},'Quà bất ngờ từ chú Thắng'), h('div',{class:'mute',style:'font-size:14px'}, 'Dành cho hạng 1 cuối tháng. Còn '+left+' ngày nữa là mở hộp quà!')))
+    : h('div',{class:'prize won'}, h('div',{class:'giftbox'},'🏆'), h('div',{}, win ? h('b',{}, 'Quán quân '+monthLabel(mk)+': '+win.name) : h('b',{}, monthLabel(mk)+' chưa có quán quân'), win ? h('div',{style:'font-size:15px'}, '🎁 '+(pz || 'Quà bất ngờ đang được chú Thắng chuẩn bị.')) : null));
+  const hist = months.filter(k=>k<now).map(k=>{ const w = order(rows,k)[0]; return w && (w.months[k]||0)>0 ? h('button',{class:'chip',onclick:()=>boardScreen(k,from)}, 'T'+k.slice(5)+' 🏆 '+w.name) : null; }).filter(Boolean);
+  mount(h('div',{class:'screen'},
+    topbarEl('Bảng xếp hạng', back),
+    h('div',{class:'monthnav'},
+      h('button',{class:'icon-btn','aria-label':'Tháng trước',disabled:idx<=0,onclick:()=>boardScreen(months[idx-1],from)},'‹'),
+      h('b',{}, monthLabel(mk)),
+      h('button',{class:'icon-btn','aria-label':'Tháng sau',disabled:idx>=months.length-1,onclick:()=>boardScreen(months[idx+1],from)},'›')),
+    prizeBox,
+    h('div',{class:'podium'}, podium),
+    gap ? h('div',{class:'bubble',style:'text-align:center;flex:none'}, gap) : null,
+    h('div',{class:'lboard'}, list),
+    hist.length ? h('div',{class:'card'}, h('h3',{},'Quán quân các tháng trước'), h('div',{class:'row wrap',style:'margin-top:8px'}, hist)) : null,
+    h('div',{class:'card',style:'font-size:14px'}, h('b',{},'Cách tính sao: '), 'mỗi bài học được 1 đến 3 sao, xong nhiệm vụ trong ngày được thưởng thêm 3 sao, chơi tự do được tối đa 6 sao mỗi ngày. Cuối tháng bạn nhiều sao nhất sẽ nhận quà.'),
+    CLOUD.on ? null : h('p',{class:'mute',style:'text-align:center;font-size:13px'}, 'Hiện bảng xếp hạng tính các bạn dùng chung thiết bị này.')));
+  if (!from || from==='home') { const me = rows.find(r=>r.id===ACC); if (me && isNow) setTimeout(()=>react(myIdx===0&&st(sorted[0])>0?'cheer':myIdx<0?'idle':'happy'), 400); }
+}
+
+/* ---------------- parent / chú Thắng area ---------------- */
+function adminGate(next){
+  if (adminOK) return next();
+  const first = !S.admin.pw; const back = ACC ? home : loginScreen;
+  const msg = h('div',{class:'msg'});
+  const i1 = h('input',{class:'field',id:'apw1',type:'password',placeholder:first?'Tạo mật khẩu phụ huynh (ít nhất 4 ký tự)':'Mật khẩu phụ huynh',autocomplete:first?'new-password':'current-password'});
+  const i2 = first ? h('input',{class:'field',id:'apw2',type:'password',placeholder:'Nhập lại mật khẩu',autocomplete:'new-password'}) : null;
+  const form = h('form',{class:'pwform'}, i1, i2, h('button',{class:'btn block',type:'submit'}, first?'Tạo mật khẩu':'Vào khu vực phụ huynh'), msg);
+  form.addEventListener('submit', async e=>{
+    e.preventDefault(); msg.textContent='';
+    if (i1.value.length<4){ msg.textContent='Mật khẩu cần ít nhất 4 ký tự.'; return; }
+    const hash = await hashPw('admin', i1.value);
+    if (first){ if (i1.value!==i2.value){ msg.textContent='Hai ô mật khẩu chưa giống nhau.'; return; } S.admin.pw = hash; save(); adminOK = true; return next(); }
+    if (hash === S.admin.pw){ adminOK = true; return next(); }
+    msg.textContent = 'Sai mật khẩu phụ huynh.';
+  });
+  mount(h('div',{class:'screen'}, topbarEl('Khu vực phụ huynh', back),
+    h('p',{class:'mute'}, first ? 'Lần đầu: hãy tạo một mật khẩu riêng cho phụ huynh. Các bé không biết mật khẩu này.' : 'Nhập mật khẩu phụ huynh để xem tiến độ, đặt quà và quản lý tài khoản.'), form));
+  setTimeout(()=>i1.focus(),100);
+}
+function adminScreen(confirmId){
+  const accs = Object.values(S.accounts), mk = MONTH();
+  const msg = h('div',{class:'msg'});
+  const prize = h('input',{class:'field',id:'prize',value:(S.prize&&S.prize[mk])||'',placeholder:'Ví dụ: một chuyến đi chơi cuối tuần'});
+  const nm = h('input',{class:'field',id:'newname',placeholder:'Tên của bạn mới'});
+  const un = h('input',{class:'field',id:'newuser',placeholder:'Tên đăng nhập (chữ thường, không dấu)'});
+  const gr = h('select',{class:'field',id:'newgrade'}, ['1','2','3','4','5','6','7','8','9'].map(g=>h('option',{value:g,selected:g==='5'},'Lớp '+g)));
+  mount(h('div',{class:'screen pp'},
+    topbarEl('Chú Thắng và phụ huynh', ACC ? home : loginScreen),
+    h('div',{class:'card'}, h('h3',{},'Các bạn nhỏ'),
+      accs.map(a=>h('div',{class:'arow'},
+        htmlEl(avatarHTML(a,'idle',54)),
+        h('div',{class:'lmid'}, h('b',{}, a.name), h('span',{class:'mute',style:'font-size:13px'}, '@'+a.id+' · lớp '+a.grade+' · '+(a.months[mk]||0)+'⭐ tháng này · '+(a.pw?'đã có mật khẩu':'chưa tạo mật khẩu'))),
+        h('div',{class:'row wrap'},
+          h('button',{class:'btn soft sm',onclick:()=>parents(a.id)},'Tiến độ'),
+          confirmId===a.id
+            ? h('button',{class:'btn sm',style:'background:var(--acc)',onclick:()=>{ a.pw=null; save(); adminScreen(); }},'Xác nhận')
+            : h('button',{class:'btn soft sm',onclick:()=>adminScreen(a.id)},'Đặt lại mật khẩu'))))),
+    h('div',{class:'card'}, h('h3',{}, '🎁 Quà '+monthLabel(mk)), h('p',{class:'mute'},'Các bé chỉ thấy hộp quà bí mật. Quà được công bố khi tháng kết thúc.'), prize,
+      h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ S.prize[mk]=prize.value.trim(); save(); msg.textContent='Đã lưu quà tháng này.'; }}, 'Lưu quà'), msg),
+    h('div',{class:'card'}, h('h3',{},'Thêm bạn mới'), nm, un, gr,
+      h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{
+        const id = un.value.trim(), name = nm.value.trim();
+        if (!name || !/^[a-z0-9]{3,16}$/.test(id)){ msg.textContent='Cần tên và tên đăng nhập 3 đến 16 ký tự chữ thường hoặc số.'; return; }
+        if (S.accounts[id]){ msg.textContent='Tên đăng nhập này đã có.'; return; }
+        if (!WORDS[gr.value]){ msg.textContent='Chưa có bài học cho lớp '+gr.value+'. Hiện có lớp 1, 5 và 7.'; return; }
+        S.accounts[id] = newAccount(id,name,gr.value,'__',name.length*7+id.length); save(); adminScreen(); }}, 'Tạo tài khoản')),
+    h('div',{class:'card'}, h('h3',{},'Bảng xếp hạng chung'), h('p',{class:'mute'}, CLOUD.on ? 'Đã bật: các bạn dùng thiết bị khác nhau vẫn thấy nhau.' : 'Chưa bật. Hiện chỉ tính các bạn dùng chung thiết bị. Muốn chia sẻ giữa nhiều thiết bị cần thiết lập một cơ sở dữ liệu miễn phí (xem tệp backend/supabase.sql).')),
+    h('button',{class:'btn soft block',onclick:()=>{ adminOK=false; ACC ? home() : loginScreen(); }},'Khóa khu vực phụ huynh')));
+}

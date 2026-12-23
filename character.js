@@ -1,0 +1,263 @@
+/* Cartoon character: customizable SVG, 9 expressions, synthesized voice per character.
+   Globals used from index.html at call time: AC (AudioContext), S (state), curAcc() */
+'use strict';
+const CH_SKIN = ['#FFE0BD','#F5C79B','#E0A36F','#B97A4B','#8A5632'];
+const CH_HAIRC = ['#2B1B12','#6B3E1E','#B9772B','#F2C14E','#E4572E','#7E57C2','#1FBFAE','#F06292','#3B8BFF'];
+const CH_CLOTH = ['#FF6B6B','#FFB020','#34C38F','#3B8BFF','#8E6CFF','#FF7AB6','#2D2A4A','#F4F1E8'];
+const CH_BG = ['#FFE9A8','#CFE8FF','#D8F5DD','#FAD4E8','#E5DBFF','#FFD9C2','#D3F3F5'];
+/* [label, stars needed to unlock] */
+const CH_OPT = {
+  hair:  [['Tóc ngắn',0],['Tóc tém',0],['Búi tóc',0],['Hai bím',0],['Tóc xù',0],['Tóc dài',0],['Cắt cua',0],['Mào gà',20]],
+  face:  [['Tròn',0],['Trái xoan',0],['Má phính',0]],
+  eyes:  [['Tròn',0],['Long lanh',0],['Mi dài',0],['Mắt sao',10]],
+  top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50]],
+  shoes: [['Giày thể thao',0],['Dép',0],['Bốt',0],['Giày phát sáng',25]],
+  acc:   [['Không',0],['Kính cận',0],['Kính râm',0],['Nơ',0],['Mũ lưỡi trai',0],['Tai nghe',5],['Kẹp sao',10],['Vương miện',30]],
+  veh:   [['Đi bộ',0],['Ván trượt',0],['Xe scooter',0],['Xe đạp',15],['Ván bay',40],['Tên lửa',80],['Đám mây',120]],
+  voice: [['Giọng trầm',0],['Giọng vừa',0],['Giọng cao',0],['Giọng siêu cao',0]]
+};
+const CH_VOICE = [0.78, 1, 1.28, 1.6];
+const CH_EXPR = [['idle','🙂','Bình thường'],['happy','😀','Vui'],['cheer','🥳','Hò reo'],['surprised','😮','Ngạc nhiên'],['worried','😟','Lo lắng'],['sad','😢','Buồn'],['thinking','🤔','Suy nghĩ'],['sleepy','😴','Buồn ngủ'],['wink','😉','Nháy mắt']];
+
+function defaultAvatar(seed){
+  const r = (n,k) => ((seed*(k+3)+k*7)%n+n)%n;
+  return {skin:r(5,1),hair:r(7,2),hairC:r(9,3),face:r(3,4),eyes:r(3,5),top:r(4,6),topC:r(8,7),shoes:r(3,8),shoeC:r(8,9),acc:r(4,10),veh:1+r(2,11),bg:r(7,12),voice:1,freckles:seed%2===0};
+}
+function isUnlocked(group, idx, stars){ return stars >= (CH_OPT[group][idx] ? CH_OPT[group][idx][1] : 0); }
+
+/* ---------- drawing ---------- */
+function chArms(pose, skin, top){
+  const arm = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${top}" stroke-width="14" stroke-linecap="round"/><line x1="${x1+(x2-x1)*.5}" y1="${y1+(y2-y1)*.5}" x2="${x2}" y2="${y2}" stroke="${skin}" stroke-width="12" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="7.5" fill="${skin}"/>`;
+  const P = {
+    down:[[72,140,58,180],[128,140,142,180]],
+    cheer:[[72,140,44,98],[128,140,156,98]],
+    surprised:[[72,140,64,112],[128,140,136,112]],
+    worried:[[72,140,88,166],[128,140,112,166]],
+    sad:[[72,140,66,184],[128,140,134,184]],
+    think:[[72,140,58,180],[128,140,112,128]],
+    sleepy:[[72,140,62,182],[128,140,138,182]]
+  }[pose] || [[72,140,58,180],[128,140,142,180]];
+  return P.map(a=>arm(...a)).join('');
+}
+function chHairBack(i, c){
+  if (i===3) return `<ellipse cx="54" cy="118" rx="10" ry="26" fill="${c}"/><ellipse cx="146" cy="118" rx="10" ry="26" fill="${c}"/><circle cx="54" cy="146" r="5" fill="#FF7AB6"/><circle cx="146" cy="146" r="5" fill="#FF7AB6"/>`;
+  if (i===5) return `<path d="M52 84 Q50 150 62 164 L84 150 L116 150 L138 164 Q150 150 148 84Z" fill="${c}"/>`;
+  return '';
+}
+function chHairFront(i, c){
+  switch(i){
+    case 0: return `<path d="M54 90 Q52 42 100 42 Q148 42 146 90 Q134 66 100 66 Q66 66 54 90Z" fill="${c}"/>`;
+    case 1: return `<path d="M55 88 L60 52 L74 66 L82 42 L96 62 L108 40 L118 62 L132 46 L136 66 L146 54 L145 88 Q130 68 100 68 Q70 68 55 88Z" fill="${c}"/>`;
+    case 2: return `<circle cx="100" cy="30" r="17" fill="${c}"/><path d="M54 90 Q52 44 100 44 Q148 44 146 90 Q132 68 100 68 Q68 68 54 90Z" fill="${c}"/>`;
+    case 3: return `<path d="M54 92 Q52 42 100 42 Q148 42 146 92 Q132 66 100 66 Q68 66 54 92Z" fill="${c}"/>`;
+    case 4: return `<circle cx="64" cy="62" r="19" fill="${c}"/><circle cx="86" cy="50" r="20" fill="${c}"/><circle cx="114" cy="50" r="20" fill="${c}"/><circle cx="136" cy="62" r="19" fill="${c}"/><circle cx="52" cy="84" r="13" fill="${c}"/><circle cx="148" cy="84" r="13" fill="${c}"/>`;
+    case 5: return `<path d="M54 92 Q50 40 100 40 Q150 40 146 92 Q134 62 100 62 Q66 62 54 92Z" fill="${c}"/>`;
+    case 6: return `<path d="M58 82 Q60 52 100 50 Q140 52 142 82 Q130 62 100 62 Q70 62 58 82Z" fill="${c}"/>`;
+    case 7: return `<path d="M88 60 L92 14 L100 30 L108 14 L112 60Z" fill="${c}"/><path d="M60 80 Q62 60 100 58 Q138 60 140 80 Q128 66 100 66 Q72 66 60 80Z" fill="${c}"/>`;
+  }
+  return '';
+}
+function chEyes(style, mode){
+  const dark = '#2B2B3A';
+  const eye = x => {
+    if (mode==='arc') return `<path d="M${x-9} 94 Q${x} 82 ${x+9} 94" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>`;
+    if (mode==='closed') return `<path d="M${x-9} 92 Q${x} 97 ${x+9} 92" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`;
+    if (mode==='wide') return `<ellipse cx="${x}" cy="90" rx="10" ry="12" fill="#fff" stroke="${dark}" stroke-width="2.5"/><circle cx="${x}" cy="90" r="3.4" fill="${dark}"/>`;
+    const sh = mode==='look' ? 'translate(4 -3)' : '';
+    if (style===1) return `<g transform="${sh}"><ellipse cx="${x}" cy="90" rx="9" ry="10.5" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${x}" cy="91" r="5.6" fill="${dark}"/><circle cx="${x+2}" cy="88" r="2" fill="#fff"/></g>`;
+    if (style===2) return `<g transform="${sh}"><circle cx="${x}" cy="91" r="5" fill="${dark}"/><path d="M${x-8} 86 L${x-12} 82 M${x-5} 84 L${x-7} 79 M${x+8} 86 L${x+12} 82" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    if (style===3) return `<g transform="${sh}"><path d="M${x} 80 L${x+3} 88 L${x+11} 90 L${x+3} 93 L${x} 101 L${x-3} 93 L${x-11} 90 L${x-3} 88Z" fill="#FFB020" stroke="${dark}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+    return `<g transform="${sh}"><circle cx="${x}" cy="91" r="5.2" fill="${dark}"/><circle cx="${x+1.8}" cy="89" r="1.6" fill="#fff"/></g>`;
+  };
+  const wink = mode==='wink';
+  return `<g class="eyes">${eye(82)}${wink ? `<path d="M109 92 Q118 84 127 92" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>` : eye(118)}</g>`;
+}
+function chBrows(kind){
+  const d = '#3A2A22';
+  const L = (a,b,c,e) => `<path d="M${a} ${b} L${c} ${e}" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+  switch(kind){
+    case 'sad': return L(72,80,90,72)+L(110,72,128,80);
+    case 'worried': return L(72,82,90,70)+L(110,70,128,82);
+    case 'up': return `<path d="M72 72 Q82 64 92 72" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M108 72 Q118 64 128 72" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'think': return L(72,72,90,68)+L(110,76,128,76);
+    case 'happy': return `<path d="M72 76 Q82 70 92 76" fill="none" stroke="${d}" stroke-width="3.6" stroke-linecap="round"/><path d="M108 76 Q118 70 128 76" fill="none" stroke="${d}" stroke-width="3.6" stroke-linecap="round"/>`;
+    default: return L(73,77,91,76)+L(109,76,127,77);
+  }
+}
+function chMouth(kind){
+  const d = '#7A2E3A';
+  switch(kind){
+    case 'big': return `<path d="M80 106 Q100 136 120 106Z" fill="${d}"/><path d="M90 119 Q100 112 110 119 Q100 128 90 119Z" fill="#FF8FA3"/>`;
+    case 'frown': return `<path d="M88 119 Q100 107 112 119" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'o': return `<ellipse cx="100" cy="116" rx="8" ry="10" fill="${d}"/>`;
+    case 'wobble': return `<path d="M85 117 Q92 109 99 117 T113 117" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'flat': return `<path d="M90 115 L112 112" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'small': return `<ellipse cx="100" cy="115" rx="4.5" ry="5.5" fill="${d}"/>`;
+    case 'tongue': return `<path d="M86 108 Q100 124 114 108" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M96 115 Q102 128 108 115Z" fill="#FF8FA3"/>`;
+    default: return `<path d="M87 109 Q100 122 113 109" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+}
+const CH_E = {
+  idle:     {eyes:'open',   brow:'flat',   mouth:'smile',  arms:'down',     fx:''},
+  happy:    {eyes:'arc',    brow:'happy',  mouth:'big',    arms:'down',     fx:'spark', blush:1},
+  cheer:    {eyes:'arc',    brow:'up',     mouth:'big',    arms:'cheer',    fx:'confetti', blush:1},
+  surprised:{eyes:'wide',   brow:'up',     mouth:'o',      arms:'surprised',fx:'bang'},
+  worried:  {eyes:'open',   brow:'worried',mouth:'wobble', arms:'worried',  fx:'sweat'},
+  sad:      {eyes:'open',   brow:'sad',    mouth:'frown',  arms:'sad',      fx:'tears'},
+  thinking: {eyes:'look',   brow:'think',  mouth:'flat',   arms:'think',    fx:'qmark'},
+  sleepy:   {eyes:'closed', brow:'flat',   mouth:'small',  arms:'sleepy',   fx:'zzz'},
+  wink:     {eyes:'wink',   brow:'happy',  mouth:'tongue', arms:'down',     fx:'heart', blush:1}
+};
+function chFx(kind){
+  switch(kind){
+    case 'spark': return `<g class="fx"><path d="M34 52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#FFC93C"/><path d="M168 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#FFC93C"/></g>`;
+    case 'confetti': return `<g class="fx"><circle cx="30" cy="60" r="4" fill="#FF6B6B"/><rect x="164" y="48" width="8" height="8" fill="#3B8BFF" transform="rotate(20 168 52)"/><circle cx="40" cy="30" r="3.5" fill="#34C38F"/><rect x="150" y="26" width="7" height="7" fill="#FFB020" transform="rotate(35 153 29)"/><path d="M96 24 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#FF7AB6"/></g>`;
+    case 'bang': return `<g class="fx"><text x="146" y="62" font-size="38" font-weight="800" fill="#FF4D4D" font-family="Baloo 2,Nunito,sans-serif">!</text></g>`;
+    case 'sweat': return `<g class="fx"><path d="M140 64 Q148 78 140 84 Q132 78 140 64Z" fill="#6EC6FF" stroke="#3B8BFF" stroke-width="1.5"/></g>`;
+    case 'tears': return `<g class="fx tear"><path d="M76 104 Q82 116 76 122 Q70 116 76 104Z" fill="#6EC6FF"/><path d="M124 104 Q130 116 124 122 Q118 116 124 104Z" fill="#6EC6FF"/></g>`;
+    case 'qmark': return `<g class="fx"><text x="148" y="62" font-size="36" font-weight="800" fill="#7E57C2" font-family="Baloo 2,Nunito,sans-serif">?</text></g>`;
+    case 'zzz': return `<g class="fx"><text x="142" y="64" font-size="26" font-weight="800" fill="#6B6890" font-family="Baloo 2,Nunito,sans-serif">z</text><text x="156" y="46" font-size="20" font-weight="800" fill="#6B6890" font-family="Baloo 2,Nunito,sans-serif">z</text></g>`;
+    case 'heart': return `<g class="fx"><path d="M150 60 q-8-12 -14 -2 q-4 8 14 20 q18-12 14-20 q-6-10 -14 2z" fill="#FF5C8A" transform="translate(-4 -8) scale(.8)"/></g>`;
+  }
+  return '';
+}
+function chAcc(i){
+  const dk = '#2B2B3A';
+  switch(i){
+    case 1: return `<g fill="none" stroke="${dk}" stroke-width="3"><circle cx="82" cy="91" r="14"/><circle cx="118" cy="91" r="14"/><path d="M96 91 L104 91"/></g>`;
+    case 2: return `<g><rect x="66" y="80" width="30" height="20" rx="8" fill="#1E1E2A"/><rect x="104" y="80" width="30" height="20" rx="8" fill="#1E1E2A"/><path d="M96 88 L104 88" stroke="#1E1E2A" stroke-width="3"/><path d="M72 84 l7 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></g>`;
+    case 3: return `<g><path d="M120 46 L146 34 L146 58Z" fill="#FF5C8A"/><path d="M120 46 L96 34 L96 58Z" fill="#FF5C8A" transform="translate(28 0)"/><circle cx="120" cy="46" r="6" fill="#FF3D77"/></g>`;
+    case 4: return `<g><path d="M56 70 Q60 36 100 36 Q140 36 144 70Z" fill="#3B8BFF"/><path d="M130 66 L172 70 Q172 78 130 76Z" fill="#2563C9"/><circle cx="100" cy="36" r="4" fill="#2563C9"/></g>`;
+    case 5: return `<g><path d="M52 92 Q54 34 100 34 Q146 34 148 92" fill="none" stroke="#2D2A4A" stroke-width="7" stroke-linecap="round"/><rect x="40" y="84" width="16" height="28" rx="7" fill="#FF6B6B"/><rect x="144" y="84" width="16" height="28" rx="7" fill="#FF6B6B"/></g>`;
+    case 6: return `<path d="M138 50 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="#FFC93C" stroke="#E8A400" stroke-width="2" transform="translate(-8 -8) scale(.9)"/>`;
+    case 7: return `<g><path d="M66 50 L72 22 L88 40 L100 16 L112 40 L128 22 L134 50Z" fill="#FFC93C" stroke="#E8A400" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="30" r="4" fill="#FF5C8A"/><circle cx="76" cy="38" r="3" fill="#3B8BFF"/><circle cx="124" cy="38" r="3" fill="#34C38F"/></g>`;
+  }
+  return '';
+}
+function chVehicleBack(v, topC){
+  switch(v){
+    case 3: return `<g fill="none" stroke="#2B2B3A" stroke-width="5"><circle cx="58" cy="224" r="22"/><circle cx="142" cy="224" r="22"/></g><path d="M58 224 L96 196 L142 224 M96 196 L112 168" stroke="#FF6B6B" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    case 5: return `<g><rect x="50" y="132" width="20" height="56" rx="10" fill="#FF6B6B"/><rect x="130" y="132" width="20" height="56" rx="10" fill="#FF6B6B"/><rect x="52" y="146" width="16" height="6" fill="#fff"/><rect x="132" y="146" width="16" height="6" fill="#fff"/><path d="M52 190 Q60 214 68 190Z" fill="#FFB020" class="flame"/><path d="M132 190 Q140 214 148 190Z" fill="#FFB020" class="flame"/></g>`;
+    case 6: return '';
+  }
+  return '';
+}
+function chVehicleFront(v){
+  switch(v){
+    case 1: return `<g><rect x="54" y="230" width="92" height="9" rx="4.5" fill="#FF8A3D"/><circle cx="72" cy="243" r="5.5" fill="#2B2B3A"/><circle cx="128" cy="243" r="5.5" fill="#2B2B3A"/></g>`;
+    case 2: return `<g><rect x="54" y="230" width="92" height="9" rx="4.5" fill="#34C38F"/><circle cx="66" cy="244" r="5.5" fill="#2B2B3A"/><circle cx="134" cy="244" r="5.5" fill="#2B2B3A"/><path d="M138 232 L148 140" stroke="#6B6890" stroke-width="5" stroke-linecap="round"/><path d="M138 140 L160 140" stroke="#2B2B3A" stroke-width="6" stroke-linecap="round"/></g>`;
+    case 4: return `<g><ellipse cx="100" cy="242" rx="58" ry="12" fill="#4DD0E1" opacity=".35"/><rect x="48" y="230" width="104" height="10" rx="5" fill="#00B8D4"/><rect x="60" y="233" width="80" height="3" rx="1.5" fill="#B2EBF2"/></g>`;
+    case 6: return `<g fill="#fff" stroke="#BFD7EA" stroke-width="2"><circle cx="64" cy="236" r="16"/><circle cx="90" cy="230" r="20"/><circle cx="118" cy="232" r="19"/><circle cx="142" cy="238" r="15"/><rect x="62" y="236" width="82" height="16" stroke="none"/></g>`;
+  }
+  return '';
+}
+function chShoes(i, c){
+  const l = 89, r = 111, y = 222;
+  switch(i){
+    case 1: return `<g><ellipse cx="${l}" cy="${y+2}" rx="16" ry="6" fill="${c}"/><ellipse cx="${r}" cy="${y+2}" rx="16" ry="6" fill="${c}"/></g>`;
+    case 2: return `<g fill="${c}"><rect x="${l-13}" y="${y-14}" width="26" height="22" rx="8"/><rect x="${r-13}" y="${y-14}" width="26" height="22" rx="8"/><rect x="${l-14}" y="${y+4}" width="28" height="5" rx="2" fill="#2B2B3A"/><rect x="${r-14}" y="${y+4}" width="28" height="5" rx="2" fill="#2B2B3A"/></g>`;
+    case 3: return `<g><ellipse cx="${l}" cy="${y+8}" rx="20" ry="6" fill="#B2F5FF" opacity=".6"/><ellipse cx="${r}" cy="${y+8}" rx="20" ry="6" fill="#B2F5FF" opacity=".6"/><ellipse cx="${l}" cy="${y}" rx="17" ry="9" fill="${c}"/><ellipse cx="${r}" cy="${y}" rx="17" ry="9" fill="${c}"/><rect x="${l-17}" y="${y+4}" width="34" height="4" rx="2" fill="#7CF5FF"/><rect x="${r-17}" y="${y+4}" width="34" height="4" rx="2" fill="#7CF5FF"/></g>`;
+  }
+  return `<g><ellipse cx="${l}" cy="${y}" rx="17" ry="9" fill="${c}"/><ellipse cx="${r}" cy="${y}" rx="17" ry="9" fill="${c}"/><rect x="${l-17}" y="${y+5}" width="34" height="4" rx="2" fill="#fff"/><rect x="${r-17}" y="${y+5}" width="34" height="4" rx="2" fill="#fff"/></g>`;
+}
+function chTop(i, c){
+  switch(i){
+    case 1: return `<rect x="68" y="128" width="64" height="66" rx="22" fill="${c}"/><path d="M84 128 Q100 146 116 128Z" fill="#00000022"/><rect x="86" y="164" width="28" height="18" rx="8" fill="#00000018"/>`;
+    case 2: return `<path d="M72 130 L128 130 L150 200 L50 200Z" fill="${c}"/><circle cx="100" cy="150" r="5" fill="#fff" opacity=".8"/><circle cx="100" cy="170" r="5" fill="#fff" opacity=".8"/>`;
+    case 3: return `<rect x="70" y="130" width="60" height="64" rx="20" fill="${c}"/><g stroke="#ffffffaa" stroke-width="6"><path d="M70 148 H130 M70 166 H130 M70 184 H130"/></g>`;
+    case 4: return `<rect x="70" y="130" width="60" height="64" rx="20" fill="#3B8BFF"/><path d="M100 140 l9 8 -9 20 -9 -20z" fill="#FFC93C" stroke="#E8A400" stroke-width="2"/><path d="M76 134 L56 166 L74 160Z" fill="#FF4D4D"/><path d="M124 134 L144 166 L126 160Z" fill="#FF4D4D"/>`;
+  }
+  return `<rect x="70" y="130" width="60" height="64" rx="20" fill="${c}"/>`;
+}
+function charSVG(a, ex, size, o){
+  o = o || {};
+  const E = CH_E[ex] || CH_E.idle;
+  const skin = CH_SKIN[a.skin % 5], hc = CH_HAIRC[a.hairC % 9], tc = CH_CLOTH[a.topC % 8], sc = CH_CLOTH[(a.shoeC==null?3:a.shoeC) % 8];
+  const rx = [44,40,48][a.face % 3], ry = [44,48,43][a.face % 3];
+  let s = `<svg viewBox="0 0 200 250" width="${size}" height="${Math.round(size*1.25)}" xmlns="http://www.w3.org/2000/svg" class="char ex-${ex}" role="img" aria-label="Nhân vật">`;
+  if (!o.nobg) s += `<rect x="3" y="3" width="194" height="244" rx="36" fill="${CH_BG[a.bg % 7]}"/>`;
+  s += chVehicleBack(a.veh);
+  s += `<g class="body">`;
+  s += `<rect x="82" y="188" width="14" height="32" rx="6" fill="${skin}"/><rect x="104" y="188" width="14" height="32" rx="6" fill="${skin}"/>`;
+  s += chShoes(a.shoes, sc);
+  s += chTop(a.top, tc);
+  s += chArms(E.arms, skin, a.top===4 ? '#3B8BFF' : tc);
+  s += `</g>`;
+  s += chHairBack(a.hair, hc);
+  s += `<g class="head"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  if (E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
+  if (a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
+  s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
+  s += chHairFront(a.hair, hc);
+  s += chAcc(a.acc);
+  s += `</g>`;
+  s += chVehicleFront(a.veh);
+  s += chFx(E.fx);
+  return s + `</svg>`;
+}
+
+/* funny photo frames: overlay stickers drawn over a round photo (viewBox 100x100) */
+const PHOTO_FX = [['none','Không'],['crown','Vương miện'],['shades','Kính râm'],['mustache','Ria mép'],['party','Nón tiệc'],['clown','Mũi hề'],['cat','Tai mèo']];
+function photoFxSVG(fx){
+  switch(fx){
+    case 'crown': return `<path d="M22 20 L26 2 L38 12 L50 -2 L62 12 L74 2 L78 20Z" fill="#FFC93C" stroke="#E8A400" stroke-width="3" stroke-linejoin="round"/>`;
+    case 'shades': return `<rect x="16" y="36" width="30" height="20" rx="9" fill="#1E1E2A"/><rect x="54" y="36" width="30" height="20" rx="9" fill="#1E1E2A"/><path d="M46 44 H54" stroke="#1E1E2A" stroke-width="3"/>`;
+    case 'mustache': return `<path d="M50 66 Q40 56 24 64 Q34 78 50 70 Q66 78 76 64 Q60 56 50 66Z" fill="#3A2A22"/>`;
+    case 'party': return `<path d="M30 22 L50 -10 L70 22Z" fill="#FF5C8A"/><circle cx="50" cy="-10" r="5" fill="#FFC93C"/><path d="M38 12 H62" stroke="#fff" stroke-width="3"/>`;
+    case 'clown': return `<circle cx="50" cy="58" r="10" fill="#FF3D3D"/><circle cx="46" cy="54" r="3" fill="#fff" opacity=".7"/>`;
+    case 'cat': return `<path d="M14 30 L18 0 L40 16Z" fill="#333" /><path d="M86 30 L82 0 L60 16Z" fill="#333"/><path d="M20 20 L21 8 L31 15Z" fill="#FF8FA3"/><path d="M80 20 L79 8 L69 15Z" fill="#FF8FA3"/>`;
+  }
+  return '';
+}
+function photoHTML(acc, size){
+  if (!acc.photo) return '';
+  const fx = photoFxSVG(acc.photoFx);
+  return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
+}
+/* character + (optional) photo badge. `live` makes it react to answers. */
+function avatarHTML(acc, ex, size, live){
+  const badge = acc.photo ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
+  return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size)}${badge}</div>`;
+}
+
+/* ---------- character voice (synthesized, pitch is per character) ---------- */
+function vtone(f, d, at, type, vol, to, vib){
+  const t0 = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t0);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d);
+  if (vib){ const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = vib; lg.gain.value = f*.05; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0+d+.1); }
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol||.15, t0+.02); g.gain.exponentialRampToValueAtTime(.0001, t0+d);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.05);
+}
+function charVoice(ex, pitch){
+  if (S && S.mute) return;
+  try {
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const b = 300*(pitch||1), v = vtone;
+    switch(ex){
+      case 'happy': v(b*1.4,.1,0,'triangle',.14); v(b*2,.2,.1,'triangle',.14); break;
+      case 'cheer': [1,1.25,1.5,2].forEach((r,k)=>v(b*1.5*r,.15,k*.09,'square',.06)); v(b*4,.3,.4,'triangle',.07); v(b*3,.3,.5,'triangle',.06); break;
+      case 'sad': v(b*1.1,.5,0,'sawtooth',.07,b*.62,5); v(b*.92,.55,.5,'sawtooth',.07,b*.5,5); break;
+      case 'worried': v(b*1.3,.2,0,'sine',.13,b*1.1,12); v(b*1.1,.3,.22,'sine',.13,b*.85,12); break;
+      case 'surprised': v(b*.9,.16,0,'triangle',.14,b*2.2); v(b*2.7,.1,.18,'square',.05); break;
+      case 'thinking': v(b,.3,0,'sine',.11,b*1.12,4); v(b*1.12,.36,.34,'sine',.11,b*.95,4); break;
+      case 'sleepy': v(b*.5,.9,0,'sawtooth',.05,b*.34,2); v(b*.46,.9,1,'sawtooth',.05,b*.32,2); break;
+      case 'wink': v(b*2,.06,0,'square',.06); v(b*2.7,.14,.07,'triangle',.11); break;
+      default: v(b*1.5,.12,0,'triangle',.11,b*1.9);
+    }
+  } catch(e){}
+}
+let _reactTimer = null, CH_BASE = 'idle';
+function currentAvatarAcc(){ try { return curAcc(); } catch(e){ return null; } }
+function react(ex, quiet){
+  const acc = currentAvatarAcc(); if (!acc) return;
+  document.querySelectorAll('[data-live]').forEach(el=>{
+    const size = +el.dataset.size || 100; const svgWrap = el;
+    const old = el.querySelector('svg'); if (!old) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = charSVG(acc.avatar, ex, size); old.replaceWith(tmp.firstChild);
+    el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
+  });
+  if (!quiet) charVoice(ex, CH_VOICE[acc.avatar.voice==null?1:acc.avatar.voice]);
+  clearTimeout(_reactTimer);
+  if (ex !== 'idle') _reactTimer = setTimeout(()=>react(CH_BASE, true), 2000);
+}

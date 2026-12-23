@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const ROOT=path.join(__dirname,'..'), OUT=path.join(ROOT,'audio'); fs.mkdirSync(OUT,{recursive:true});
 const need=new Map(); // key -> {text, voice, rate}
 const en=(t,slow)=>need.set(t+(slow?'~':''),{text:t,voice:'Samantha',rate:slow?105:155});
-for(const f of ['g1','g7']){
+for(const f of ['g1','g5','g7']){
   const c=JSON.parse(fs.readFileSync(path.join(ROOT,'content',f+'.json'),'utf8'));
   c.units.forEach(u=>u.w.forEach(w=>{en(w.en);en(w.en,1);en(w.s);en(w.s,1);}));
   (c.alpha||[]).forEach(([L,w])=>{en(L+'. '+w);en(w);en(w,1);});

@@ -142,6 +142,70 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .meter{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--soft);border:2px solid var(--line)}
 .meter i{display:block;height:100%}
 
+
+/* characters, login, board */
+.av{position:relative;display:inline-block;line-height:0}
+.av svg{display:block;max-width:100%;height:auto}
+.av-badge{position:absolute;left:-4px;bottom:-4px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 2px 0 rgba(38,36,74,.2)}
+.ph{position:relative;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);overflow:visible;background:#fff}
+.ph img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.phfx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bounce{animation:hop .6s}
+@keyframes hop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(.97)}100%{transform:none}}
+.char .eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.char .fx{animation:fxpop .5s}
+@keyframes fxpop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.char .tear{animation:tear 1.2s infinite}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:.2}}
+.char .flame{animation:flame .25s infinite alternate}
+@keyframes flame{to{transform:translateY(5px)}}
+.ltiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ltile{background:#fff;border-radius:26px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 rgba(38,36,74,.1);border:3px solid transparent;font-family:var(--display);font-size:20px}
+.ltile:hover{border-color:var(--pri)}
+.pwform{display:flex;flex-direction:column;gap:12px}
+.tapchar{background:none;padding:0}
+.shake{animation:shake .4s}
+.exprs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ebtn{width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:24px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.tab{flex:none;padding:8px 14px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:800;scroll-snap-align:start}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.optgrid{display:flex;flex-wrap:wrap;gap:8px}
+.optbtn{padding:10px 14px;border-radius:14px;background:#fff;border:3px solid var(--line);font-weight:800;min-height:46px}
+.optbtn.on{border-color:var(--pri);background:var(--soft)}
+.optbtn.lock{opacity:.6}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.on{box-shadow:0 0 0 4px var(--pri)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(38,36,74,.5);display:grid;place-items:center;z-index:20;padding:16px}
+.modal{max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.minichar{flex:none;line-height:0}
+.hero .av{flex:none}
+.monthnav{display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-size:22px}
+.prize{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#FFE27A,#FFB36B);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 rgba(38,36,74,.12)}
+.prize.won{background:linear-gradient(135deg,#C9F2D8,#9ADFC0)}
+.giftbox{font-size:46px;line-height:1;animation:wob 1.6s infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-top:6px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;max-width:150px;text-align:center}
+.pod b{font-family:var(--display);font-size:17px;line-height:1.1}
+.pod .crown{font-size:28px;height:34px;animation:bob 2.4s ease-in-out infinite}
+.pod .block{width:100%;border-radius:14px 14px 0 0;font-family:var(--display);font-size:34px;font-weight:800;color:#fff;display:grid;place-items:center;margin-top:4px}
+.p1 .block{height:84px;background:#F5B301}.p2 .block{height:60px;background:#9AA5B8}.p3 .block{height:44px;background:#CD7F32}
+.lboard{display:flex;flex-direction:column;gap:8px}
+.lrow,.arow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(38,36,74,.08);border:3px solid transparent}
+.lrow.me{border-color:var(--pri);background:var(--soft)}
+.rk{width:34px;text-align:center;font-family:var(--display);font-size:22px;font-weight:800}
+.lmid{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
+.lbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+.lstar{font-family:var(--display);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.arow{flex-wrap:wrap;margin-top:8px}
+.btn.sm{min-height:42px;font-size:15px;padding:6px 14px;border-radius:14px}
+
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
@@ -153,27 +217,30 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
+<script src="character.js"></script>
+<script src="cloud.js"></script>
+<script src="accounts.js"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */
-const WORDS = {1:[], 7:[]}, UNITS = {1:[], 7:[]}, CHALL = [], CV = {};
+const WORDS = {1:[], 5:[], 7:[]}, UNITS = {1:[], 5:[], 7:[]}, CHALL = {}, CV = {};
 let ALPHA = [], MINIMAL = [];
-const BASE = {1:['learn','listen','match','spell','phonics'], 7:['learn','listen','match','order','fill']};
+const BASE = {1:['learn','listen','match','spell','phonics'], 5:['learn','listen','match','order','fill'], 7:['learn','listen','match','order','fill']};
 const STEP_INFO = {learn:['Làm quen','👀'], listen:['Nghe & chọn','👂'], match:['Ghép đôi','🧩'], spell:['Xếp chữ','🔤'], phonics:['Chữ cái đầu','🅰️'], order:['Xếp câu','🧱'], fill:['Điền từ','✍️'], sentpic:['Nghe cả câu','🎧'], challenge:['Thử thách','🚀']};
 async function loadContent(){
-  for (const g of [1,7]){
+  for (const g of [1,5,7]){
     const c = await fetch('content/g'+g+'.json').then(r=>{ if(!r.ok) throw new Error('content'); return r.json(); });
     CV[g] = c;
     c.units.forEach((u,ui)=>{ UNITS[g].push({n:u.n,nv:u.nv,i:u.i}); u.w.forEach(w=>WORDS[g].push({id:g+'-'+w.en,en:w.en,vi:w.vi,em:w.em,u:ui,s:w.s,sv:w.sv})); });
-    if (g===1) ALPHA = c.alpha; else { MINIMAL = c.minimal; c.chall.forEach(q=>CHALL.push(q)); }
+    if (g===1) ALPHA = c.alpha; if (g===7) MINIMAL = c.minimal; CHALL[g] = c.chall || [];
   }
 }
 function migrate(){
-  for (const g of ['1','7']){
-    const p = S.profiles[g], known = new Set(WORDS[g].map(w=>w.id));
-    p.seen = p.seen.filter(id=>known.has(id));
-    Object.keys(p.box).forEach(id=>{ if(!known.has(id)) delete p.box[id]; });
-    if (p.mission && p.mission.ids.some(id=>!known.has(id))) p.mission = null;
+  for (const a of Object.values(S.accounts)){
+    const known = new Set((WORDS[a.grade]||[]).map(w=>w.id));
+    a.seen = a.seen.filter(id=>known.has(id));
+    Object.keys(a.box).forEach(id=>{ if(!known.has(id)) delete a.box[id]; });
+    if (a.mission && a.mission.ids.some(id=>!known.has(id))) a.mission = null;
   }
   save();
 }
@@ -211,14 +278,10 @@ const KEY = 'abc-vui-hoc-v1';
 let S, cur = null;
 function loadS(){
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
-  S = S || {}; S.profiles = S.profiles || {}; S.mute = !!S.mute;
-  [['1','Ngọc Ý'],['7','Ngọc Mỹ']].forEach(([g,n])=>{
-    S.profiles[g] = Object.assign({name:n, stars:0, days:[], streak:0, last:'', box:{}, seen:[], stickers:[], mission:null}, S.profiles[g]||{});
-    if (!S.profiles[g].name || ['Bé','Bạn'].includes(S.profiles[g].name)) S.profiles[g].name = n;
-  });
+  S = S || {}; S.mute = !!S.mute; ensureAccounts();
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
-const P = () => S.profiles[cur];
+const P = () => S.accounts[ACC];
 function mark(id, ok){
   const p = P(), dn = dayNum(TODAY()); const b = p.box[id] || {b:0,due:dn};
   b.b = ok ? Math.min(5, b.b+1) : 1;
@@ -233,14 +296,11 @@ function tone(f,d,at,vol){
   g.gain.setValueAtTime(0,AC.currentTime+at); g.gain.linearRampToValueAtTime(vol||.14,AC.currentTime+at+.02); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+at+d);
   o.connect(g); g.connect(AC.destination); o.start(AC.currentTime+at); o.stop(AC.currentTime+at+d+.05);
 }
+let combo = 0, missRun = 0;
 function sfx(k){
-  if (S && S.mute) return;
-  try {
-    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
-    if (k==='ok'){ tone(660,.18,0); tone(880,.25,.1); }
-    else if (k==='soft'){ tone(330,.2,0,.08); }
-    else if (k==='star'){ [523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.12)); }
-  } catch(e){}
+  if (k==='ok'){ const rec = missRun>0; missRun = 0; combo++; react(rec ? 'wink' : combo%3===0 ? 'cheer' : 'happy'); }
+  else if (k==='soft'){ combo = 0; missRun++; react(missRun>=2 ? 'sad' : 'worried'); }
+  else if (k==='star'){ react('cheer'); }
 }
 function browserSay(text, rate){
   try {
@@ -261,7 +321,7 @@ addEventListener('pointerdown', ()=>{
   try { A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; A.play().catch(()=>{}); } catch(e){}
 }, {once:true});
 const E = (text, slow) => ({k:text+(slow?'~':''), t:text, slow:!!slow});
-const Vv = name => ({k:'v:'+(cur==='7' ? 'm_' : '')+name});
+const Vv = name => { const a = curAcc(); return {k:'v:'+(a && a.vp!=null ? a.vp : '__')+name}; };
 const praise = () => (cur==='1' || Math.random()<.4) ? Vv('praise'+(1+Math.floor(Math.random()*3))) : null;
 function playKey(it){
   return new Promise(res=>{
@@ -324,22 +384,6 @@ function micBlock(target){
 }
 
 /* ============ Screens ============ */
-function profileScreen(){
-  cur = null;
-  const card = g => {
-    const p = S.profiles[g];
-    return h('button',{class:'who', onclick:()=>{ cur=g; home(); }},
-      h('div',{class:'face'}, MASCOT[g].e),
-      h('div',{},
-        h('h2',{}, p.name+' · '+(g==='1'?'lên lớp 1':'lên lớp 7')),
-        h('div',{class:'mute'}, p.days.length ? p.days.length+' ngày đã học · ⭐ '+p.stars : 'Bắt đầu hôm nay nhé!')));
-  };
-  mount(h('div',{class:'screen'},
-    h('div',{class:'brand'}, h('h1',{}, 'ABC vui học'), h('p',{class:'mute'}, 'Mỗi ngày 10 phút. Chơi mà học, học mà chơi.')),
-    card('1'), card('7'),
-    h('button',{class:'btn soft',onclick:()=>playSeq([Vv('profile')])},'🔊 Nghe hướng dẫn'),
-    h('p',{class:'mute',style:'text-align:center'}, 'Tiến độ lưu trên thiết bị này.')));
-}
 function missionToday(){
   const p = P(), t = TODAY();
   if (p.mission && p.mission.date === t){ if (!p.mission.keys) p.mission.keys = BASE[cur].slice(); return p.mission; }
@@ -356,17 +400,25 @@ function missionToday(){
 }
 const byId = id => WORDS[cur].find(w=>w.id===id);
 function home(){
-  const p = P(), m = missionToday(), steps = m.keys.map(k=>[k,...STEP_INFO[k]]), mc = MASCOT[cur];
+  const p = P(), m = missionToday(), steps = m.keys.map(k=>[k,...STEP_INFO[k]]);
   const done = m.done, vk = m.done ? 'home_done' : m.step===0 ? 'home_new' : 'home_cont';
-  setTimeout(()=>playSeq([Vv(vk)]),350);
-  const msg = done ? 'Hôm nay '+p.name+' đã xong nhiệm vụ rồi. Hẹn mai nhé!' : m.step===0 ? 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.' : 'Còn '+(steps.length-m.step)+' bước nữa là xong!';
+  const hr = new Date().getHours(), yesterday = (()=>{ const y = new Date(); y.setDate(y.getDate()-1); return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); })();
+  const away = !done && m.step===0 && p.days.length>0 && p.last && p.last < yesterday;
+  let mood = 'happy', msg;
+  if (done){ mood = 'cheer'; msg = 'Hôm nay '+p.name+' đã xong nhiệm vụ rồi. Quá đỉnh!'; }
+  else if (hr>=21 || hr<5){ mood = 'sleepy'; msg = 'Khuya rồi, mình buồn ngủ quá. Mai học tiếp nhé!'; }
+  else if (away){ mood = 'sad'; msg = 'Mình nhớ '+p.name+' quá! Lâu rồi mình chưa học cùng nhau.'; }
+  else if (m.step>0){ mood = 'thinking'; msg = 'Còn '+(steps.length-m.step)+' bước nữa là xong nè!'; }
+  else msg = 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.';
+  CH_BASE = mood==='happy' ? 'idle' : mood;
+  setTimeout(()=>{ playSeq([Vv(vk)]); react(mood,true); }, 350);
   mount(h('div',{class:'screen'},
     h('div',{class:'topbar'},
-      h('button',{class:'icon-btn','aria-label':'Đổi bé',onclick:profileScreen},'👨‍👩‍👧'),
-      h('div',{class:'chip'}, '⭐ '+p.stars),
+      h('button',{class:'icon-btn','aria-label':'Đăng xuất',title:'Đăng xuất',onclick:loginScreen},'🚪'),
+      h('div',{class:'row'}, h('div',{class:'chip'}, '⭐ '+p.stars), h('button',{class:'chip','aria-label':'Bảng xếp hạng',onclick:()=>boardScreen(null,'home')}, '🏆 Xếp hạng')),
       h('button',{class:'icon-btn','aria-label':S.mute?'Bật âm thanh':'Tắt âm thanh',onclick:()=>{S.mute=!S.mute;save();home();}}, S.mute?'🔇':'🔊')),
     h('div',{class:'hero'},
-      h('div',{class:'mascot'}, mc.e),
+      h('button',{class:'tapchar','aria-label':'Chạm vào nhân vật',onclick:()=>react(['happy','wink','surprised','cheer','thinking'][Math.floor(Math.random()*5)])}, htmlEl(avatarHTML(p,'idle',120,true))),
       h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊')),
     h('div',{class:'card'},
       h('h2',{}, done ? 'Nhiệm vụ hôm nay: xong ✓' : 'Nhiệm vụ hôm nay'),
@@ -379,28 +431,38 @@ function home(){
       h('div',{class:'stat'}, h('b',{}, p.seen.length-(m.done?0:m.newIds.length)), h('span',{}, 'từ đã học'))),
     h('div',{class:'card'}, h('h3',{}, 'Bộ sưu tập sticker'), h('div',{class:'shelf'}, p.stickers.length ? p.stickers.map(s=>h('span',{},s)) : h('span',{class:'mute',style:'font-size:16px'}, 'Hoàn thành nhiệm vụ để nhận sticker đầu tiên.'))),
     h('div',{class:'tiles'},
+      h('button',{class:'tile',onclick:()=>avatarScreen()}, h('span',{class:'e'},'🎨'), 'Nhân vật của mình'),
+      h('button',{class:'tile',onclick:()=>boardScreen(null,'home')}, h('span',{class:'e'},'🏆'), 'Bảng xếp hạng'),
       h('button',{class:'tile',onclick:freePlay}, h('span',{class:'e'},'🎮'), 'Chơi tự do'),
       h('button',{class:'tile',onclick:()=>library()}, h('span',{class:'e'},'📚'), 'Thư viện từ'),
       h('button',{class:'tile',onclick:soundLab}, h('span',{class:'e'}, cur==='1'?'🔤':'🗣️'), cur==='1'?'Bảng chữ cái':'Luyện phát âm'),
-      h('button',{class:'tile',onclick:parents}, h('span',{class:'e'},'👪'), 'Dành cho phụ huynh'))));
+      h('button',{class:'tile',onclick:()=>adminGate(()=>parents(ACC))}, h('span',{class:'e'},'👪'), 'Phụ huynh'))));
 }
 
 /* ----- game frame & results ----- */
 function frame(title, total, gkey){
   const bar = h('div',{class:'bar-in'}), stage = h('div',{class:'stage'});
   mount(h('div',{class:'screen'},
-    h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Thoát',onclick:home},'✕'), h('div',{class:'bar'},bar), (cur==='1' && gkey) ? h('button',{class:'icon-btn','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(gkey)])},'🔊') : null),
+    h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Thoát',onclick:confirmExit},'✕'), h('div',{class:'bar'},bar), h('div',{class:'minichar'}, htmlEl(avatarHTML(P(),'idle',54,true))), (cur==='1' && gkey) ? h('button',{class:'icon-btn','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(gkey)])},'🔊') : null),
     h('h2',{class:'gtitle'}, title), stage));
   return {stage, prog:i=>{ bar.style.width = Math.round(i/Math.max(1,total)*100)+'%'; }};
+}
+function confirmExit(){
+  const a = P(); react('sad');
+  const ov = h('div',{class:'overlay'}, h('div',{class:'card pop modal'},
+    htmlEl(avatarHTML(a,'sad',130)), h('h2',{}, 'Bỏ dở rồi sao?'), h('p',{}, a.name+' ơi, mình sẽ buồn lắm! Học nốt một chút nữa nhé.'),
+    h('button',{class:'btn block',onclick:()=>{ ov.remove(); react('happy'); }}, 'Học tiếp nào'),
+    h('button',{class:'btn soft block',onclick:()=>{ ov.remove(); home(); }}, 'Thoát ra')));
+  document.body.append(ov);
 }
 function starsFor(r){ const x = r.total ? r.right/r.total : 1; return x>=.8?3 : x>=.5?2 : 1; }
 function resultScreen(r, ctx){
   const st = starsFor(r), p = P();
-  p.stars += st; save(); sfx('star'); setTimeout(burst,100);
+  addStars(st, ctx.mission); sfx('star'); react(st===3?'cheer':st===2?'happy':'wink'); setTimeout(burst,100);
   const lines = {3:'Tuyệt vời, '+p.name+'! Làm rất giỏi!',2:'Giỏi lắm, '+p.name+'! Sắp hoàn hảo rồi.',1:p.name+' đã cố gắng rất tốt! Mai mình gặp lại những từ này nhé.'};
   const next = ctx.mission ? (P().mission.keys.length > P().mission.step+1 ? 'Bước tiếp theo →' : 'Hoàn thành nhiệm vụ 🎉') : 'Chơi lại';
   mount(h('div',{class:'screen result'},
-    h('div',{class:'mascot pop'}, MASCOT[cur].e),
+    h('div',{class:'pop'}, htmlEl(avatarHTML(p, st===3?'cheer':'happy', 150, true))),
     h('div',{class:'stars pop'}, [1,2,3].map(i=>h('span',{class:i<=st?'':'off'},'⭐'))),
     h('h2',{}, lines[st]),
     h('p',{class:'mute'}, r.right+' / '+r.total+' đúng ngay lần đầu'),
@@ -421,11 +483,12 @@ function missionDone(){
     const ys = y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
     p.streak = p.last===ys ? p.streak+1 : 1; p.last = t; p.days.push(t);
     p.stickers.push(STICKERS[(p.days.length-1)%STICKERS.length]);
+    addStars(3, true);
   }
   save(); sfx('star'); setTimeout(burst,100); setTimeout(burst,600);
   const s = p.stickers[p.stickers.length-1];
   mount(h('div',{class:'screen result'},
-    h('div',{class:'mascot pop'}, MASCOT[cur].e),
+    h('div',{class:'pop'}, htmlEl(avatarHTML(p, 'cheer', 150, true))),
     h('h2',{}, 'Chúc mừng '+p.name+'! Xong nhiệm vụ hôm nay!'),
     h('div',{style:'font-size:96px',class:'pop'}, s),
     h('p',{}, p.name+' nhận được một sticker mới. Hôm nay học thế là đủ rồi, nghỉ ngơi thôi!'),
@@ -671,8 +734,8 @@ function gSentPic(pool, fin){
 }
 function gChallenge(pool, fin){
   const maxU = Math.max(0, ...pool.map(w=>w.u));
-  const avail = CHALL.filter(c=>c.u<=maxU);
-  const qs = shuffle(avail.length ? avail : CHALL).slice(0,4); let i=0, right=0; const F = frame('Thử thách nâng cao', qs.length);
+  const ALL = CHALL[cur] || [], avail = ALL.filter(c=>c.u<=maxU);
+  const qs = shuffle(avail.length ? avail : ALL).slice(0,4); let i=0, right=0; const F = frame('Thử thách nâng cao', qs.length);
   function q(){
     if (i >= qs.length) return fin({right,total:qs.length});
     F.prog(i); const c = qs[i], full = c.t==='r' ? c.ctx : c.q.replace('___', c.o[0]);
@@ -728,7 +791,7 @@ function soundLab(){
     mount(h('div',{class:'screen'}, topbar('Bảng chữ cái'), info, h('div',{class:'alpha'}, btns)));
     return;
   }
-  const sents = shuffle(WORDS[7]).slice(0,4);
+  const sents = shuffle(WORDS[cur]).slice(0,4);
   mount(h('div',{class:'screen'}, topbar('Luyện phát âm'),
     h('div',{class:'card'}, h('h3',{},'Cặp từ dễ nhầm'), h('p',{class:'mute'},'Nghe từng từ, so sánh khác nhau ở đâu.'),
       MINIMAL.map(([a,b,t])=>h('div',{style:'margin-top:14px'}, h('div',{class:'pair'}, h('button',{class:'btn soft',onclick:()=>say(a,true)},'🔊 '+a), h('button',{class:'btn soft',onclick:()=>say(b,true)},'🔊 '+b)), h('div',{class:'tip',style:'margin-top:8px'},'💡 '+t)))),
@@ -737,13 +800,13 @@ function soundLab(){
         h('div',{class:'row wrap',style:'justify-content:center;margin:8px 0'}, h('button',{class:'btn soft',onclick:()=>say(w.s,true)},'🐢 Chậm'), h('button',{class:'btn soft',onclick:()=>say(w.s)},'🔊 Thường')),
         micBlock(w.s))))));
 }
-function parents(){
-  const p = P(), counts = [0,0,0,0,0,0], total = WORDS[cur].length;
-  WORDS[cur].forEach(w=>{ const b = p.box[w.id]; counts[b ? b.b : 0]++; });
+function parents(id){
+  const p = S.accounts[id || ACC], g = p.grade, counts = [0,0,0,0,0,0], total = WORDS[g].length;
+  WORDS[g].forEach(w=>{ const b = p.box[w.id]; counts[b ? b.b : 0]++; });
   const colors = ['#E5E1CF','#FFD58A','#FFB36B','#7FD6A8','#3FC28A','#1B9E6B'];
   const resetBox = h('div',{});
   mount(h('div',{class:'screen pp'},
-    h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:home},'←'), h('h2',{},'Dành cho phụ huynh'), h('span',{style:'width:48px'})),
+    h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:()=>adminScreen()},'←'), h('h2',{},'Tiến độ của '+p.name), h('span',{style:'width:48px'})),
     h('div',{class:'card'}, h('h3',{},'Tiến độ của '+p.name),
       h('p',{}, 'Đã học '+p.seen.length+' / '+total+' từ · '+p.days.length+' ngày · ⭐ '+p.stars),
       h('div',{class:'meter'}, counts.map((c,i)=>h('i',{style:'width:'+(c/total*100)+'%;background:'+colors[i]}))),
@@ -764,16 +827,16 @@ function parents(){
         h('li',{},'Nhờ bé "dạy lại" bố mẹ 2 từ mới. Giải thích cho người khác là cách ghi nhớ rất tốt.'),
         h('li',{},'Dùng từ vừa học trong đời sống: chỉ vào đồ vật, hỏi "What color is it?".'),
         h('li',{},'Nút "Nói theo" dùng micro nếu thiết bị cho phép. Nếu không, bé tự bấm "Đã nói theo" sau khi nói to.'))),
-    h('div',{class:'card'}, h('h3',{},'Nội dung bài học'), h('p',{}, CV[cur].label), h('p',{class:'mute'}, 'Bản nội dung: '+CV[cur].v+'. '+CV[cur].source), h('p',{class:'mute'}, 'Cứ 3 ngày có một thử thách nâng cao, và những từ bé chưa nhớ chắc sẽ được ôn lại.')),
+    h('div',{class:'card'}, h('h3',{},'Nội dung bài học'), h('p',{}, CV[g].label), h('p',{class:'mute'}, 'Bản nội dung: '+CV[g].v+'. '+CV[g].source), h('p',{class:'mute'}, 'Cứ 3 ngày có một thử thách nâng cao, và những từ bé chưa nhớ chắc sẽ được ôn lại.')),
     h('div',{class:'card'}, h('h3',{},'Dữ liệu'),
       h('p',{class:'mute'},'Tiến độ chỉ lưu trên trình duyệt của thiết bị này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt sẽ mất tiến độ.'),
       resetBox, h('button',{class:'btn soft',onclick:()=>{
         resetBox.replaceChildren(h('p',{},'Xóa toàn bộ tiến độ của '+p.name+'?'),
-          h('div',{class:'row'}, h('button',{class:'btn soft',onclick:parents},'Giữ lại'), h('button',{class:'btn',style:'background:var(--acc)',onclick:()=>{ S.profiles[cur] = {name:p.name,stars:0,days:[],streak:0,last:'',box:{},seen:[],stickers:[],mission:null}; save(); home(); }},'Xóa hết')));
+          h('div',{class:'row'}, h('button',{class:'btn soft',onclick:()=>parents(p.id)},'Giữ lại'), h('button',{class:'btn',style:'background:var(--acc)',onclick:()=>{ Object.assign(p,{stars:0,months:{},daily:null,days:[],streak:0,last:'',box:{},seen:[],stickers:[],mission:null}); save(); adminScreen(); }},'Xóa hết')));
       }},'Xóa tiến độ'))));
 }
 
-loadContent().then(()=>{ loadS(); migrate(); profileScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
+loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
 </body>
 </html>
