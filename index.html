@@ -296,8 +296,9 @@ let S, cur = null;
 function loadS(){
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
   S = S || {}; S.profiles = S.profiles || {}; S.mute = !!S.mute;
-  [['1','Bé'],['7','Bạn']].forEach(([g,n])=>{
+  [['1','Ngọc Ý'],['7','Ngọc Mỹ']].forEach(([g,n])=>{
     S.profiles[g] = Object.assign({name:n, stars:0, days:[], streak:0, last:'', box:{}, seen:[], stickers:[], mission:null}, S.profiles[g]||{});
+    if (!S.profiles[g].name || ['Bé','Bạn'].includes(S.profiles[g].name)) S.profiles[g].name = n;
   });
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -344,8 +345,8 @@ addEventListener('pointerdown', ()=>{
   try { A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; A.play().catch(()=>{}); } catch(e){}
 }, {once:true});
 const E = (text, slow) => ({k:text+(slow?'~':''), t:text, slow:!!slow});
-const Vv = name => ({k:'v:'+name});
-const praise = () => Vv('praise'+(1+Math.floor(Math.random()*3)));
+const Vv = name => ({k:'v:'+(cur==='7' ? 'm_' : '')+name});
+const praise = () => (cur==='1' || Math.random()<.4) ? Vv('praise'+(1+Math.floor(Math.random()*3))) : null;
 function playKey(it){
   return new Promise(res=>{
     const f = AUDIO[it.k];
@@ -358,7 +359,7 @@ async function playSeq(items){
   if (S && S.mute) return;
   const my = ++tok;
   try { A.pause(); window.speechSynthesis && speechSynthesis.cancel(); } catch(e){}
-  for (const it of items){ if (my !== tok) return; await playKey(it); }
+  for (const it of items){ if (my !== tok) return; if (it) await playKey(it); }
 }
 function say(text, slow){ playSeq([E(text, slow)]); }
 function burst(){
@@ -382,7 +383,7 @@ function micBlock(target){
       const b = h('button',{class:'btn mic-btn', onclick:()=>start(b)}, '🎤 Nói theo');
       box.append(b, msg);
     } else {
-      box.append(h('button',{class:'btn mic-btn', onclick:()=>{ msg.textContent='Giỏi lắm! Con đã nói theo rồi 🎉'; sfx('ok'); if (cur==='1') playSeq([Vv('saidok')]); }}, '🗣️ Đã nói theo'), msg);
+      box.append(h('button',{class:'btn mic-btn', onclick:()=>{ msg.textContent='Giỏi lắm, '+P().name+' đã nói theo rồi 🎉'; sfx('ok'); if (cur==='1') playSeq([Vv('saidok')]); }}, '🗣️ Đã nói theo'), msg);
     }
   }
   function start(b){
@@ -393,7 +394,7 @@ function micBlock(target){
     r.onresult = ev => {
       const alts = [...ev.results[0]].map(a=>a.transcript);
       const ok = alts.some(x=>heardOk(x,target));
-      msg.textContent = ok ? 'Tuyệt vời! Nghe rất chuẩn 🌟' : 'Mình nghe được "'+alts[0]+'". Gần đúng rồi, nghe lại rồi nói nữa nhé!';
+      msg.textContent = ok ? 'Tuyệt vời, '+P().name+'! Nghe rất chuẩn 🌟' : 'Mình nghe được "'+alts[0]+'". Gần đúng rồi, nghe lại rồi nói nữa nhé!';
       sfx(ok?'ok':'soft'); if (ok) burst();
     };
     r.onerror = ev => {
@@ -440,8 +441,8 @@ const byId = id => WORDS[cur].find(w=>w.id===id);
 function home(){
   const p = P(), m = missionToday(), steps = STEPS[cur], mc = MASCOT[cur];
   const done = m.done, vk = m.done ? 'home_done' : m.step===0 ? 'home_new' : 'home_cont';
-  if (cur==='1') setTimeout(()=>playSeq([Vv(vk)]),350);
-  const msg = done ? 'Hôm nay con đã xong nhiệm vụ rồi. Hẹn mai nhé!' : m.step===0 ? 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.' : 'Còn '+(steps.length-m.step)+' bước nữa là xong!';
+  setTimeout(()=>playSeq([Vv(vk)]),350);
+  const msg = done ? 'Hôm nay '+p.name+' đã xong nhiệm vụ rồi. Hẹn mai nhé!' : m.step===0 ? 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.' : 'Còn '+(steps.length-m.step)+' bước nữa là xong!';
   mount(h('div',{class:'screen'},
     h('div',{class:'topbar'},
       h('button',{class:'icon-btn','aria-label':'Đổi bé',onclick:profileScreen},'👨‍👩‍👧'),
@@ -449,7 +450,7 @@ function home(){
       h('button',{class:'icon-btn','aria-label':S.mute?'Bật âm thanh':'Tắt âm thanh',onclick:()=>{S.mute=!S.mute;save();home();}}, S.mute?'🔇':'🔊')),
     h('div',{class:'hero'},
       h('div',{class:'mascot'}, mc.e),
-      h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), cur==='1' ? h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊') : null),
+      h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊')),
     h('div',{class:'card'},
       h('h2',{}, done ? 'Nhiệm vụ hôm nay: xong ✓' : 'Nhiệm vụ hôm nay'),
       h('div',{class:'steps'}, steps.map((s,i)=>h('div',{class:'step '+(i<m.step||done?'done':i===m.step?'now':'')}, h('span',{class:'e'}, i<m.step||done?'✅':s[2]), s[1]))),
@@ -478,7 +479,7 @@ function starsFor(r){ const x = r.total ? r.right/r.total : 1; return x>=.8?3 : 
 function resultScreen(r, ctx){
   const st = starsFor(r), p = P();
   p.stars += st; save(); sfx('star'); setTimeout(burst,100);
-  const lines = {3:'Tuyệt vời! Con làm rất giỏi!',2:'Giỏi lắm! Sắp hoàn hảo rồi.',1:'Con đã cố gắng rất tốt! Mai mình gặp lại những từ này nhé.'};
+  const lines = {3:'Tuyệt vời, '+p.name+'! Làm rất giỏi!',2:'Giỏi lắm, '+p.name+'! Sắp hoàn hảo rồi.',1:p.name+' đã cố gắng rất tốt! Mai mình gặp lại những từ này nhé.'};
   const next = ctx.mission ? (STEPS[cur].length > P().mission.step+1 ? 'Bước tiếp theo →' : 'Hoàn thành nhiệm vụ 🎉') : 'Chơi lại';
   mount(h('div',{class:'screen result'},
     h('div',{class:'mascot pop'}, MASCOT[cur].e),
@@ -487,7 +488,7 @@ function resultScreen(r, ctx){
     h('p',{class:'mute'}, r.right+' / '+r.total+' đúng ngay lần đầu'),
     h('button',{class:'btn block',onclick:()=>{ if (ctx.mission) afterStep(st); else ctx.again(); }}, next),
     !ctx.mission && h('button',{class:'btn soft block',onclick:home},'Về trang chủ')));
-  if (cur==='1') setTimeout(()=>playSeq([Vv('result'+st)].concat(ctx.mission?[Vv('nextbtn')]:[])),500);
+  setTimeout(()=>playSeq([Vv('result'+st)].concat(ctx.mission?[Vv('nextbtn')]:[])),500);
 }
 function afterStep(st){
   const p = P(), m = p.mission; m.stars.push(st); m.step++; save();
@@ -507,12 +508,12 @@ function missionDone(){
   const s = p.stickers[p.stickers.length-1];
   mount(h('div',{class:'screen result'},
     h('div',{class:'mascot pop'}, MASCOT[cur].e),
-    h('h2',{}, 'Xong nhiệm vụ hôm nay!'),
+    h('h2',{}, 'Chúc mừng '+p.name+'! Xong nhiệm vụ hôm nay!'),
     h('div',{style:'font-size:96px',class:'pop'}, s),
-    h('p',{}, 'Con nhận được một sticker mới. Hôm nay học thế là đủ rồi, nghỉ ngơi thôi!'),
+    h('p',{}, p.name+' nhận được một sticker mới. Hôm nay học thế là đủ rồi, nghỉ ngơi thôi!'),
     h('p',{class:'mute'}, 'Mẹo: nói thử một câu tiếng Anh với bố mẹ trước khi đi ngủ.'),
     h('button',{class:'btn block',onclick:home},'Về trang chủ')));
-  if (cur==='1') setTimeout(()=>playSeq([Vv('missiondone')]),700);
+  setTimeout(()=>playSeq([Vv('missiondone')]),700);
 }
 
 /* ----- mission runner ----- */
@@ -586,12 +587,12 @@ function gListen(pool, fin){
         if (mode==='en') say(o.en);
         if (o.id===w.id){
           if (!tries){ right++; mark(w.id,true); }
-          b.classList.add('right'); msg.textContent = 'Đúng rồi! '+w.en+' = '+w.vi; sfx('ok'); locked = true; if (cur==='1') playSeq([E(w.en),praise()]); else if (mode!=='en') say(w.en); next();
+          b.classList.add('right'); msg.textContent = 'Đúng rồi! '+w.en+' = '+w.vi; sfx('ok'); locked = true; if (mode!=='en' || cur==='1') playSeq([E(w.en),praise()]); next();
         } else {
           tries++; if (tries===1) mark(w.id,false);
           b.classList.add('wrong'); sfx('soft');
           if (tries>=2){ locked=true; btns[opts.indexOf(w)].classList.add('right'); msg.textContent = 'Đáp án là '+w.en+' ('+w.vi+'). Mình nhớ lần sau nhé!'; if (cur==='1') playSeq([Vv('reveal'),E(w.en)]); else if (mode!=='en') say(w.en); next(); }
-          else { msg.textContent = 'Gần rồi! Thử lại nhé 💪'; if (cur==='1') playSeq([Vv('retry')]); }
+          else { msg.textContent = 'Gần rồi! Thử lại nhé 💪'; playSeq([Vv('retry')]); }
         }
       }}, label(o));
       return b;
@@ -616,11 +617,11 @@ function gMatch(pool, fin){
     say(w.en); if (!sel){ msg.textContent='Chọn một ô bên trái trước nhé.'; return; }
     if (sel.id===w.id){
       const li = left.indexOf(sel); lb[li].classList.remove('sel'); lb[li].classList.add('done'); e.currentTarget.classList.add('done');
-      mark(w.id, true); got++; sel=null; msg.textContent=''; sfx('ok'); F.prog(got); if (cur==='1') playSeq([E(w.en),praise()]);
+      mark(w.id, true); got++; sel=null; msg.textContent=''; sfx('ok'); F.prog(got); playSeq([E(w.en),praise()]);
       if (got===ws.length) setTimeout(()=>fin({right:Math.max(0,ws.length-wrong),total:ws.length}),700);
     } else {
       wrong++; mark(sel.id,false); sfx('soft'); e.currentTarget.classList.add('wrong'); const t=e.currentTarget; setTimeout(()=>t.classList.remove('wrong'),450);
-      msg.textContent='Chưa đúng. Thử ô khác nhé!'; if (cur==='1') playSeq([Vv('retry')]);
+      msg.textContent='Chưa đúng. Thử ô khác nhé!'; playSeq([Vv('retry')]);
     }
   }}, w.en));
   F.stage.append(h('p',{class:'mute',style:'text-align:center'}, g1 ? 'Chạm hình, rồi chạm từ tiếng Anh giống nhau.' : 'Chạm nghĩa tiếng Việt, rồi chạm từ tiếng Anh đúng.'),
@@ -640,10 +641,10 @@ function gSpell(pool, fin){
       const b = h('button',{class:'tilebtn',onclick:()=>{
         if (t.c===L[pos] && !b.classList.contains('used')){
           slots[pos].textContent = t.c; slots[pos].classList.add('on'); b.classList.add('used'); pos++; sfx('ok');
-          if (pos===L.length){ if (!miss){ right++; mark(w.id,true);} msg.textContent='Tuyệt! '+w.en; if (cur==='1') playSeq([E(w.en),praise()]); else say(w.en); burst(); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
+          if (pos===L.length){ if (!miss){ right++; mark(w.id,true);} msg.textContent='Tuyệt! '+w.en; playSeq([E(w.en),praise()]); burst(); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
         } else if (!b.classList.contains('used')){
           miss++; if (miss===1) mark(w.id,false); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx('soft');
-          msg.textContent = miss>=3 ? 'Gợi ý: chữ tiếp theo là '+L[pos] : 'Thử chữ khác nhé!'; if (cur==='1' && miss===1) playSeq([Vv('retry')]);
+          msg.textContent = miss>=3 ? 'Gợi ý: chữ tiếp theo là '+L[pos] : 'Thử chữ khác nhé!'; if (miss===1) playSeq([Vv('retry')]);
         }
       }}, t.c);
       return b;
@@ -666,8 +667,8 @@ function gPhonics(pool, fin){
     const btns = opts.map(o=>{
       const b = h('button',{class:'opt',style:'font-size:44px',onclick:()=>{
         if (locked) return;
-        if (o===c){ if(!tries){right++;mark(w.id,true);} b.classList.add('right'); msg.textContent = c+' for '+w.en+'!'; locked=true; sfx('ok'); if (cur==='1') playSeq([E(w.en),praise()]); else say(w.en); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
-        else { tries++; if (tries===1) mark(w.id,false); b.classList.add('wrong'); sfx('soft'); msg.textContent='Nghe lại từ rồi thử nữa nhé!'; if (cur==='1') playSeq([Vv('retry')]);
+        if (o===c){ if(!tries){right++;mark(w.id,true);} b.classList.add('right'); msg.textContent = c+' for '+w.en+'!'; locked=true; sfx('ok'); playSeq([E(w.en),praise()]); setTimeout(()=>{i++;q();},cur==='1'?2800:1300); }
+        else { tries++; if (tries===1) mark(w.id,false); b.classList.add('wrong'); sfx('soft'); msg.textContent='Nghe lại từ rồi thử nữa nhé!'; playSeq([Vv('retry')]);
           if (tries>=2){ locked=true; btns[opts.indexOf(c)].classList.add('right'); msg.textContent='Là chữ '+c+'. Mình nhớ lần sau!'; playSeq([Vv('reveal'),E(w.en)]); setTimeout(()=>{i++;q();},3200); } }
       }}, o+' '+o.toLowerCase());
       return b;
@@ -774,8 +775,6 @@ function parents(){
   const p = P(), counts = [0,0,0,0,0,0], total = WORDS[cur].length;
   WORDS[cur].forEach(w=>{ const b = p.box[w.id]; counts[b ? b.b : 0]++; });
   const colors = ['#E5E1CF','#FFD58A','#FFB36B','#7FD6A8','#3FC28A','#1B9E6B'];
-  const inp = h('input',{class:'field',id:'name',value:p.name,maxlength:'20','aria-label':'Tên của bé'});
-  inp.addEventListener('change',()=>{ p.name = inp.value.trim() || p.name; save(); });
   const resetBox = h('div',{});
   mount(h('div',{class:'screen pp'},
     h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:home},'←'), h('h2',{},'Dành cho phụ huynh'), h('span',{style:'width:48px'})),
@@ -783,7 +782,7 @@ function parents(){
       h('p',{}, 'Đã học '+p.seen.length+' / '+total+' từ · '+p.days.length+' ngày · ⭐ '+p.stars),
       h('div',{class:'meter'}, counts.map((c,i)=>h('i',{style:'width:'+(c/total*100)+'%;background:'+colors[i]}))),
       h('p',{class:'mute',style:'font-size:14px'}, 'Màu càng đậm là từ càng nhớ chắc. Từ nhớ chắc sẽ được ôn lại thưa dần: sau 1, 2, 4, 8, 16 ngày.'),
-      h('label',{for:'name',class:'mute'},'Tên của bé'), inp),
+      null),
     h('div',{class:'card'}, h('h3',{},'Vì sao cách học này hiệu quả'),
       h('ul',{},
         h('li',{}, h('b',{},'Học ngắn, đều mỗi ngày: '), '10 đến 15 phút mỗi ngày tốt hơn một buổi dài cuối tuần.'),
