@@ -223,7 +223,7 @@ function photoHTML(acc, size){
   return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
-const faceOpt = acc => (acc.avatar && acc.avatar.useFace && acc.photo) ? {photo:acc.photo} : {};
+const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && acc.photo) ? {photo:acc.photo} : {};
 function avatarHTML(acc, ex, size, live){
   const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
   return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;
