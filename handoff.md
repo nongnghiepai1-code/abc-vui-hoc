@@ -85,6 +85,9 @@ Cache hiện tại: `theme.css?v=15`, `plus.js?v=2`, service worker `abc-v3` (đ
 
 - Gộp thông minh (`mergeAcc` trong `sync.js`): sao/đã chi/tháng lấy số cao nhất, ngày học/từ đã học/sticker/đồ đã mua hợp lại, thẻ ôn từ lấy bậc cao hơn; nhân vật đang chọn, đồ đang mặc, ảnh lấy bản mới hơn. Dùng cho cả gộp tệp lẫn kéo từ mạng, nên hai máy hội tụ về cùng số sao. Lỗi chú báo (máy 34 sao, máy 136 sao) do chưa bật Supabase nên mỗi máy lưu riêng.
 
+## 7a3. Đang chờ (ưu tiên số 1)
+Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase (hoặc tự tạo project). Sau đó: tạo project `abc-vui-hoc`, chạy `backend/supabase.sql`, tạo `config.json` (`url` + khoá `anon`, KHÔNG dùng `service_role`), push, rồi thử hai "máy" (xoá localStorage) xem sao/nhân vật khớp. Cho tới lúc đó hai máy chỉ khớp bằng tệp hồ sơ (khu phụ huynh / màn chọn hồ sơ).
+
 ## 7b. Việc còn lại
 - Mục 6: giao diện theo phong cách chú chọn.
 - Triển khai Worker Claude + `config.json` (chú làm bước tạo khoá).
