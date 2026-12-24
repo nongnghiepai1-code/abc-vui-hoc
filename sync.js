@@ -19,6 +19,23 @@ save = function(){
   _save();
 };
 function queuePush(id){ clearTimeout(T[id]); T[id] = setTimeout(()=>pushProfile(id), 3000); }
+
+/* GỘP hai bản hồ sơ của cùng một bé: tiến độ chỉ tăng (lấy cao nhất / hợp lại), lựa chọn (nhân vật, đồ đang mặc, ảnh) lấy bản mới hơn */
+const uni = (x,y) => [...new Set([...(x||[]), ...(y||[])])];
+function mergeAcc(L, R){
+  const newer = (R.rev||0) > (L.rev||0), base = newer ? R : L, other = newer ? L : R;
+  const out = Object.assign({}, other, base, {pw: L.pw || R.pw});
+  const num = k => { if (typeof L[k]==='number' || typeof R[k]==='number') out[k] = Math.max(L[k]||0, R[k]||0); };
+  ['stars','spent','gifted'].forEach(num);
+  out.months = Object.assign({}, other.months, base.months); Object.keys(out.months).forEach(k=>{ out.months[k] = Math.max((L.months||{})[k]||0, (R.months||{})[k]||0); });
+  ['days','seen','stickers','own'].forEach(k=>{ if (Array.isArray(L[k]) || Array.isArray(R[k])) out[k] = uni(L[k], R[k]); });
+  if (Array.isArray(out.days)) out.days.sort();
+  out.box = Object.assign({}, other.box, base.box); Object.keys(out.box).forEach(k=>{ const a = (L.box||{})[k], b = (R.box||{})[k]; if (a && b) out.box[k] = (a.b>b.b || (a.b===b.b && a.due>=b.due)) ? a : b; });
+  const lastNew = (L.last||'') >= (R.last||'') ? L : R; out.last = lastNew.last; out.streak = lastNew.streak;
+  if (L.tel && R.tel){ out.tel = JSON.parse(JSON.stringify(base.tel)); }
+  out.rev = Math.max(L.rev||0, R.rev||0, Date.now());
+  return out;
+}
 async function pushProfile(id){
   if (!CLOUD.on) return; const a = S.accounts[id]; if (!a || !a.pw) return;
   try { const ok = await rpc('save_profile', {p_username:id, p_pw:a.pw, p_profile:strip(a)}); if (ok){ ST.last = Date.now(); ST.err=''; } else ST.err = 'Chưa có tài khoản này trên mạng'; } catch(e){ ST.err = 'Mất mạng, sẽ thử lại'; }
@@ -33,10 +50,10 @@ async function pullProfile(id){
     await ensureRow(a);
     const prof = await rpc('load_profile', {p_username:id, p_pw:a.pw});
     if (!prof){ await pushProfile(id); return false; }
-    if ((prof.rev||0) > (a.rev||0)){
-      Object.assign(a, prof, {pw:a.pw}); SIG[id] = sigOf(a); _save(); ST.pulled = Date.now(); ST.last = Date.now(); return true;
-    }
-    if ((a.rev||0) > (prof.rev||0)) pushProfile(id);
+    const m = mergeAcc(a, prof), changedLocal = sigOf(m) !== sigOf(a), changedCloud = sigOf(m) !== sigOf(prof);
+    if (changedLocal){ Object.assign(a, m); SIG[id] = sigOf(a); _save(); ST.pulled = Date.now(); }
+    if (changedCloud) pushProfile(id);
+    ST.last = Date.now(); return changedLocal;
   } catch(e){ ST.err = 'Mất mạng'; }
   return false;
 }
@@ -53,7 +70,8 @@ function mergeFile(d){
   let n = 0;
   Object.entries(d.accounts).forEach(([id, a])=>{
     if (!a || typeof a !== 'object') return; const l = S.accounts[id];
-    if (!l || !l.pw || (a.rev||0) > (l.rev||0) || (!(l.rev) && (a.stars||0) > (l.stars||0))){ S.accounts[id] = Object.assign({}, a); n++; }
+    if (!l || !l.pw){ S.accounts[id] = Object.assign({}, a); n++; return; }
+    const m = mergeAcc(l, a); if (sigOf(m) !== sigOf(l)){ S.accounts[id] = m; n++; }
   });
   if (d.prize) S.prize = Object.assign({}, d.prize, S.prize||{});
   if (d.admin && d.admin.pw && !S.admin.pw) S.admin.pw = d.admin.pw;
@@ -94,5 +112,5 @@ adminScreen = function(c){
 };
 /* nhắc nhẹ khi chưa đồng bộ mà lâu rồi chưa tải tệp */
 setTimeout(()=>{ try { if (!CLOUD.on){ const l = +localStorage.getItem('abc-last-backup')||0; if (!l) localStorage.setItem('abc-last-backup', String(Date.now()-6*864e5)); } } catch(e){} }, 3000);
-window.ABCSYNC = {pushProfile, pullProfile, download};
+window.ABCSYNC = {mergeAcc, pushProfile, pullProfile, download};
 })();

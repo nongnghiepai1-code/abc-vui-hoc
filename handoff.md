@@ -83,6 +83,8 @@ Cache hiện tại: `theme.css?v=15`, `plus.js?v=2`, service worker `abc-v3` (đ
 - **Chưa bật được thay chú**: cần chú tạo project Supabase (docs/DONG-BO-NHIEU-MAY.md). Chưa bật thì chỉ có tệp hồ sơ.
 - Đã thử bằng máy chủ giả: lưu → xoá dữ liệu máy → đăng nhập lại → nhân vật/đồ/sao về đúng.
 
+- Gộp thông minh (`mergeAcc` trong `sync.js`): sao/đã chi/tháng lấy số cao nhất, ngày học/từ đã học/sticker/đồ đã mua hợp lại, thẻ ôn từ lấy bậc cao hơn; nhân vật đang chọn, đồ đang mặc, ảnh lấy bản mới hơn. Dùng cho cả gộp tệp lẫn kéo từ mạng, nên hai máy hội tụ về cùng số sao. Lỗi chú báo (máy 34 sao, máy 136 sao) do chưa bật Supabase nên mỗi máy lưu riêng.
+
 ## 7b. Việc còn lại
 - Mục 6: giao diện theo phong cách chú chọn.
 - Triển khai Worker Claude + `config.json` (chú làm bước tạo khoá).
