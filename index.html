@@ -281,6 +281,24 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .fcard.up,.fcard.ok{transform:rotateY(180deg)}.fcard.ok{box-shadow:0 0 0 4px var(--good)}
 .amtbox{font-family:var(--display);font-size:42px;font-weight:800;min-width:110px;text-align:center}.bigamt{font-size:52px}
 @media (prefers-reduced-motion:reduce){.evfx span,.evban,.fitem{animation-duration:30s}}
+
+.ttopics{display:flex;flex-direction:column;gap:10px}
+.ttile{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 var(--line)}
+.ttx{display:flex;flex-direction:column}.ttx b{font-family:var(--display);font-size:18px}.ttx span{color:var(--mute);font-size:14px}.ttx small{color:var(--good);font-weight:800}
+.tstage{display:flex;gap:10px;align-items:flex-end}
+.tfriend{flex:none;width:128px}.tfriend.talking{animation:talkbob .5s ease-in-out infinite}
+@keyframes talkbob{50%{transform:translateY(-6px) rotate(1.5deg)}}
+.tbwrap{position:relative;flex:1}.tname{font-weight:800;font-size:13px;color:var(--mute);margin-bottom:2px}
+.tbubble{background:#fff;border:3px solid var(--line);border-radius:20px 20px 20px 4px;padding:12px 14px;font-family:var(--display);font-size:20px;font-weight:700;line-height:1.25;box-shadow:0 4px 0 var(--line)}
+.tbubble.pop{animation:popin .4s}.tbwrap .mini{margin-top:6px}
+.tthread{display:flex;flex-direction:column;gap:6px;max-height:20vh;overflow:auto}
+.tkid{align-self:flex-end;background:var(--pri);color:#fff;border-radius:18px 18px 4px 18px;padding:8px 14px;font-weight:700;max-width:85%}
+.topts{display:flex;flex-direction:column;gap:8px}.tlabel{font-weight:800;color:var(--mute);font-size:14px}
+.topt{display:flex;gap:6px}.tmain{flex:1;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--line)}
+.tspk{flex:none;width:52px;border-radius:16px;background:var(--soft);border:3px solid var(--line);font-size:22px}
+.topt.bad .tmain{background:#FFF0DC;border-color:#F4B25C;opacity:.6}
+.sayit{display:flex;flex-direction:column;gap:12px;background:#fff;border:3px solid var(--pri);border-radius:22px;padding:14px;text-align:center}
+.bigsay{font-family:var(--display);font-size:24px;font-weight:800;line-height:1.25}
 .lboard{display:flex;flex-direction:column;gap:8px}
 .lrow,.arow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(38,36,74,.08);border:3px solid transparent}
 .lrow.me{border-color:var(--pri);background:var(--soft)}
@@ -308,6 +326,8 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 <script src="sounds.js?v=3"></script>
 <script src="events-data.js?v=1"></script>
 <script src="events.js?v=2"></script>
+<script src="talk-data.js?v=1"></script>
+<script src="talk.js?v=1"></script>
 <script src="accounts.js?v=12"></script>
 <script>
 'use strict';
@@ -524,6 +544,7 @@ function home(){
     h('div',{class:'tiles'},
       h('button',{class:'tile',onclick:()=>avatarScreen()}, h('span',{class:'e'},'🎨'), 'Nhân vật của mình'),
       h('button',{class:'tile',onclick:()=>boardScreen(null,'home')}, h('span',{class:'e'},'🏆'), 'Bảng xếp hạng'),
+      h('button',{class:'tile',onclick:talkMenu}, h('span',{class:'e'},'🌍'), 'Nói chuyện'),
       h('button',{class:'tile',onclick:freePlay}, h('span',{class:'e'},'🎮'), 'Chơi tự do'),
       h('button',{class:'tile',onclick:()=>library()}, h('span',{class:'e'},'📚'), 'Thư viện từ'),
       h('button',{class:'tile',onclick:soundLab}, h('span',{class:'e'}, cur==='1'?'🔤':'🗣️'), cur==='1'?'Bảng chữ cái':'Luyện phát âm'),

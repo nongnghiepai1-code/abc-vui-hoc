@@ -13,6 +13,12 @@ for(const f of ['g1','g5','g7']){
   (c.chall||[]).forEach(q=>{ const full=q.t==='r'?q.ctx:q.q.replace('___',q.o[0]); en(full); en(full,1); });
 }
 for(const ev of require('../events-data.js')){ en(ev.greet); en(ev.greet,1); ev.words.forEach(w=>{en(w[0]);en(w[0],1);}); }
+{ const T=require('../talk-data.js'); const fr=(who,t)=>need.set((who==='jack'?'jack:':'')+t,{text:t,voice:T.friends[who].voice,rate:155});
+  for(const who of Object.keys(T.friends)){ fr(who,T.intro[who]); fr(who,T.bye[who]); T.wrong.forEach(t=>fr(who,t)); fr(who,T.byeQ[0]); T.byeQ[1].forEach(([a,r])=>{ if(r) fr(who,r); }); }
+  T.byeQ[1].forEach(([a])=>en(a));
+  const nameKey=(t)=>t.includes('{n}')?Object.entries(T.names).map(([d,a])=>[t.replace(/\{n\}/g,d),t.replace(/\{n\}/g,a)]):[[t,t]];
+  for(const tp of T.topics) for(const [k,q,opts] of tp.turns){ fr(tp.who,q); for(const [a,r] of opts){ nameKey(a).forEach(([key,spoken])=>need.set(key,{text:spoken,voice:'Samantha',rate:155})); if(r) fr(tp.who,r); } }
+}
 const VI=JSON.parse(fs.readFileSync(path.join(__dirname,'vi.json'),'utf8'));
 for(const [k,t] of Object.entries(VI)) need.set('v:'+k,{text:t,voice:'Linh',rate:165});
 const mp=path.join(OUT,'manifest.json'), tp=path.join(OUT,'_texts.json');
