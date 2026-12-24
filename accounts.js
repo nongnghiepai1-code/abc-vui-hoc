@@ -107,7 +107,7 @@ function pwScreen(id){
 const AV_GROUPS = [
   ['hair','Tóc','opt'],['hairC','Màu tóc','color',CH_HAIRC],['skin','Màu da','color',CH_SKIN],['face','Khuôn mặt','opt'],['eyes','Mắt','opt'],
   ['top','Áo','opt'],['topC','Màu áo','color',CH_CLOTH],['shoes','Giày dép','opt'],['shoeC','Màu giày','color',CH_CLOTH],
-  ['acc','Phụ kiện','opt'],['veh','Phương tiện','opt'],['bg','Nền','color',CH_BG],['voice','Giọng nói','opt'],['photo','Ảnh đại diện','photo'],['pw','Mật khẩu','pw']
+  ['acc','Phụ kiện','opt'],['veh','Phương tiện','opt'],['bg','Nền','color',CH_BG],['voice','Giọng nói','opt'],['photo','Ảnh đại diện','photo'],['bday','Sinh nhật','bday'],['pw','Mật khẩu','pw']
 ];
 let _seg = null;
 async function getSegmenter(){
@@ -187,7 +187,8 @@ function avatarScreen(tab){
   const g = AV_GROUPS.find(x=>x[0]===tab);
   const pick = (key, i, group) => {
     const price = group ? chPrice(group, i) : 0;
-    if (price && !chOwned(a, group, i)){
+    if (price < 0 && !chOwned(a, group, i)){ msg.textContent = '🎁 Món quà sự kiện! Chơi sự kiện Noel 5 ngày để nhận.'; react('surprised'); return; }
+    if (price > 0 && !chOwned(a, group, i)){
       const bal = chBalance(a);
       if (bal < price){ msg.textContent = 'Món này giá '+price+' ⭐. Bạn đang có '+bal+' ⭐, còn thiếu '+(price-bal)+' ⭐. Học thêm để kiếm sao nhé!'; react('worried'); return; }
       msg.textContent = 'Mua '+CH_OPT[group][i][0]+' với '+price+' ⭐? ';
@@ -202,11 +203,13 @@ function avatarScreen(tab){
     const group = g[0];
     body = [h('div',{class:'optgrid'}, CH_OPT[group].map((o,i)=>{
       const price = chPrice(group, i), shop = price && !chOwned(a, group, i), lock = !isUnlocked(group, i, a.stars||0);
-      return h('button',{class:'optbtn'+(a.avatar[group]===i?' on':'')+(lock||shop?' lock':''), onclick:()=>pick(group,i,group)}, shop?'🛒 ':(lock?'🔒 ':''), o[0], shop ? h('small',{}, ' '+price+'⭐') : (lock ? h('small',{}, ' '+o[1]+'⭐') : null));
+      return h('button',{class:'optbtn'+(a.avatar[group]===i?' on':'')+(lock||shop?' lock':''), onclick:()=>pick(group,i,group)}, shop?(price<0?'🎁 ':'🛒 '):(lock?'🔒 ':''), o[0], shop ? h('small',{}, price<0 ? ' (sự kiện)' : ' '+price+'⭐') : (lock ? h('small',{}, ' '+o[1]+'⭐') : null));
     }))];
     if (group==='face') body.push(h('button',{class:'optbtn'+(a.avatar.freckles?' on':''),onclick:()=>{ a.avatar.freckles=!a.avatar.freckles; save(); cloudSync(); avatarScreen(tab); }}, 'Tàn nhang'));
   } else if (g[2]==='color'){
     body = [h('div',{class:'swatches'}, g[3].map((c,i)=>h('button',{class:'sw'+(a.avatar[g[0]]===i?' on':''),style:'background:'+c,'aria-label':'Màu '+(i+1),onclick:()=>pick(g[0],i)})))];
+  } else if (g[2]==='bday'){
+    body = bdayTab(a, tab, msg);
   } else if (g[2]==='photo'){
     const sel = a.photoFx || 'none';
     body = [

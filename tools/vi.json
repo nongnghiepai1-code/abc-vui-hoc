@@ -82,5 +82,22 @@
  "__rank3": "Hạng ba! bạn cố gắng lên nhé! Còn nhiều ngày để bứt phá!",
  "__rank4": "bạn ơi, cố lên! Mỗi ngày học một chút, bạn sẽ lên hạng thôi!",
  "board_intro": "Bảng xếp hạng tháng này! Cùng xem ai đứng đầu nào!",
- "board_none": "Tháng này chưa ai có sao. Vào học bài đầu tiên để lên bảng nào!"
+ "board_none": "Tháng này chưa ai có sao. Vào học bài đầu tiên để lên bảng nào!",
+ "ev_noel_pop": "Giáng sinh vui vẻ! Sự kiện Giáng sinh (Noel) đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_newyear_pop": "Chúc mừng năm mới! Sự kiện Tết Dương lịch đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_tet_pop": "Chúc mừng năm mới! Sự kiện Tết Nguyên Đán đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_midautumn_pop": "Trung thu vui vẻ! Sự kiện Tết Trung thu đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_halloween_pop": "Halloween vui vẻ! Sự kiện Halloween đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_childrens_pop": "Chúc mừng ngày Thiếu nhi! Sự kiện Quốc tế Thiếu nhi 1/6 đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_womens_pop": "Chúc mừng ngày Phụ nữ! Sự kiện Ngày Quốc tế Phụ nữ 8/3 đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_vnwomens_pop": "Chúc mừng ngày Phụ nữ Việt Nam! Sự kiện Ngày Phụ nữ Việt Nam 20/10 đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_teachers_pop": "Chúc mừng ngày Nhà giáo! Sự kiện Ngày Nhà giáo Việt Nam 20/11 đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_national_pop": "Chúc mừng ngày Quốc khánh! Sự kiện Quốc khánh 2/9 đã bắt đầu. Mở quà mỗi ngày và chơi trò chơi để nhận thêm thật nhiều sao nhé!",
+ "ev_hub": "Chào mừng đến với sự kiện! Mở hộp quà mỗi ngày. Rồi chọn một trò chơi để nhận thêm sao nhé!",
+ "ev_catch": "Nghe từ tiếng Anh, rồi chạm thật nhanh vào hình đúng trước khi nó rơi xuống nhé!",
+ "ev_flip": "Lật hai thẻ giống nhau. Mỗi lần lật, bạn sẽ nghe tên bằng tiếng Anh. Tìm đủ các cặp nhé!",
+ "ev_gift": "Chúc mừng! Bạn vừa nhận được quà sự kiện hôm nay!",
+ "ev_done": "Giỏi quá! Bạn đã nhận thêm sao sự kiện!",
+ "ev_tier": "Tuyệt vời! Bạn siêng năng quá nên nhận được phần thưởng đặc biệt!",
+ "bday_wish": "Chúc mừng sinh nhật! Chúc bạn luôn vui vẻ, khỏe mạnh và học thật giỏi nhé!"
 }

@@ -12,7 +12,7 @@ const CH_OPT = {
   eyes:  [['Tròn',0],['Long lanh',0],['Mi dài',0],['Mắt sao',10]],
   top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50],['Váy công chúa',0],['Váy chấm bi',0],['Váy ba-lê',0],['Váy tiên',5],['Áo dài',0],['Váy dạ hội',15],['Váy cánh hoa',0,20],['Váy xanh bồng',0,35],['Váy tím sao',0,50]],
   shoes: [['Giày thể thao',0],['Dép',0],['Bốt',0],['Giày phát sáng',25]],
-  acc:   [['Không',0],['Kính cận',0],['Kính râm',0],['Nơ',0],['Mũ lưỡi trai',0],['Tai nghe',5],['Kẹp sao',10],['Vương miện',30]],
+  acc:   [['Không',0],['Kính cận',0],['Kính râm',0],['Nơ',0],['Mũ lưỡi trai',0],['Tai nghe',5],['Kẹp sao',10],['Vương miện',30],['Mũ Noel',0,-1],['Sừng tuần lộc',0,-1]],
   veh:   [['Đi bộ',0],['Ván trượt',0],['Xe scooter',0],['Xe đạp',15],['Ván bay',40],['Tên lửa',80],['Đám mây',120]],
   voice: [['Giọng trầm',0],['Giọng vừa',0],['Giọng cao',0],['Giọng siêu cao',0]]
 };
@@ -27,7 +27,7 @@ function isUnlocked(group, idx, stars){ return stars >= (CH_OPT[group][idx] ? CH
 /* items with a price (3rd value) must be bought with stars; stars spent do not lower the ranking */
 function chPrice(group, idx){ const o = CH_OPT[group] && CH_OPT[group][idx]; return (o && o[2]) || 0; }
 function chOwned(a, group, idx){ return !chPrice(group, idx) || (a.own||[]).includes(group+':'+idx); }
-function chBalance(a){ return Math.max(0, (a.stars||0) - (a.spent||0)); }
+function chBalance(a){ return Math.max(0, (a.stars||0) - (a.spent||0) + (a.gifted||0)); }
 
 /* ---------- drawing ---------- */
 const CH_POSE = {
@@ -157,6 +157,8 @@ function chAcc(i){
     case 4: return `<g><path d="M56 70 Q60 36 100 36 Q140 36 144 70Z" fill="#3B8BFF"/><path d="M130 66 L172 70 Q172 78 130 76Z" fill="#2563C9"/><circle cx="100" cy="36" r="4" fill="#2563C9"/></g>`;
     case 5: return `<g><path d="M52 92 Q54 34 100 34 Q146 34 148 92" fill="none" stroke="#2D2A4A" stroke-width="7" stroke-linecap="round"/><rect x="40" y="84" width="16" height="28" rx="7" fill="#FF6B6B"/><rect x="144" y="84" width="16" height="28" rx="7" fill="#FF6B6B"/></g>`;
     case 6: return `<path d="M138 50 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="#FFC93C" stroke="#E8A400" stroke-width="2" transform="translate(-8 -8) scale(.9)"/>`;
+    case 8: return `<g><path d="M60 56 Q64 14 112 18 Q122 20 130 30 Q112 28 108 56Z" fill="#E23B3B"/><path d="M60 56 Q64 14 112 18 Q122 20 130 30 Q112 28 108 56Z" fill="url(#shdR)"/><rect x="54" y="48" width="92" height="15" rx="7.5" fill="#fff"/><circle cx="132" cy="30" r="9" fill="#fff"/><circle cx="130" cy="28" r="3" fill="#f1f1f1"/></g>`;
+    case 9: return `<g fill="none" stroke="#8B5A2B" stroke-width="5.5" stroke-linecap="round"><path d="M70 56 Q60 34 66 12 M64 34 Q52 30 48 20 M66 22 Q74 18 76 10 M130 56 Q140 34 134 12 M136 34 Q148 30 152 20 M134 22 Q126 18 124 10"/></g><circle cx="100" cy="112" r="0"/>`;
     case 7: return `<g><path d="M66 50 L72 22 L88 40 L100 16 L112 40 L128 22 L134 50Z" fill="#FFC93C" stroke="#E8A400" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="30" r="4" fill="#FF5C8A"/><circle cx="76" cy="38" r="3" fill="#3B8BFF"/><circle cx="124" cy="38" r="3" fill="#34C38F"/></g>`;
   }
   return '';
@@ -277,13 +279,13 @@ function charSVG(a, ex, size, o){
     const hh = 96, ww = Math.min(124, hh*o.ar), h2 = ww/o.ar;
     s += `<g class="head hd-${ex}"><image href="${o.photo}" x="${100-ww/2}" y="${131-o.chin*h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
     if (ex==='sad'||ex==='worried') s += `<path d="M64 ${145-o.chin*h2} Q100 ${127-o.chin*h2} 136 ${145-o.chin*h2}" fill="none" stroke="#00000018" stroke-width="8"/>`;
-    if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
+    if ([3,4,5,6,7,8,9].includes(a.acc)) s += chAcc(a.acc);
     s += `</g>`;
   } else if (o.photo){
     const id = 'fc'+Math.random().toString(36).slice(2,8);
     s += `<g class="head hd-${ex}"><clipPath id="${id}"><circle cx="100" cy="86" r="50"/></clipPath><circle cx="100" cy="86" r="53" fill="#fff"/><image href="${o.photo}" x="50" y="36" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
     if (ex==='sad'||ex==='worried') s += `<path d="M56 60 Q100 40 144 60" fill="none" stroke="#00000022" stroke-width="10" clip-path="url(#${id})"/>`;
-    if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
+    if ([3,4,5,6,7,8,9].includes(a.acc)) s += chAcc(a.acc);
     s += `</g>`;
   } else {
   s += chHairBack(a.hair, hc);

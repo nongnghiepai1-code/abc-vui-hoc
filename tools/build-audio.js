@@ -12,6 +12,7 @@ for(const f of ['g1','g5','g7']){
   (c.minimal||[]).forEach(([a,b])=>{en(a);en(a,1);en(b);en(b,1);});
   (c.chall||[]).forEach(q=>{ const full=q.t==='r'?q.ctx:q.q.replace('___',q.o[0]); en(full); en(full,1); });
 }
+for(const ev of require('../events-data.js')){ en(ev.greet); en(ev.greet,1); ev.words.forEach(w=>{en(w[0]);en(w[0],1);}); }
 const VI=JSON.parse(fs.readFileSync(path.join(__dirname,'vi.json'),'utf8'));
 for(const [k,t] of Object.entries(VI)) need.set('v:'+k,{text:t,voice:'Linh',rate:165});
 const mp=path.join(OUT,'manifest.json'), tp=path.join(OUT,'_texts.json');

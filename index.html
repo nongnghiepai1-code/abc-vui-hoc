@@ -250,6 +250,37 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .rain{position:fixed;top:-40px;z-index:9999;pointer-events:none;animation:fall 3.4s linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.pod,.pod .block{transition:none}.p1.show .pav,.p2.show .pav,.p3.show .pav,.lrow,.podium.spot::before{animation:none}}
+
+.evban{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:20px;padding:12px 16px;color:#fff;box-shadow:0 5px 0 rgba(38,36,74,.15);position:relative;z-index:1;animation:evpulse 2.6s ease-in-out infinite}
+.evban b{display:block;font-family:var(--display);font-size:18px}.evban span:not(.eve){font-size:14px;opacity:.95}
+.evban .eve{font-size:40px;line-height:1}
+.evban.bd{background:linear-gradient(135deg,#FF5C8A,#FFB36B)}
+.evban.soon{opacity:.92}
+@keyframes evpulse{50%{transform:scale(1.015)}}
+.evfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.evfx span{position:absolute;top:-8vh;opacity:.55;animation:evfall linear infinite}
+@keyframes evfall{to{transform:translateY(112vh) rotate(300deg)}}
+.evscreen>*{position:relative;z-index:1}.evscreen>.evfx{position:fixed;z-index:0}
+.evhead{border-radius:24px;color:#fff;text-align:center;padding:16px;box-shadow:0 6px 0 rgba(38,36,74,.15)}
+.evhead .evbig{font-size:64px;line-height:1}.evhead h2{color:#fff;margin:4px 0}.evhead p{margin:0;font-size:14px}
+.evdots{justify-content:center;gap:8px}.dot{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;border:3px solid var(--line)}
+.dot.on{background:var(--good);color:#fff;border-color:var(--good)}.dot.big{width:48px;height:48px;font-size:22px}
+.evwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.evw{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px}.evw .e{font-size:34px}.evw small{color:var(--mute)}
+.evprompt{text-align:center;font-family:var(--display);font-size:22px;font-weight:800;background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 0 rgba(38,36,74,.1)}
+.catch{position:relative;height:56vh;min-height:330px;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#ffffffb0,#ffffff40);border:3px dashed var(--line)}
+.fitem{position:absolute;top:-90px;width:18%;min-width:62px;aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--line);font-size:44px;display:grid;place-items:center;box-shadow:0 5px 0 rgba(38,36,74,.12);animation:itemfall linear forwards}
+@keyframes itemfall{to{top:calc(100% + 10px)}}
+.fitem.got{animation:gotpop .8s forwards;border-color:var(--good);background:#DDF6EA}
+@keyframes gotpop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(10deg)}100%{transform:scale(0);opacity:0}}
+.fitem.gone{opacity:.2;pointer-events:none;transition:opacity .3s}
+.flipgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fcard{aspect-ratio:1;border-radius:18px;font-size:38px;position:relative;background:linear-gradient(135deg,var(--pri),var(--acc));color:#fff;border:3px solid #fff;box-shadow:0 5px 0 rgba(38,36,74,.15);transition:transform .35s;transform-style:preserve-3d}
+.fcard .front,.fcard .back{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden}
+.fcard .front{transform:rotateY(180deg);background:#fff;border-radius:15px}
+.fcard.up,.fcard.ok{transform:rotateY(180deg)}.fcard.ok{box-shadow:0 0 0 4px var(--good)}
+.amtbox{font-family:var(--display);font-size:42px;font-weight:800;min-width:110px;text-align:center}.bigamt{font-size:52px}
+@media (prefers-reduced-motion:reduce){.evfx span,.evban,.fitem{animation-duration:30s}}
 .lboard{display:flex;flex-direction:column;gap:8px}
 .lrow,.arow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(38,36,74,.08);border:3px solid transparent}
 .lrow.me{border-color:var(--pri);background:var(--soft)}
@@ -272,10 +303,12 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=11"></script>
+<script src="character.js?v=12"></script>
 <script src="cloud.js?v=6"></script>
-<script src="sounds.js?v=2"></script>
-<script src="accounts.js?v=11"></script>
+<script src="sounds.js?v=3"></script>
+<script src="events-data.js?v=1"></script>
+<script src="events.js?v=2"></script>
+<script src="accounts.js?v=12"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */
@@ -468,11 +501,13 @@ function home(){
   else msg = 'Sẵn sàng chưa? Nhiệm vụ hôm nay chỉ khoảng 10 phút thôi.';
   CH_BASE = mood==='happy' ? 'idle' : mood;
   setTimeout(()=>{ playSeq([Vv(vk)]); react(mood,true); }, 350);
+  setTimeout(()=>{ try { eventPopupMaybe(); } catch(e){ console.warn(e); } }, 1400);
   mount(h('div',{class:'screen'},
     h('div',{class:'topbar'},
       h('button',{class:'icon-btn','aria-label':'Đăng xuất',title:'Đăng xuất',onclick:loginScreen},'🚪'),
       h('div',{class:'row'}, h('div',{class:'chip'}, '⭐ '+p.stars), h('button',{class:'chip','aria-label':'Bảng xếp hạng',onclick:()=>boardScreen(null,'home')}, '🏆 Xếp hạng')),
       h('button',{class:'icon-btn','aria-label':S.mute?'Bật âm thanh':'Tắt âm thanh',onclick:()=>{S.mute=!S.mute;save();home();}}, S.mute?'🔇':'🔊')),
+    eventFxEl(), ...birthdayBanners(), eventBanner(),
     h('div',{class:'hero'},
       h('button',{class:'tapchar','aria-label':'Chạm vào nhân vật',onclick:()=>react(['happy','wink','surprised','cheer','thinking'][Math.floor(Math.random()*5)])}, htmlEl(avatarHTML(p,'idle',120,true))),
       h('div',{class:'bubble'}, h('b',{}, 'Chào '+p.name+'!'), msg), h('button',{class:'mini','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(vk)])},'🔊')),

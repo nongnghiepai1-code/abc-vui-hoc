@@ -43,6 +43,7 @@ const SND = {
     bell(2093, 1.4, .06, 1);
   },
   drumroll(d){ d = d||1.6; const n = Math.round(d*26); for (let i=0;i<n;i++){ const at = d*Math.pow(i/n,.8), v = .03+.07*(i/n); noise(at, .05, v, 1800, 900, .7); note(150, .06, at, 'triangle', v*.8, 100); } noise(d, .5, .1, 2500, 800, .6); note(110,.5,d,'triangle',.12,60); },
+  birthday(){ const m = [[392,.0,.3],[392,.3,.15],[440,.45,.45],[392,.9,.45],[523.25,1.35,.45],[494,1.8,.9],[392,2.9,.3],[392,3.2,.15],[440,3.35,.45],[392,3.8,.45],[587.33,4.25,.45],[523.25,4.7,.9]]; m.forEach(([f,t,d])=>{ bell(f,t,.09,d+.35); note(f/2,d,t,'triangle',.04); }); SND.sparkle(14); },
   tada(){ [523.25,659.25,783.99].forEach((f,i)=>note(f,.14,i*.1,'sawtooth',.06,null,2400)); [659.25,784,1046.5].forEach(f=>note(f,.6,.32,'sawtooth',.06,null,2400)); bell(2093,.32,.06,.9); },
   applause(d){ d = d||2.2; const n = Math.round(d*45); for (let i=0;i<n;i++){ const at = Math.random()*d, env = Math.sin(Math.min(1,at/d)*Math.PI)*.8+.2; noise(at, .035+Math.random()*.03, .1*env, 1500+Math.random()*3500, null, .8); } noise(0, d, .05, 2200, null, .5); },
   cheer(){ [0,.18,.36].forEach((t,i)=>note(500+i*120, .35, t, 'sawtooth', .035, 760+i*160, 1400)); noise(0,.9,.04,1800,2600,.6); },
