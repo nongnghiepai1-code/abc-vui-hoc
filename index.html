@@ -2,6 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6C5CE7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABC vui học</title>
 <meta name="claude:search" content="Ứng dụng học tiếng Anh mỗi ngày cho hai bé: bé sắp vào lớp 1 và bạn sắp lên lớp 7. Mỗi ngày có một nhiệm vụ ngắn khoảng 10 phút gồm nghe, nói theo, ghép đôi, xếp chữ hoặc xếp câu, kèm sao thưởng và sticker. Giao diện nhiều màu, nút lớn, không có đồng hồ đếm giờ hay mất mạng. Cũng có thể gọi là game học tiếng Anh cho trẻ em.">
@@ -319,7 +326,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:400px){.opts.pic .opt{font-size:46px}.word{font-size:44px}.step{font-size:11px}}
 </style>
-<link rel="stylesheet" href="theme.css?v=13">
+<link rel="stylesheet" href="theme.css?v=15">
 </head>
 <body>
 <div id="app"></div>
@@ -955,5 +962,6 @@ function parents(id){
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
 <script src="v2.js?v=6"></script>
+<script src="plus.js?v=2"></script>
 </body>
 </html>

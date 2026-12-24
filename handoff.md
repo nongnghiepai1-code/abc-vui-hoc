@@ -1,6 +1,6 @@
 # HANDOFF — ABC vui học (trạng thái code)
 
-Cập nhật: 2026-12-24 · Nhánh `main` · Web: https://nongnghiepai1-code.github.io/abc-vui-hoc/ · Repo: https://github.com/nongnghiepai1-code/abc-vui-hoc
+Cập nhật: 2026-12-24 (bản V3: plus.js) · Nhánh `main` · Web: https://nongnghiepai1-code.github.io/abc-vui-hoc/ · Repo: https://github.com/nongnghiepai1-code/abc-vui-hoc
 
 ## 1. Phần mềm là gì
 Web game học tiếng Anh cho trẻ (Ngọc Ý lớp 1, Ngọc Mỹ lớp 7, Rubi lớp 7, Dâu lớp 5). Trang tĩnh, không build, JS thuần, chạy trên GitHub Pages. Dữ liệu lưu trong `localStorage` khoá `abc-vui-hoc-v1` (theo từng trình duyệt/thiết bị, chưa có server).
@@ -13,6 +13,10 @@ Web game học tiếng Anh cho trẻ (Ngọc Ý lớp 1, Ngọc Mỹ lớp 7, Ru
 | `v2.js` | Các màn V2: chọn hồ sơ, trang chủ, học/nghe/xếp/kết quả, màn nhân vật 3D, báo cáo phụ huynh, thanh menu dưới (Học/Từ vựng/Chơi/Nói chuyện/Xếp hạng). Nạp cuối cùng |
 | `character.js` | Nhân vật SVG + nhân vật 3D, ghép mặt thật lên thân 3D |
 | `accounts.js` | 4 tài khoản, mật khẩu, sao, xếp hạng tháng, lễ trao giải, ảnh đại diện, tách nền ảnh (`cutFace`, `whiteOut`, `fixCuts`) |
+| `plus.js` | Số liệu phản hồi, gợi ý học, trợ lý AI, phân quyền nhân viên, đăng ký service worker (nạp sau `v2.js`) |
+| `sw.js`, `manifest.json`, `icons/` | PWA: cài như app, chạy offline |
+| `backend/claude-proxy.js` | Worker nối Claude (chưa triển khai) |
+| `apps/`, `docs/` | Project bản máy tính/điện thoại và hướng dẫn |
 | `cloud.js`, `sounds.js`, `events*.js`, `talk*.js` | Đồng bộ/sao lưu, âm thanh, sự kiện lễ + mini game + sinh nhật/tặng sao, chat tiếng Anh với Emma & Jack (bài có sẵn) |
 | `content/g1|g5|g7.json` | Nội dung bài theo lớp |
 | `audio/*.m4a` | Giọng Mỹ thu sẵn (+ manifest) |
@@ -47,19 +51,30 @@ Phiên bản cache hiện tại: `theme.css?v=13`, `character.js?v=20`, `account
 - Chạy thử: `python3 -m http.server 8765 --bind 127.0.0.1` rồi mở http://127.0.0.1:8765/. Sửa file xong nhớ tăng số `?v=` trong `index.html`.
 - Đưa lên: commit rồi `git push origin main`; GitHub Pages cập nhật sau 1–2 phút. Commit dùng tên `nongnghiepai1-code` + email noreply của GitHub (không dùng email thật).
 
-## 7. Việc sẽ làm tiếp (chú giao, chưa làm)
-1. **Tính năng AI đề xuất**: gợi ý bài kế tiếp theo lỗi sai, ôn từ yếu theo lịch lặp lại, độ khó thích ứng, báo cáo tuần cho phụ huynh.
-2. **Nhanh & mượt**: nén ảnh/âm thanh, tải chậm (lazy-load), service worker (chạy offline), tách/rút gọn JS, đo Lighthouse.
-3. **Vòng phản hồi (feedback loop)**: ghi lại số liệu từng menu (đúng/sai, thời gian, bỏ giữa chừng), nút đánh giá, dùng số liệu để chỉnh độ khó và nội dung.
-4. **Trợ lý AI ở góc màn hình**: chat hỏi đáp, tổng kết số liệu.
-5. **Gắn bộ não Claude**: cần một máy chủ trung gian giữ khoá API. Không đặt khoá hay tài khoản Claude trong code web. Lưu ý: gói trả phí claude.ai khác với API; cần khoá API tạo trong Anthropic Console, chú tự tạo và nhập vào máy chủ.
-6. **Thiết kế lại giao diện** theo phong cách chú sẽ nêu (chỗ "……" trong yêu cầu còn để trống).
-7. **Bảo mật**: quét toàn bộ, băm mật khẩu, bỏ mật khẩu khỏi `localStorage`, đăng nhập có máy chủ, giới hạn quyền, bảo vệ ảnh trẻ.
-8. **Phân quyền**: vai trò chủ/quản lý/nhân viên/phụ huynh/học sinh và tài khoản dựng sẵn. Cần máy chủ; mật khẩu khởi tạo sẽ đưa riêng cho chú, không ghi trong repo.
-9. **Tên miền**: chú tự mua ở inet.vn (thanh toán QR); con hướng dẫn trỏ DNS về GitHub Pages (file `CNAME`, bản ghi A/CNAME, bật HTTPS).
-10. **Bản cài đặt**: PWA (cài từ trình duyệt) làm trước; app iOS/Android (Capacitor) để đưa lên App Store/Google Play, cần tài khoản nhà phát triển của chú; bản máy tính (Electron/Tauri).
+## 7. Bản V3 (đã làm cho 10 mục chú giao)
+| # | Mục | Kết quả | File |
+|---|---|---|---|
+| 1 | AI đề xuất | Thẻ "Gợi ý cho bé" ở trang chủ: từ yếu + trò cần luyện, nút "Ôn ngay". Chạy cục bộ, không gửi dữ liệu đi | `plus.js` |
+| 2 | Nhanh & mượt | PWA + service worker (cache offline: audio/art/vendor cache-first, code network-first), CSS giảm chuyển động, `content-visibility`, `touch-action` | `sw.js`, `manifest.json`, `icons/`, `theme.css` |
+| 3 | Feedback loop | Ghi đúng/sai theo từ, ngày, menu; hỏi bé 😀😐🙁 sau mỗi bài; menu khó (đúng <55% hoặc bị chê) tự giảm còn 5 câu và đưa từ yếu lên trước; bảng chỉ số + tải CSV trong khu phụ huynh | `plus.js` (`a.tel`) |
+| 4 | Trợ lý AI góc màn hình | Nút tròn góc phải: tổng kết số liệu, từ yếu, tra nghĩa từ, hướng dẫn dùng game | `plus.js` |
+| 5 | Bộ não Claude | Đã có Worker trung gian + nối sẵn; **cần chú tạo khoá API và deploy** (gói claude.ai không dùng được cho app) | `backend/claude-proxy.js`, `docs/CLAUDE-BO-NAO.md` |
+| 6 | Giao diện mới | **Chưa làm**: yêu cầu để trống "phong cách này …….". Chú nêu phong cách rồi làm tiếp | — |
+| 7 | Bảo mật | CSP + referrer; khoá 30 giây sau 5 lần sai mật khẩu (bé, nhân viên); chặn ảnh đại diện lạ từ máy chủ; mật khẩu đã băm PBKDF2 từ trước. Đề xuất mạnh nhất: đăng nhập thật bằng máy chủ (Supabase Auth) | `index.html`, `accounts.js` |
+| 8 | Phân quyền | Vai trò Chủ (`chu`, dùng mật khẩu phụ huynh) / Quản lý / Nhân viên (chỉ xem); nút "Nhân viên" ở màn chọn hồ sơ | `plus.js` |
+| 9 | Tên miền | Hướng dẫn từng bước (chú tự mua ở inet.vn) | `docs/TEN-MIEN.md` |
+| 10 | Mobile/Desktop | PWA cài từ trình duyệt dùng được ngay; project Electron và Capacitor dựng sẵn (cần build trên máy chú); nộp App Store/Google Play chú tự làm | `apps/`, `docs/CAI-DAT-APP.md` |
 
-Thứ tự đề xuất: 2 → 3 → 1 → 7+8 (cùng máy chủ) → 4+5 → 6 → 9 → 10.
+**Giới hạn thật của V3:** phân quyền và khoá đăng nhập chạy ở trình duyệt nên chỉ ngăn người dùng thường, không chống được người biết kỹ thuật; muốn bảo mật thật phải có máy chủ. Chưa thử trên điện thoại thật, chưa build app iOS/Android/Desktop, chưa thử AI nâng cao (chưa có khoá). Tài khoản nhân viên do chú tự tạo trong game (con không đặt sẵn mật khẩu nào).
+
+Cache hiện tại: `theme.css?v=15`, `plus.js?v=2`, service worker `abc-v3` (đổi `VER` trong `sw.js` để xoá cache cũ).
+
+## 7b. Việc còn lại
+- Mục 6: giao diện theo phong cách chú chọn.
+- Triển khai Worker Claude + `config.json` (chú làm bước tạo khoá).
+- Máy chủ đăng nhập thật (Supabase Auth) để bảo mật/phân quyền thật và dữ liệu đồng bộ nhiều máy.
+- Thân 3D không đầu cho Ngọc Mỹ/Rubi/Dâu.
+- Mua tên miền, build và nộp app.
 
 ## 8. Quy tắc làm việc
 - Không đưa mật khẩu, khoá API, ảnh/giọng của trẻ lên dịch vụ bên ngoài; tách nền và thu âm chạy trên máy.

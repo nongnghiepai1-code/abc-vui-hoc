@@ -83,12 +83,17 @@ function pwScreen(id){
     const p1 = i1.value;
     if (p1.length < 4) return fail('Mật khẩu cần ít nhất 4 ký tự.');
     let hash; try { hash = await hashPw(id, p1); } catch(err){ return fail('Trình duyệt này chưa hỗ trợ đăng nhập an toàn.'); }
-    if (!first){ if (hash === a.pw) return ok(hash); return fail('Sai mật khẩu rồi. '+a.name+' thử lại nhé!'); }
+    if (!first){
+      const L = (window.__LOCK = window.__LOCK || {})[id] = (window.__LOCK[id] || {n:0,until:0});
+      if (Date.now() < L.until) return fail('Thử sai nhiều lần rồi. Đợi '+Math.ceil((L.until-Date.now())/1000)+' giây nhé.');
+      if (hash === a.pw){ L.n = 0; return ok(hash); }
+      if (++L.n >= 5){ L.n = 0; L.until = Date.now()+30000; }
+      return fail('Sai mật khẩu rồi. '+a.name+' thử lại nhé!'); }
     if (CLOUD.on){
       const r = await cloudLogin(id, hash);
       if (r === 'mismatch') return fail('Tài khoản này đã có trên mạng với mật khẩu khác.');
       if (r && typeof r === 'object'){
-        a.avatar = r.avatar || a.avatar; a.photo = r.photo || ''; a.photoFx = r.fx || 'none';
+        a.avatar = r.avatar || a.avatar; a.photo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.photo||'') ? r.photo : ''; a.photoFx = r.fx || 'none';
         a.stars = Math.max(a.stars||0, r.stars_total||0); Object.keys(r.months||{}).forEach(k=>{ a.months[k] = Math.max(a.months[k]||0, r.months[k]); });
         return ok(hash);
       }

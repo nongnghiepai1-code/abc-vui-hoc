@@ -1,0 +1,16 @@
+ABC VUI HOC - Goi cai dat / HUONG DAN (tieng Viet khong dau de mo duoc tren moi may)
+
+1) Chay thu tren may (can cai Python 3, Mac da co san):
+   - Mac: nhap doi vao file "chay-tren-may.command" (neu bi chan: chuot phai > Open).
+   - Windows: nhap doi vao "chay-tren-may.bat".
+   Sau do mo trinh duyet vao dia chi: http://localhost:8080
+   (Khong mo truc tiep index.html bang cach nhap doi, vi trinh duyet se chan viec doc du lieu bai hoc.)
+
+2) Dua len mang cho moi nguoi cung dung (mien phi): tai TOAN BO thu muc nay len GitHub Pages,
+   Netlify, Cloudflare Pages hoac hosting tinh bat ky. Khong can may chu rieng.
+
+3) Luu y:
+   - Du lieu (tai khoan, sao, anh, do da mua) luu trong trinh duyet cua tung thiet bi.
+     Khu "Phu huynh" co nut Sao luu / Khoi phuc de chuyen sang dia chi moi.
+   - Bang xep hang chung nhieu thiet bi can tao du an Supabase rieng: xem backend/supabase.sql va cloud.js.
+   - Thu muc tools/ chi dung khi muon thu them noi dung/giong doc (can macOS).
