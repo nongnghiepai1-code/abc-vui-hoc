@@ -154,7 +154,36 @@ async function cutFace(img){
   fc.getContext('2d').drawImage(soft, cx0, cy0, cw, ch, 0, 0, fc.width, fc.height);
   const chin = Math.max(.5, Math.min(.98, (fy1-y0+1)/(y1-y0+1)));
   const skin = sn ? '#'+[sr,sg,sb].map(v=>Math.round(v/sn).toString(16).padStart(2,'0')).join('') : '';
+  whiteOut(fc);
   return {url: fc.toDataURL('image/png'), ar: fc.width/fc.height, chin, skin};
+}
+/* make the white / near-white background that touches the edge of the cut-out fully transparent */
+function whiteOut(cv){
+  const w = cv.width, h = cv.height, cx = cv.getContext('2d'), im = cx.getImageData(0,0,w,h), d = im.data, seen = new Uint8Array(w*h), st = [];
+  const bg = i => { const p = i*4; if (d[p+3] < 30) return true; const mx = Math.max(d[p],d[p+1],d[p+2]), mn = Math.min(d[p],d[p+1],d[p+2]); return mn > 214 && mx-mn < 34; };
+  const push = i => { if (!seen[i] && bg(i)){ seen[i]=1; st.push(i); } };
+  for (let x=0;x<w;x++){ push(x); push((h-1)*w+x); } for (let y=0;y<h;y++){ push(y*w); push(y*w+w-1); }
+  while (st.length){ const i = st.pop(), x = i%w, y = (i/w)|0; if (x>0) push(i-1); if (x<w-1) push(i+1); if (y>0) push(i-w); if (y<h-1) push(i+w); }
+  for (let i=0;i<w*h;i++) if (seen[i]) d[i*4+3] = 0;
+  /* soften the rim: light pixels that touch the cleared area become half transparent */
+  const rim = [];
+  for (let y=1;y<h-1;y++) for (let x=1;x<w-1;x++){ const i = y*w+x; if (seen[i] || d[i*4+3]===0) continue;
+    if ((seen[i-1]||seen[i+1]||seen[i-w]||seen[i+w]) && Math.min(d[i*4],d[i*4+1],d[i*4+2]) > 185) rim.push(i); }
+  rim.forEach(i=>{ d[i*4+3] = Math.min(d[i*4+3], 90); });
+  cx.putImageData(im,0,0); return cv;
+}
+async function fixCuts(){
+  let changed = false;
+  for (const a of Object.values(S.accounts)){
+    if (!a.cut || a.cutClean) continue;
+    try {
+      const img = new Image(); img.src = a.cut; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight; cv.getContext('2d').drawImage(img,0,0);
+      whiteOut(cv); a.cut = cv.toDataURL('image/png'); a.cutClean = 1; changed = true;
+    } catch(e){ a.cutClean = 1; }
+  }
+  if (changed){ save(); }
+  return changed;
 }
 function handlePhoto(file, tab){
   if (!file) return;
@@ -163,7 +192,7 @@ function handlePhoto(file, tab){
     const img = new Image();
     img.onload = async () => {
       mount(h('div',{class:'screen'}, topbarEl('Nhân vật của mình', ()=>avatarScreen(tab)), h('div',{class:'card',style:'text-align:center'}, h('h2',{},'Đang cắt nền ảnh...'), h('p',{class:'mute'},'Chỉ giữ lại khuôn mặt và tóc. Lần đầu có thể mất vài giây. Ảnh được xử lý ngay trên máy, không gửi đi đâu.'))));
-      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutAR = r.ar; a.cutChin = r.chin; a.cutSkin = r.skin; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
+      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutClean = 1; a.cutAR = r.ar; a.cutChin = r.chin; a.cutSkin = r.skin; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
       const c = document.createElement('canvas'); c.width = c.height = 160;
       const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
       c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);

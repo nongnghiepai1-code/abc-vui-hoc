@@ -323,14 +323,14 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=16"></script>
+<script src="character.js?v=17"></script>
 <script src="cloud.js?v=6"></script>
 <script src="sounds.js?v=3"></script>
 <script src="events-data.js?v=1"></script>
 <script src="events.js?v=2"></script>
 <script src="talk-data.js?v=1"></script>
 <script src="talk.js?v=2"></script>
-<script src="accounts.js?v=15"></script>
+<script src="accounts.js?v=16"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */
@@ -954,6 +954,6 @@ function parents(id){
 
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
-<script src="v2.js?v=4"></script>
+<script src="v2.js?v=5"></script>
 </body>
 </html>

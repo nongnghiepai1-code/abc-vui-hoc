@@ -363,5 +363,9 @@ parents = function(id){
   top.classList.add('pagehd'); top.querySelector('.icon-btn').replaceChildren(icEl('left')); const hh = top.querySelector('h2'); if (hh) hh.textContent = 'Khu phụ huynh';
 };
 
+const _homeV2 = home;
+home = function(){ _homeV2(); fixCuts().then(c=>{ if (c && document.querySelector('.herob.home')) _homeV2(); }); };
+const _avatar3 = avatar3;
+avatar3 = function(){ _avatar3(); fixCuts().then(c=>{ if (c && document.querySelector('.stage3')) _avatar3(); }); };
 /* keep friends' art & other small bits in sync */
 document.documentElement.classList.add('v2');

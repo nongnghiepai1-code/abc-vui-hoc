@@ -339,6 +339,7 @@ function art3(acc, ex){
   const id = acc && acc.id; if (!id || !ART3[id]) return null;
   const A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc;
   if (A.mode3d === false) return null;
+  if (id !== 'ngocy' && A.avatar && faceOpt(A).cut) return null; /* only Ngoc Y's body has a head-less version */
   if (id === 'ngocy'){ const o = OUT3[A.outfit3||0] || OUT3[0]; return o[2][ex] || o[2].idle; }
   return ART3[id];
 }
