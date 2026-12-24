@@ -323,7 +323,7 @@ function photoHTML(acc, size){
   return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
-const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8, chin:acc.cutChin||.84, skin:acc.cutSkin||''} : {photo:acc.photo}) : {};
+const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8, chin:acc.cutChin||.84, skin:acc.cutSkin||'', face:acc.face||'', far:acc.faceAR||1} : {photo:acc.photo}) : {};
 /* ---------- 3D art characters (from the UI design set) ---------- */
 const ART3 = {ngocy:'y_wave', ngocmy:'ngocmy', rubi:'rubi', dau:'dau', emma:'emma', jack:'jack'};
 /* Ngoc Y wardrobe: [name, price in stars, images by pose] */
@@ -348,27 +348,25 @@ function art3(acc, ex){
   const o = OUT3[outIdx(A)], nm = o[2][ex] || o[2].idle;
   return nm;
 }
+/* where the cartoon's face is in each picture: [centre x, centre y, half width, half height, head tilt (deg), turn (1 = facing front, <1 = turned)] as fractions of the picture */
+const FACE3 = {y_wave:[.579,.276,.171,.079,-2,1],y_cheer:[.576,.279,.161,.079,1,1],y_wink:[.593,.282,.173,.076,-6,.98],y_tee:[.523,.275,.160,.079,-3,1],y_hoodie:[.617,.265,.180,.076,-4,.98],y_fairy:[.573,.262,.160,.075,-3,1],y_flower:[.580,.263,.171,.073,-3,1],y_star:[.544,.265,.160,.078,-2,1],
+  ngocmy:[.526,.193,.172,.088,-8,.9],rubi:[.533,.207,.175,.077,-3,.94],dau:[.542,.228,.190,.078,-4,.94],emma:[.55,.205,.155,.095,3,.94],jack:[.454,.203,.190,.071,-8,.94]};
 function a3inner(acc, ex){
   const nm = art3(acc, ex), id = acc.id, A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc, hd = HEAD3[nm];
-  const fo = A.avatar ? faceOpt(A) : {}, face = hd && fo.cut;
+  const fo = A.avatar ? faceOpt(A) : {}, f3 = FACE3[nm], face = f3 && fo.face;
   const iw = hd ? hd[3] : 3, ih = hd ? hd[4] : 4;
-  let inner = '';
-  if (face && fo.skin && HASBODY3(nm)){ /* neck in the photo's own skin tone, darker under the chin, so head and body join without a colour step */
-    const sh = (hex,k) => '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k))).toString(16).padStart(2,'0')).join('');
-    inner += `<i class="a3n" style="left:${(hd[0]-.085)*100}%;top:${(hd[1]-.035)*100}%;width:17%;height:15%;background:linear-gradient(180deg,${sh(fo.skin,.86)} 0%,${sh(fo.skin,.93)} 35%,${sh(fo.skin,.97)} 100%)"></i>`;
-  }
-  inner += `<img src="art/${face&&HASBODY3(nm)?'b_':''}${nm}.webp" alt="" draggable="false">`;
-  const hh = hd || [.5,.3,.5,3,4];
+  /* the cartoon picture stays whole (its hair, ears, neck); only the skin of the real face is laid over the cartoon face */
+  let inner = `<img src="art/${nm}.webp" alt="" draggable="false">`;
+  const hh = f3 ? [f3[0], f3[1]+f3[3]] : [.5,.3];
   let headImg = '', fxv = '', fxs = '';
   if (face){
-    const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*(HASBODY3(nm)?1.03:1.2), wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
-    headImg = `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%;-webkit-mask-image:linear-gradient(180deg,#000 ${chin*100}%,transparent ${Math.min(100,chin*100+13)}%);mask-image:linear-gradient(180deg,#000 ${chin*100}%,transparent ${Math.min(100,chin*100+13)}%)">`;
-    /* where the eyes and cheeks of the photo are (as % of the picture) so expressions can be drawn on the real face */
-    const ey = top + (chin*.62)*cutH*100, cy = top + (chin*.80)*cutH*100;
-    fxv = `--fx:${hd[0]*100}%;--ey:${ey}%;--cy:${cy}%;--ed:${.16*wP*100}%;--kd:${.21*wP*100}%;--fs:${wP*100}%;`;
+    const yy = HASBODY3(nm), cx = f3[0], cy = f3[1]-.012, rx = f3[2]*(yy?1.1:1.22), ry = f3[3]*(yy?1.25:1.32), rot = -f3[4], yaw = f3[5];
+    headImg = `<img class="a3f" src="${fo.face}" alt="" draggable="false" style="left:${(cx-rx)*100}%;top:${(cy-ry)*100}%;width:${rx*200}%;height:${ry*200}%;transform:rotate(${rot}deg) scaleX(${yaw});-webkit-mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 100%)">`;
+    const wP = rx*2, top = (cy-ry)*100, h2 = ry*200;
+    fxv = `--fx:${cx*100}%;--ey:${top+h2*.30}%;--cy:${top+h2*.64}%;--ed:${.16*wP*100}%;--kd:${.21*wP*100}%;--fs:${wP*100}%;`;
     fxs = '<i class="a3k l"></i><i class="a3k r"></i><i class="a3t l"></i><i class="a3t r"></i><i class="a3s"></i><b class="a3e l"></b><b class="a3e r"></b>';
   }
-  /* head layer: face photo (if any) + facial effects; moves on its own (nod, tilt, shake) around the neck */
+  /* head layer: the real face + facial effects; moves on its own (nod, tilt, shake) around the neck */
   inner += `<div class="a3h" style="--hx:${hh[0]*100}%;--hy:${hh[1]*100}%;${fxv}">${headImg}${fxs}</div>`;
   const ratio = hd ? iw/ih : .62;
   return `<div class="a3i" style="aspect-ratio:${ratio}">${inner}</div><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span>`;

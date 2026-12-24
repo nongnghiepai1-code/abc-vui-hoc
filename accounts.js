@@ -163,6 +163,56 @@ async function cutFace(img){
   whiteOut(fc);
   return {url: fc.toDataURL('image/png'), ar: fc.width/fc.height, chin, skin};
 }
+/* FACE ONLY: from the hair+face cut, keep just the skin of the face (hair stays the cartoon's). Stores a.face (png), a.faceAR. Runs on this device. */
+async function buildFace(a){
+  if (!a.cut) return false;
+  try {
+    const img = new Image(); img.src = a.cut; await img.decode();
+    const k = Math.min(3, 360/img.naturalHeight), W = Math.max(8,Math.round(img.naturalWidth*k)), H = Math.max(8,Math.round(img.naturalHeight*k));
+    const src = document.createElement('canvas'); src.width = W; src.height = H; const sx = src.getContext('2d');
+    sx.fillStyle = '#8a8a8a'; sx.fillRect(0,0,W,H); sx.drawImage(img,0,0,W,H);
+    const al = document.createElement('canvas'); al.width = W; al.height = H; al.getContext('2d').drawImage(img,0,0,W,H);
+    const ad = al.getContext('2d').getImageData(0,0,W,H).data, pd = sx.getImageData(0,0,W,H).data;
+    const seg = await getSegmenter(), res = seg.segment(src), cm = res.categoryMask, mw = cm.width, mh = cm.height, d = cm.getAsUint8Array();
+    let keep = new Uint8Array(W*H), n = 0;
+    for (let y=0;y<H;y++) for (let x=0;x<W;x++){ const i = y*W+x, j = Math.min(mh-1,(y/H*mh)|0)*mw + Math.min(mw-1,(x/W*mw)|0); if (d[j]===3 && ad[i*4+3]>128){ keep[i]=1; n++; } }
+    res.close && res.close();
+    if (n < W*H*0.04 && a.cutSkin){ /* segmenter found little: fall back to colour of the face skin */
+      const t = [1,3,5].map(o=>parseInt(a.cutSkin.slice(o,o+2),16)); keep = new Uint8Array(W*H); n = 0;
+      for (let i=0;i<W*H;i++){ if (ad[i*4+3]<128) continue; const dr=pd[i*4]-t[0], dg=pd[i*4+1]-t[1], db=pd[i*4+2]-t[2]; if (dr*dr+dg*dg+db*db < 2400){ keep[i]=1; n++; } }
+    }
+    if (n < W*H*0.03) { a.faceTried = 1; return false; }
+    /* close small holes (eyes, mouth), keep the biggest blob */
+    const out = new Uint8Array(W*H), st = [];
+    const push = i => { if (!keep[i] && !out[i]){ out[i]=1; st.push(i); } };
+    for (let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for (let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+    while (st.length){ const i = st.pop(), x = i%W, y = (i/W)|0; if (x>0) push(i-1); if (x<W-1) push(i+1); if (y>0) push(i-W); if (y<H-1) push(i+W); }
+    const lab = new Int32Array(W*H); let best = 0, bestId = 0, id = 0;
+    for (let s0=0;s0<keep.length;s0++){ if (out[s0]||lab[s0]) continue; id++; let cnt = 0; st.push(s0); lab[s0]=id;
+      while (st.length){ const i = st.pop(); cnt++; const x = i%W, y = (i/W)|0; for (const j of [x>0?i-1:-1, x<W-1?i+1:-1, y>0?i-W:-1, y<H-1?i+W:-1]) if (j>=0 && !out[j] && !lab[j]){ lab[j]=id; st.push(j); } }
+      if (cnt>best){ best=cnt; bestId=id; } }
+    const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mx = mc.getContext('2d'), md = mx.createImageData(W,H);
+    let x0=W,y0=H,x1=0,y1=0;
+    for (let i=0;i<W*H;i++) if (!out[i] && lab[i]===bestId){ md.data[i*4+3]=255; const x=i%W, y=(i/W)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    mx.putImageData(md,0,0);
+    const soft = document.createElement('canvas'); soft.width = W; soft.height = H; const fx = soft.getContext('2d');
+    fx.filter = 'blur(1.6px)'; fx.drawImage(mc,0,0); fx.filter = 'none'; fx.globalCompositeOperation = 'source-in';
+    const raw = document.createElement('canvas'); raw.width = W; raw.height = H; const rx = raw.getContext('2d'); rx.drawImage(img,0,0,W,H); fx.drawImage(raw,0,0);
+    /* drop the forehead (the cartoon fringe covers it): keep from 16% of the face height downwards */
+    const bw = x1-x0+1, bh = y1-y0+1, cropTop = Math.round(bh*.16), ch = bh-cropTop, sc = Math.min(1, 220/ch);
+    const fc = document.createElement('canvas'); fc.width = Math.max(1,Math.round(bw*sc)); fc.height = Math.max(1,Math.round(ch*sc));
+    fc.getContext('2d').drawImage(soft, x0, y0+cropTop, bw, ch, 0, 0, fc.width, fc.height);
+    a.face = fc.toDataURL('image/png'); a.faceAR = fc.width/fc.height; a.faceTried = 1;
+    return true;
+  } catch(e){ console.warn('face build failed', e); a.faceTried = 1; return false; }
+}
+async function ensureFaces(){
+  let changed = false;
+  for (const a of Object.values(S.accounts)){ if (a.cut && !a.face && !a.faceTried){ if (await buildFace(a)) changed = true; else changed = changed || false; } }
+  if (changed) { save(); cloudSync(); }
+  return changed;
+}
+setTimeout(()=>{ try { ensureFaces().then(ch=>{ if (ch && typeof ACC!=='undefined' && ACC && typeof home==='function' && document.querySelector('.a3,.av')) home(); }); } catch(e){} }, 2500);
 /* make the white / near-white background that touches the edge of the cut-out fully transparent */
 function whiteOut(cv){
   const w = cv.width, h = cv.height, cx = cv.getContext('2d'), im = cx.getImageData(0,0,w,h), d = im.data, seen = new Uint8Array(w*h), st = [];
@@ -198,7 +248,7 @@ function handlePhoto(file, tab){
     const img = new Image();
     img.onload = async () => {
       mount(h('div',{class:'screen'}, topbarEl('Nhân vật của mình', ()=>avatarScreen(tab)), h('div',{class:'card',style:'text-align:center'}, h('h2',{},'Đang cắt nền ảnh...'), h('p',{class:'mute'},'Chỉ giữ lại khuôn mặt và tóc. Lần đầu có thể mất vài giây. Ảnh được xử lý ngay trên máy, không gửi đi đâu.'))));
-      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutClean = 1; a.cutAR = r.ar; a.cutChin = r.chin; a.cutSkin = r.skin; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
+      try { const r = await cutFace(img); a.face = ''; a.faceTried = 0; if (r){ a.cut = r.url; a.cutClean = 1; a.cutAR = r.ar; a.cutChin = r.chin; a.cutSkin = r.skin; await buildFace(a); } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
       const c = document.createElement('canvas'); c.width = c.height = 160;
       const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
       c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);
