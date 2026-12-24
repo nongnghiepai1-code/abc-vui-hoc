@@ -10,7 +10,7 @@ const CH_OPT = {
   hair:  [['Tóc ngắn',0],['Tóc tém',0],['Búi tóc',0],['Hai bím',0],['Tóc xù',0],['Tóc dài',0],['Cắt cua',0],['Mào gà',20]],
   face:  [['Tròn',0],['Trái xoan',0],['Má phính',0]],
   eyes:  [['Tròn',0],['Long lanh',0],['Mi dài',0],['Mắt sao',10]],
-  top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50]],
+  top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50],['Váy công chúa',0]],
   shoes: [['Giày thể thao',0],['Dép',0],['Bốt',0],['Giày phát sáng',25]],
   acc:   [['Không',0],['Kính cận',0],['Kính râm',0],['Nơ',0],['Mũ lưỡi trai',0],['Tai nghe',5],['Kẹp sao',10],['Vương miện',30]],
   veh:   [['Đi bộ',0],['Ván trượt',0],['Xe scooter',0],['Xe đạp',15],['Ván bay',40],['Tên lửa',80],['Đám mây',120]],
@@ -34,13 +34,13 @@ const CH_POSE = {
 function chArm(side, pose, skin, top, longSleeve, wave){
   const L = side==='L', sx = L ? 71 : 129, k = L ? 1 : -1;
   const sh = pose[0]*k, el = pose[1]*k;
-  const sleeveLen = longSleeve ? 40 : 18;
+  const prin = longSleeve==='p', sleeveLen = longSleeve===true ? 40 : 18;
   return `<g transform="translate(${sx} 143)"><g class="arm" style="--a:${sh}deg;transform:rotate(${sh}deg)">
     <rect x="-5.5" y="-2" width="11" height="28" rx="5.5" fill="${skin}"/>
-    <rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="${top}"/><rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="url(#shdA)"/>
+    <rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="${top}"/><rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="url(#shdA)"/>${prin?`<ellipse cx="0" cy="3" rx="11" ry="9.5" fill="${top}"/><ellipse cx="0" cy="3" rx="11" ry="9.5" fill="url(#shdA)"/><path d="M-9 11 q2.2 4 4.5 0 q2.2 4 4.5 0 q2.2 4 4.5 0 q2.2 4 4.5 0" fill="#fff" stroke="#0000001c"/>`:''}
     <g transform="translate(0 24)"><g class="elb" style="--a:${el}deg;transform:rotate(${el}deg)"><g class="${wave?'wv':''}">
-      <rect x="-5" y="-2" width="10" height="${longSleeve?24:25}" rx="5" fill="${skin}"/>
-      ${longSleeve ? `<rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="${top}"/><rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="url(#shdA)"/>` : ''}
+      <rect x="-5" y="-2" width="10" height="${longSleeve===true?24:25}" rx="5" fill="${skin}"/>
+      ${longSleeve===true ? `<rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="${top}"/><rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="url(#shdA)"/>` : ''}
       <circle cx="0" cy="25" r="6.6" fill="${skin}"/><ellipse cx="${-4.5*k}" cy="22" rx="2.3" ry="3.6" fill="${skin}" transform="rotate(${20*k} ${-4.5*k} 22)"/>
       <circle cx="0" cy="25" r="6.6" fill="url(#shdA)" opacity=".6"/>
     </g></g></g></g></g>`;
@@ -56,7 +56,7 @@ const CH_DEFS = `<defs>
   <radialGradient id="shdH" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
 </defs>`;
 function chLegs(top, skin, pc){
-  const leg = x => top===2
+  const leg = x => (top===2||top===5)
     ? `<rect x="${x}" y="190" width="14" height="30" rx="6" fill="${skin}"/><rect x="${x}" y="190" width="14" height="30" rx="6" fill="url(#shdR)"/>`
     : `<path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="${pc}"/><path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="url(#shdR)"/><path d="M${x+2} 204 q5 3 11 0" stroke="#00000022" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   return leg(80)+leg(105);
@@ -183,6 +183,17 @@ function chTop(i, c){
     case 1: return `<path d="M74 132 Q100 116 126 132 L120 142 Q100 130 80 142Z" fill="${c}"/><path d="M74 132 Q100 116 126 132 L120 142 Q100 130 80 142Z" fill="#00000026"/><path d="${TORSO}" fill="${c}"/>${sh}<path d="M80 144 Q100 158 120 144" fill="none" stroke="#0000002a" stroke-width="3"/><rect x="84" y="170" width="32" height="16" rx="8" fill="#00000018"/><path d="M95 146 v12 M105 146 v12" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>${folds}`;
     case 2: return `<path d="M72 136 Q72 129 84 129 L116 129 Q128 129 128 136 L125 160 L152 206 Q100 222 48 206 L75 160Z" fill="${c}"/><path d="M72 136 Q72 129 84 129 L116 129 Q128 129 128 136 L125 160 L152 206 Q100 222 48 206 L75 160Z" fill="url(#shdR)"/><path d="M75 160 H125" stroke="#00000022" stroke-width="3"/><path d="M80 164 Q76 190 62 206 M100 166 V212 M120 164 Q124 190 138 206" stroke="#00000018" stroke-width="2" fill="none"/><circle cx="100" cy="146" r="4.5" fill="#fff" opacity=".85"/><path d="M48 206 Q100 222 152 206" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
     case 3: { const id='st'+Math.random().toString(36).slice(2,7); return `<clipPath id="${id}"><path d="${TORSO}"/></clipPath><path d="${TORSO}" fill="${c}"/><g clip-path="url(#${id})" stroke="#ffffffb0" stroke-width="6"><path d="M60 146 H140 M60 162 H140 M60 178 H140 M60 194 H140"/></g>${sh}${folds}<path d="M88 129 Q100 142 112 129" fill="#f4f1e8" stroke="#0000001f" stroke-width="2"/>`; }
+    case 5: { const id='pr'+Math.random().toString(36).slice(2,7), g='pg'+id;
+      return `<defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><clipPath id="${id}"><path d="${TORSO}"/></clipPath></defs>
+      <path d="M92 168 Q40 178 44 216 Q100 232 156 216 Q160 178 108 168Z" fill="${c}"/><path d="M92 168 Q40 178 44 216 Q100 232 156 216 Q160 178 108 168Z" fill="url(#${g})"/>
+      <path d="M100 176 Q82 196 64 218 M100 176 Q92 198 86 224 M100 176 Q108 198 114 224 M100 176 Q118 196 136 218" stroke="#00000024" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M45 214 Q100 230 155 214" fill="none" stroke="#FFC93C" stroke-width="7" stroke-linecap="round"/><path d="M45 211 Q100 227 155 211" fill="none" stroke="#FFE27A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M100 178 Q66 186 48 206 Q58 214 68 210 Q78 218 90 212 Q100 220 110 212 Q122 218 132 210 Q142 214 152 206 Q134 186 100 178Z" fill="#fff" opacity=".28"/><path d="M48 206 Q58 214 68 210 Q78 218 90 212 Q100 220 110 212 Q122 218 132 210 Q142 214 152 206" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5" opacity=".9"/><ellipse cx="72" cy="196" rx="6" ry="3" fill="#fff" opacity=".45" transform="rotate(-25 72 196)"/>
+      <g fill="#fff" opacity=".9"><circle cx="66" cy="200" r="1.7"/><circle cx="84" cy="212" r="1.7"/><circle cx="104" cy="204" r="1.7"/><circle cx="124" cy="213" r="1.7"/><circle cx="140" cy="200" r="1.7"/><circle cx="95" cy="192" r="1.4"/><circle cx="116" cy="193" r="1.4"/></g>
+      <path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L129 176 Q100 182 71 176Z" fill="#B58CD6"/><path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L129 176 Q100 182 71 176Z" fill="url(#shdR)"/>
+      <path d="M84 129 L100 160 L116 129 Q100 138 84 129Z" fill="${skin0()}"/><path d="M84 129 L100 160 L116 129" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#FFE27A"><circle cx="93" cy="150" r="1.4"/><circle cx="107" cy="150" r="1.4"/><circle cx="96" cy="160" r="1.4"/><circle cx="104" cy="160" r="1.4"/></g>
+      <path d="M70 172 Q100 182 130 172 L130 180 Q100 190 70 180Z" fill="#FFC93C"/><path d="M100 186 q-7 -5 -4 -9 q3 -3 4 1 q1 -4 4 -1 q3 4 -4 9z" fill="#FF5C8A" stroke="#fff" stroke-width="1"/>`; }
     case 4: return `<path d="${TORSO}" fill="#3B8BFF"/>${sh}<path d="M100 142 l11 9 -11 24 -11 -24z" fill="#FFC93C" stroke="#E8A400" stroke-width="2"/><text x="100" y="164" font-size="14" font-weight="900" text-anchor="middle" fill="#E23B3B" font-family="Baloo 2,Nunito,sans-serif">S</text><rect x="71" y="184" width="58" height="7" rx="3.5" fill="#FFC93C"/>${folds}`;
   }
   return `<path d="${TORSO}" fill="${c}"/>${sh}<path d="M86 129 Q100 141 114 129" fill="${skin0()}" /><path d="M86 129 Q100 141 114 129" fill="none" stroke="#0000002a" stroke-width="2.4"/>${folds}`;
@@ -239,7 +250,7 @@ function charSVG(a, ex, size, o){
   s += chAcc(a.acc);
   s += `</g>`;
   }
-  s += chArms(ex, skin, a.top===4 ? '#3B8BFF' : tc, long);
+  s += chArms(ex, skin, a.top===4 ? '#3B8BFF' : tc, a.top===5 ? 'p' : long);
   s += `</g>`;
   s += chVehicleFront(a.veh);
   s += chFx(E.fx);
