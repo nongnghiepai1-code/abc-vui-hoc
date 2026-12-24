@@ -202,7 +202,7 @@ function chShoes(i, c){
 function charSVG(a, ex, size, o){
   o = o || {};
   const E = CH_E[ex] || CH_E.idle;
-  const skin = CH_SKIN[a.skin % 5], hc = CH_HAIRC[a.hairC % 9], tc = CH_CLOTH[a.topC % 8], sc = CH_CLOTH[(a.shoeC==null?3:a.shoeC) % 8];
+  let skin = CH_SKIN[a.skin % 5]; if (o.cut && o.skin) skin = o.skin; const hc = CH_HAIRC[a.hairC % 9], tc = CH_CLOTH[a.topC % 8], sc = CH_CLOTH[(a.shoeC==null?3:a.shoeC) % 8];
   const rx = [44,40,48][a.face % 3], ry = [44,48,43][a.face % 3];
   let s = `<svg viewBox="0 0 200 250" width="${size}" height="${Math.round(size*1.25)}" xmlns="http://www.w3.org/2000/svg" class="char ex-${ex}" role="img" aria-label="Nhân vật">`;
   if (!o.nobg) s += `<rect x="3" y="3" width="194" height="244" rx="36" fill="${CH_BG[a.bg % 7]}"/>`;
@@ -219,8 +219,8 @@ function charSVG(a, ex, size, o){
   s += `</g>`;
   if (o.photo && o.cut){
     const hh = 96, ww = Math.min(124, hh*o.ar), h2 = ww/o.ar;
-    s += `<g class="head hd-${ex}"><image href="${o.photo}" x="${100-ww/2}" y="${136-h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
-    if (ex==='sad'||ex==='worried') s += `<path d="M64 ${150-h2} Q100 ${132-h2} 136 ${150-h2}" fill="none" stroke="#00000018" stroke-width="8"/>`;
+    s += `<g class="head hd-${ex}"><image href="${o.photo}" x="${100-ww/2}" y="${131-o.chin*h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
+    if (ex==='sad'||ex==='worried') s += `<path d="M64 ${145-o.chin*h2} Q100 ${127-o.chin*h2} 136 ${145-o.chin*h2}" fill="none" stroke="#00000018" stroke-width="8"/>`;
     if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
     s += `</g>`;
   } else if (o.photo){
@@ -265,7 +265,7 @@ function photoHTML(acc, size){
   return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
-const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8} : {photo:acc.photo}) : {};
+const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8, chin:acc.cutChin||.84, skin:acc.cutSkin||''} : {photo:acc.photo}) : {};
 function avatarHTML(acc, ex, size, live){
   const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
   return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;

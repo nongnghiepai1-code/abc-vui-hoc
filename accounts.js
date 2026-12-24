@@ -140,8 +140,10 @@ async function cutFace(img){
     if (cnt>best){ best=cnt; bestId=id; }
   }
   const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; const mx = mc.getContext('2d'), md = mx.createImageData(mw, mh);
-  let x0=mw,y0=mh,x1=0,y1=0;
-  for (let i=0;i<keep.length;i++){ if (!out[i] && lab[i]===bestId){ md.data[i*4+3]=255; const x=i%mw, y=(i/mw)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  let x0=mw,y0=mh,x1=0,y1=0,fy1=0,sr=0,sg=0,sb=0,sn=0;
+  const sd = src.getContext('2d').getImageData(0,0,W,H).data;
+  for (let i=0;i<keep.length;i++){ if (!out[i] && lab[i]===bestId){ md.data[i*4+3]=255; const x=i%mw, y=(i/mw)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+    if (d[i]===3){ if(y>fy1)fy1=y; if ((i&3)===0){ const p=(Math.min(H-1,(y/mh*H)|0)*W+Math.min(W-1,(x/mw*W)|0))*4; sr+=sd[p]; sg+=sd[p+1]; sb+=sd[p+2]; sn++; } } } }
   mx.putImageData(md, 0, 0);
   /* soften the edge a little so it looks natural */
   const soft = document.createElement('canvas'); soft.width = W; soft.height = H; const sx = soft.getContext('2d');
@@ -150,7 +152,9 @@ async function cutFace(img){
   const cx0 = Math.floor(x0/mw*W), cy0 = Math.floor(y0/mh*H), cw = Math.ceil((x1-x0+1)/mw*W), ch = Math.ceil((y1-y0+1)/mh*H);
   const k = Math.min(1, 260/ch), fc = document.createElement('canvas'); fc.width = Math.max(1,Math.round(cw*k)); fc.height = Math.max(1,Math.round(ch*k));
   fc.getContext('2d').drawImage(soft, cx0, cy0, cw, ch, 0, 0, fc.width, fc.height);
-  return {url: fc.toDataURL('image/png'), ar: fc.width/fc.height};
+  const chin = Math.max(.5, Math.min(.98, (fy1-y0+1)/(y1-y0+1)));
+  const skin = sn ? '#'+[sr,sg,sb].map(v=>Math.round(v/sn).toString(16).padStart(2,'0')).join('') : '';
+  return {url: fc.toDataURL('image/png'), ar: fc.width/fc.height, chin, skin};
 }
 function handlePhoto(file, tab){
   if (!file) return;
@@ -159,7 +163,7 @@ function handlePhoto(file, tab){
     const img = new Image();
     img.onload = async () => {
       mount(h('div',{class:'screen'}, topbarEl('Nhân vật của mình', ()=>avatarScreen(tab)), h('div',{class:'card',style:'text-align:center'}, h('h2',{},'Đang cắt nền ảnh...'), h('p',{class:'mute'},'Chỉ giữ lại khuôn mặt và tóc. Lần đầu có thể mất vài giây. Ảnh được xử lý ngay trên máy, không gửi đi đâu.'))));
-      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutAR = r.ar; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
+      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutAR = r.ar; a.cutChin = r.chin; a.cutSkin = r.skin; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
       const c = document.createElement('canvas'); c.width = c.height = 160;
       const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
       c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);
