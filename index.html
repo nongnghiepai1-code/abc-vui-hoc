@@ -151,6 +151,30 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .ph img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .phfx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bounce{animation:hop .6s}
+.char .figure{transform-origin:100px 222px;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.02)}}
+.char .arm,.char .elb{animation:swing .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes swing{from{transform:rotate(0deg)}to{transform:rotate(var(--a))}}
+.char .wv{animation:wavehand .5s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes wavehand{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+.ex-cheer .figure{animation:jump .5s ease-out 3}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scale(.99,1.03)}}
+.ex-happy .figure{animation:hop2 .5s ease-out 2}
+@keyframes hop2{0%,100%{transform:none}40%{transform:translateY(-8px)}}
+.ex-surprised .figure{animation:startle .5s ease-out 1 both}
+@keyframes startle{0%{transform:none}30%{transform:translateY(-10px) scale(1.04,.98)}100%{transform:translateY(-2px) scale(1.01)}}
+.ex-worried .figure{animation:tremble .12s linear 14 alternate}
+@keyframes tremble{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+.ex-sad .figure{animation:slump .9s ease-out both}
+@keyframes slump{from{transform:none}to{transform:translateY(4px) scale(1.02,.955)}}
+.ex-thinking .figure,.ex-wink .figure{animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.ex-sleepy .figure{animation:nod 3s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:none}50%{transform:translateY(3px) rotate(2.2deg)}}
+.char .glow{animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.char .figure,.char .arm,.char .elb,.char .wv,.char .glow{animation:none!important}}
+
 .hd-sad,.hd-sleepy{transform:translateY(5px) rotate(-3deg);transform-box:fill-box;transform-origin:center}.hd-cheer,.hd-happy{transform:translateY(-3px) rotate(2deg);transform-box:fill-box;transform-origin:center}.hd-worried{transform:rotate(-2deg);transform-box:fill-box;transform-origin:center}.head{transition:transform .25s}
 @keyframes hop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(.97)}100%{transform:none}}
 .char .eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
@@ -218,9 +242,9 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=4"></script>
-<script src="cloud.js?v=4"></script>
-<script src="accounts.js?v=4"></script>
+<script src="character.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="accounts.js?v=6"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */

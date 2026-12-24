@@ -26,19 +26,42 @@ function defaultAvatar(seed){
 function isUnlocked(group, idx, stars){ return stars >= (CH_OPT[group][idx] ? CH_OPT[group][idx][1] : 0); }
 
 /* ---------- drawing ---------- */
-function chArms(pose, skin, top){
-  const arm = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${top}" stroke-width="14" stroke-linecap="round"/><line x1="${x1+(x2-x1)*.5}" y1="${y1+(y2-y1)*.5}" x2="${x2}" y2="${y2}" stroke="${skin}" stroke-width="12" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="7.5" fill="${skin}"/>`;
-  const P = {
-    down:[[72,140,58,180],[128,140,142,180]],
-    cheer:[[72,140,44,98],[128,140,156,98]],
-    surprised:[[72,140,64,112],[128,140,136,112]],
-    worried:[[72,140,88,166],[128,140,112,166]],
-    sad:[[72,140,66,184],[128,140,134,184]],
-    think:[[72,140,58,180],[128,140,112,128]],
-    sleepy:[[72,140,62,182],[128,140,138,182]]
-  }[pose] || [[72,140,58,180],[128,140,142,180]];
-  return P.map(a=>arm(...a)).join('');
+const CH_POSE = {
+  idle:{L:[7,-10],R:[7,-10]}, happy:{L:[16,-35],R:[16,-35]}, cheer:{L:[154,10],R:[154,10]},
+  surprised:{L:[38,112],R:[38,112]}, worried:{L:[16,-140],R:[16,-140]}, sad:{L:[3,-4],R:[3,-4]},
+  thinking:{L:[7,-10],R:[-50,-130]}, sleepy:{L:[4,-6],R:[4,-6]}, wink:{L:[7,-10],R:[128,40],wave:'R'}
+};
+function chArm(side, pose, skin, top, longSleeve, wave){
+  const L = side==='L', sx = L ? 71 : 129, k = L ? 1 : -1;
+  const sh = pose[0]*k, el = pose[1]*k;
+  const sleeveLen = longSleeve ? 40 : 18;
+  return `<g transform="translate(${sx} 143)"><g class="arm" style="--a:${sh}deg;transform:rotate(${sh}deg)">
+    <rect x="-5.5" y="-2" width="11" height="28" rx="5.5" fill="${skin}"/>
+    <rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="${top}"/><rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="url(#shdA)"/>
+    <g transform="translate(0 24)"><g class="elb" style="--a:${el}deg;transform:rotate(${el}deg)"><g class="${wave?'wv':''}">
+      <rect x="-5" y="-2" width="10" height="${longSleeve?24:25}" rx="5" fill="${skin}"/>
+      ${longSleeve ? `<rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="${top}"/><rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="url(#shdA)"/>` : ''}
+      <circle cx="0" cy="25" r="6.6" fill="${skin}"/><ellipse cx="${-4.5*k}" cy="22" rx="2.3" ry="3.6" fill="${skin}" transform="rotate(${20*k} ${-4.5*k} 22)"/>
+      <circle cx="0" cy="25" r="6.6" fill="url(#shdA)" opacity=".6"/>
+    </g></g></g></g></g>`;
 }
+function chArms(pose, skin, top, longSleeve){
+  const P = CH_POSE[pose] || CH_POSE.idle;
+  return chArm('L', P.L, skin, top, longSleeve, P.wave==='L') + chArm('R', P.R, skin, top, longSleeve, P.wave==='R');
+}
+const CH_DEFS = `<defs>
+  <linearGradient id="shdR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+  <linearGradient id="shdA" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="shdV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  <radialGradient id="shdH" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
+</defs>`;
+function chLegs(top, skin, pc){
+  const leg = x => top===2
+    ? `<rect x="${x}" y="190" width="14" height="30" rx="6" fill="${skin}"/><rect x="${x}" y="190" width="14" height="30" rx="6" fill="url(#shdR)"/>`
+    : `<path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="${pc}"/><path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="url(#shdR)"/><path d="M${x+2} 204 q5 3 11 0" stroke="#00000022" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return leg(80)+leg(105);
+}
+
 function chHairBack(i, c){
   if (i===3) return `<ellipse cx="54" cy="118" rx="10" ry="26" fill="${c}"/><ellipse cx="146" cy="118" rx="10" ry="26" fill="${c}"/><circle cx="54" cy="146" r="5" fill="#FF7AB6"/><circle cx="146" cy="146" r="5" fill="#FF7AB6"/>`;
   if (i===5) return `<path d="M52 84 Q50 150 62 164 L84 150 L116 150 L138 164 Q150 150 148 84Z" fill="${c}"/>`;
@@ -151,24 +174,31 @@ function chVehicleFront(v){
   }
   return '';
 }
-function chShoes(i, c){
-  const l = 89, r = 111, y = 222;
-  switch(i){
-    case 1: return `<g><ellipse cx="${l}" cy="${y+2}" rx="16" ry="6" fill="${c}"/><ellipse cx="${r}" cy="${y+2}" rx="16" ry="6" fill="${c}"/></g>`;
-    case 2: return `<g fill="${c}"><rect x="${l-13}" y="${y-14}" width="26" height="22" rx="8"/><rect x="${r-13}" y="${y-14}" width="26" height="22" rx="8"/><rect x="${l-14}" y="${y+4}" width="28" height="5" rx="2" fill="#2B2B3A"/><rect x="${r-14}" y="${y+4}" width="28" height="5" rx="2" fill="#2B2B3A"/></g>`;
-    case 3: return `<g><ellipse cx="${l}" cy="${y+8}" rx="20" ry="6" fill="#B2F5FF" opacity=".6"/><ellipse cx="${r}" cy="${y+8}" rx="20" ry="6" fill="#B2F5FF" opacity=".6"/><ellipse cx="${l}" cy="${y}" rx="17" ry="9" fill="${c}"/><ellipse cx="${r}" cy="${y}" rx="17" ry="9" fill="${c}"/><rect x="${l-17}" y="${y+4}" width="34" height="4" rx="2" fill="#7CF5FF"/><rect x="${r-17}" y="${y+4}" width="34" height="4" rx="2" fill="#7CF5FF"/></g>`;
-  }
-  return `<g><ellipse cx="${l}" cy="${y}" rx="17" ry="9" fill="${c}"/><ellipse cx="${r}" cy="${y}" rx="17" ry="9" fill="${c}"/><rect x="${l-17}" y="${y+5}" width="34" height="4" rx="2" fill="#fff"/><rect x="${r-17}" y="${y+5}" width="34" height="4" rx="2" fill="#fff"/></g>`;
-}
+const TORSO = 'M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L129 190 Q100 197 71 190Z';
+function chCape(){ return `<path d="M72 132 L128 132 L146 214 Q100 226 54 214Z" fill="#E23B3B"/><path d="M72 132 L128 132 L146 214 Q100 226 54 214Z" fill="url(#shdV)"/>`; }
 function chTop(i, c){
+  const sh = `<path d="${TORSO}" fill="url(#shdR)"/>`;
+  const folds = `<path d="M80 178 q6 4 12 0 M108 180 q6 3 12 -1 M96 150 q4 6 -2 14" stroke="#0000001c" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   switch(i){
-    case 1: return `<rect x="68" y="128" width="64" height="66" rx="22" fill="${c}"/><path d="M84 128 Q100 146 116 128Z" fill="#00000022"/><rect x="86" y="164" width="28" height="18" rx="8" fill="#00000018"/>`;
-    case 2: return `<path d="M72 130 L128 130 L150 200 L50 200Z" fill="${c}"/><circle cx="100" cy="150" r="5" fill="#fff" opacity=".8"/><circle cx="100" cy="170" r="5" fill="#fff" opacity=".8"/>`;
-    case 3: return `<rect x="70" y="130" width="60" height="64" rx="20" fill="${c}"/><g stroke="#ffffffaa" stroke-width="6"><path d="M70 148 H130 M70 166 H130 M70 184 H130"/></g>`;
-    case 4: return `<rect x="70" y="130" width="60" height="64" rx="20" fill="#3B8BFF"/><path d="M100 140 l9 8 -9 20 -9 -20z" fill="#FFC93C" stroke="#E8A400" stroke-width="2"/><path d="M76 134 L56 166 L74 160Z" fill="#FF4D4D"/><path d="M124 134 L144 166 L126 160Z" fill="#FF4D4D"/>`;
+    case 1: return `<path d="M74 132 Q100 116 126 132 L120 142 Q100 130 80 142Z" fill="${c}"/><path d="M74 132 Q100 116 126 132 L120 142 Q100 130 80 142Z" fill="#00000026"/><path d="${TORSO}" fill="${c}"/>${sh}<path d="M80 144 Q100 158 120 144" fill="none" stroke="#0000002a" stroke-width="3"/><rect x="84" y="170" width="32" height="16" rx="8" fill="#00000018"/><path d="M95 146 v12 M105 146 v12" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>${folds}`;
+    case 2: return `<path d="M72 136 Q72 129 84 129 L116 129 Q128 129 128 136 L125 160 L152 206 Q100 222 48 206 L75 160Z" fill="${c}"/><path d="M72 136 Q72 129 84 129 L116 129 Q128 129 128 136 L125 160 L152 206 Q100 222 48 206 L75 160Z" fill="url(#shdR)"/><path d="M75 160 H125" stroke="#00000022" stroke-width="3"/><path d="M80 164 Q76 190 62 206 M100 166 V212 M120 164 Q124 190 138 206" stroke="#00000018" stroke-width="2" fill="none"/><circle cx="100" cy="146" r="4.5" fill="#fff" opacity=".85"/><path d="M48 206 Q100 222 152 206" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+    case 3: { const id='st'+Math.random().toString(36).slice(2,7); return `<clipPath id="${id}"><path d="${TORSO}"/></clipPath><path d="${TORSO}" fill="${c}"/><g clip-path="url(#${id})" stroke="#ffffffb0" stroke-width="6"><path d="M60 146 H140 M60 162 H140 M60 178 H140 M60 194 H140"/></g>${sh}${folds}<path d="M88 129 Q100 142 112 129" fill="#f4f1e8" stroke="#0000001f" stroke-width="2"/>`; }
+    case 4: return `<path d="${TORSO}" fill="#3B8BFF"/>${sh}<path d="M100 142 l11 9 -11 24 -11 -24z" fill="#FFC93C" stroke="#E8A400" stroke-width="2"/><text x="100" y="164" font-size="14" font-weight="900" text-anchor="middle" fill="#E23B3B" font-family="Baloo 2,Nunito,sans-serif">S</text><rect x="71" y="184" width="58" height="7" rx="3.5" fill="#FFC93C"/>${folds}`;
   }
-  return `<rect x="70" y="130" width="60" height="64" rx="20" fill="${c}"/>`;
+  return `<path d="${TORSO}" fill="${c}"/>${sh}<path d="M86 129 Q100 141 114 129" fill="${skin0()}" /><path d="M86 129 Q100 141 114 129" fill="none" stroke="#0000002a" stroke-width="2.4"/>${folds}`;
 }
+let _skin0 = '#FFE0BD'; const skin0 = () => _skin0;
+function chShoes(i, c){
+  const l = 87, r = 113, y = 221;
+  const hi = x => `<ellipse cx="${x-6}" cy="${y-3}" rx="5" ry="2.2" fill="#fff" opacity=".35"/>`;
+  switch(i){
+    case 1: return `<g><ellipse cx="${l}" cy="${y+3}" rx="14" ry="5.5" fill="${c}"/><ellipse cx="${r}" cy="${y+3}" rx="14" ry="5.5" fill="${c}"/><path d="M${l-4} ${y-4} L${l+4} ${y}M${r+4} ${y-4} L${r-4} ${y}" stroke="${c}" stroke-width="3"/></g>`;
+    case 2: return `<g fill="${c}"><path d="M${l-10} ${y-14} h20 v14 q4 2 4 7 h-30 q0 -5 6 -7z"/><path d="M${r-10} ${y-14} h20 v14 q4 2 4 7 h-30 q0 -5 6 -7z"/><rect x="${l-16}" y="${y+4}" width="31" height="5" rx="2.5" fill="#2B2B3A"/><rect x="${r-15}" y="${y+4}" width="31" height="5" rx="2.5" fill="#2B2B3A"/></g>`;
+    case 3: return `<g><ellipse cx="${l}" cy="${y+8}" rx="21" ry="6" fill="#B2F5FF" opacity=".55" class="glow"/><ellipse cx="${r}" cy="${y+8}" rx="21" ry="6" fill="#B2F5FF" opacity=".55" class="glow"/><path d="M${l-16} ${y+3} q0 -12 14 -11 q16 1 18 11z" fill="${c}"/><path d="M${r-16} ${y+3} q0 -12 14 -11 q16 1 18 11z" fill="${c}"/><rect x="${l-17}" y="${y+3}" width="35" height="5" rx="2.5" fill="#7CF5FF"/><rect x="${r-17}" y="${y+3}" width="35" height="5" rx="2.5" fill="#7CF5FF"/></g>`;
+  }
+  return `<g><path d="M${l-16} ${y+3} q0 -12 13 -11 q17 1 19 11z" fill="${c}"/><path d="M${r-16} ${y+3} q0 -12 13 -11 q17 1 19 11z" fill="${c}"/><path d="M${l-16} ${y+3} q0 -12 13 -11 q17 1 19 11z" fill="url(#shdR)"/><path d="M${r-16} ${y+3} q0 -12 13 -11 q17 1 19 11z" fill="url(#shdR)"/>${hi(l)}${hi(r)}<rect x="${l-17}" y="${y+3}" width="36" height="5" rx="2.5" fill="#fff"/><rect x="${r-17}" y="${y+3}" width="36" height="5" rx="2.5" fill="#fff"/><path d="M${l-2} ${y-8} l5 2 M${r-2} ${y-8} l5 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`;
+}
+
 function charSVG(a, ex, size, o){
   o = o || {};
   const E = CH_E[ex] || CH_E.idle;
@@ -176,28 +206,32 @@ function charSVG(a, ex, size, o){
   const rx = [44,40,48][a.face % 3], ry = [44,48,43][a.face % 3];
   let s = `<svg viewBox="0 0 200 250" width="${size}" height="${Math.round(size*1.25)}" xmlns="http://www.w3.org/2000/svg" class="char ex-${ex}" role="img" aria-label="Nhân vật">`;
   if (!o.nobg) s += `<rect x="3" y="3" width="194" height="244" rx="36" fill="${CH_BG[a.bg % 7]}"/>`;
+  _skin0 = skin;
+  const pc = CH_CLOTH[(a.topC+4) % 8], long = a.top===1;
+  s += CH_DEFS + `<ellipse cx="100" cy="241" rx="46" ry="6" fill="#000" opacity=".14"/>`;
   s += chVehicleBack(a.veh);
-  s += `<g class="body">`;
-  s += `<rect x="82" y="188" width="14" height="32" rx="6" fill="${skin}"/><rect x="104" y="188" width="14" height="32" rx="6" fill="${skin}"/>`;
+  s += `<g class="figure"><g class="body">`;
+  if (a.top===4) s += chCape();
+  s += chLegs(a.top, skin, pc);
   s += chShoes(a.shoes, sc);
   s += chTop(a.top, tc);
-  s += chArms(E.arms, skin, a.top===4 ? '#3B8BFF' : tc);
+  s += `<rect x="91" y="120" width="18" height="16" rx="7" fill="${skin}"/><rect x="91" y="120" width="18" height="16" rx="7" fill="url(#shdV)"/>`;
   s += `</g>`;
   if (o.photo && o.cut){
     const hh = 96, ww = Math.min(124, hh*o.ar), h2 = ww/o.ar;
-    s += `<g class="head hd-${ex}"><rect x="91" y="120" width="18" height="20" rx="6" fill="${skin}"/><image href="${o.photo}" x="${100-ww/2}" y="${136-h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
+    s += `<g class="head hd-${ex}"><image href="${o.photo}" x="${100-ww/2}" y="${136-h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
     if (ex==='sad'||ex==='worried') s += `<path d="M64 ${150-h2} Q100 ${132-h2} 136 ${150-h2}" fill="none" stroke="#00000018" stroke-width="8"/>`;
     if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
     s += `</g>`;
   } else if (o.photo){
     const id = 'fc'+Math.random().toString(36).slice(2,8);
-    s += `<g class="head hd-${ex}"><rect x="90" y="124" width="20" height="16" rx="6" fill="${skin}"/><clipPath id="${id}"><circle cx="100" cy="86" r="50"/></clipPath><circle cx="100" cy="86" r="53" fill="#fff"/><image href="${o.photo}" x="50" y="36" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
+    s += `<g class="head hd-${ex}"><clipPath id="${id}"><circle cx="100" cy="86" r="50"/></clipPath><circle cx="100" cy="86" r="53" fill="#fff"/><image href="${o.photo}" x="50" y="36" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
     if (ex==='sad'||ex==='worried') s += `<path d="M56 60 Q100 40 144 60" fill="none" stroke="#00000022" stroke-width="10" clip-path="url(#${id})"/>`;
     if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
     s += `</g>`;
   } else {
   s += chHairBack(a.hair, hc);
-  s += `<g class="head ${o.photo?'hd-'+ex:''}"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  s += `<g class="head ${o.photo?'hd-'+ex:''}"><ellipse cx="48" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="152" cy="96" rx="7" ry="10" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="100" cy="92" rx="${rx}" ry="${ry}" fill="url(#shdH)"/>`;
   if (E.blush) s += `<circle cx="68" cy="106" r="8" fill="#FF8FA3" opacity=".5"/><circle cx="132" cy="106" r="8" fill="#FF8FA3" opacity=".5"/>`;
   if (a.freckles) s += `<g fill="#B97A4B" opacity=".55"><circle cx="72" cy="102" r="1.8"/><circle cx="78" cy="106" r="1.8"/><circle cx="66" cy="107" r="1.8"/><circle cx="128" cy="102" r="1.8"/><circle cx="122" cy="106" r="1.8"/><circle cx="134" cy="107" r="1.8"/></g>`;
   s += chEyes(a.eyes, E.eyes) + chBrows(E.brow) + chMouth(E.mouth);
@@ -205,6 +239,8 @@ function charSVG(a, ex, size, o){
   s += chAcc(a.acc);
   s += `</g>`;
   }
+  s += chArms(ex, skin, a.top===4 ? '#3B8BFF' : tc, long);
+  s += `</g>`;
   s += chVehicleFront(a.veh);
   s += chFx(E.fx);
   return s + `</svg>`;
