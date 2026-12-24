@@ -282,6 +282,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .amtbox{font-family:var(--display);font-size:42px;font-weight:800;min-width:110px;text-align:center}.bigamt{font-size:52px}
 @media (prefers-reduced-motion:reduce){.evfx span,.evban,.fitem{animation-duration:30s}}
 
+.talkban{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:20px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#1E90FF,#8E6CFF);box-shadow:0 5px 0 rgba(38,36,74,.18)}.talkban b{display:block;font-family:var(--display);font-size:19px}.talkban span:not(.eve){font-size:14px}.talkban .eve{font-size:42px;line-height:1}
 .ttopics{display:flex;flex-direction:column;gap:10px}
 .ttile{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 var(--line)}
 .ttx{display:flex;flex-direction:column}.ttx b{font-family:var(--display);font-size:18px}.ttx span{color:var(--mute);font-size:14px}.ttx small{color:var(--good);font-weight:800}
@@ -536,6 +537,7 @@ function home(){
       m.newIds.length ? h('div',{class:'mute',style:'font-size:15px'}, 'Bài hôm nay: '+UNITS[cur][byId(m.newIds[0]).u].n) : null,
       h('div',{class:'steps'}, steps.map((s,i)=>h('div',{class:'step '+(i<m.step||done?'done':i===m.step?'now':'')}, h('span',{class:'e'}, i<m.step||done?'✅':s[2]), s[1]))),
       h('button',{class:'btn block'+(done?' soft':''), onclick:()=>{ snd('start'); done ? freePlay() : runMission(); }}, done ? 'Chơi thêm một chút' : m.step===0 ? '▶ Bắt đầu' : '▶ Tiếp tục')),
+    h('button',{class:'talkban',onclick:talkMenu}, h('span',{class:'eve'},'🌍'), h('div',{}, h('b',{},'Nói chuyện với bạn nước ngoài'), h('span',{},'Emma và Jack hỏi, bạn trả lời bằng tiếng Anh. Chạm để bắt đầu!'))),
     h('div',{class:'stats'},
       h('div',{class:'stat'}, h('b',{}, p.days.length), h('span',{}, 'ngày đã học')),
       h('div',{class:'stat'}, h('b',{}, p.streak), h('span',{}, 'ngày liên tiếp')),
