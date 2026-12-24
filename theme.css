@@ -108,7 +108,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
 .tile{border-radius:26px;border:2px solid var(--line);box-shadow:0 2px 0 #EEEAFB;font-weight:900}
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
-.nav .in{max-width:560px;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav .in{max-width:560px;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;border-radius:22px;color:#8C88AA;font-weight:800;font-size:17px}
 .nav button .ic{width:34px;height:34px}
 .nav button.on{background:var(--pri-l);color:var(--pri)}
@@ -259,7 +259,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
 .topt.sel .tmain,.tmain:active{border-color:var(--good);background:#F1FBF6;color:var(--good-d)}
 .ttile{border:2px solid var(--line);border-radius:26px;box-shadow:0 2px 0 #EEEAFB}
 .sayit{border:2px solid #DAD5FA;background:var(--pri-l);border-radius:26px}
-@media (max-width:420px){.bighd{font-size:36px}.herob h2{font-size:28px}.gtitle{font-size:31px}.lcard .wd{font-size:64px}.stat b{font-size:34px}.logo.big span{font-size:42px}.nav button{font-size:15px}.shopi .im{height:120px}.tilebtn,.tilebtn.small{font-size:21px;padding:0 16px;height:56px}.askbox .q{font-size:23px}.podium{min-height:380px}}
+@media (max-width:420px){.bighd{font-size:36px}.herob h2{font-size:28px}.gtitle{font-size:31px}.lcard .wd{font-size:64px}.stat b{font-size:34px}.logo.big span{font-size:42px}.nav button{font-size:13px}.shopi .im{height:120px}.tilebtn,.tilebtn.small{font-size:21px;padding:0 16px;height:56px}.askbox .q{font-size:23px}.podium{min-height:380px}}
 .msg.warn{background:#FFF0DC!important;border-color:#F4B25C!important;color:#8A5200!important}
 .mem i{display:block;height:100%}
 .herob.home .pic{background:none;padding:0;border:0}

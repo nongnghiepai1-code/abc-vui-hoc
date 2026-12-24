@@ -51,10 +51,10 @@ const stickerEl = s => STK_ART[s] ? imgEl(STK_ART[s][0]) : h('span',{class:'em'}
 
 /* ---------- bottom nav ---------- */
 function navEl(active){
-  const it = [['home','Học','learn',()=>home()],['book','Từ vựng','vocab',()=>library()],['game','Chơi','play',()=>freePlay()],['trophy','Xếp hạng','rank',()=>boardScreen(null,'home')]];
+  const it = [['home','Học','learn',()=>home()],['book','Từ vựng','vocab',()=>library()],['game','Chơi','play',()=>freePlay()],['chat','Nói chuyện','talk',()=>talkMenu()],['trophy','Xếp hạng','rank',()=>boardScreen(null,'home')]];
   return h('nav',{class:'nav','aria-label':'Chuyển mục'}, h('div',{class:'in'}, it.map(([i,l,k,fn])=>h('button',{class:k===active?'on':'','aria-current':k===active?'page':null,onclick:()=>{ try{A.pause();}catch(e){} fn(); }}, icEl(i), l))));
 }
-['library:vocab','freePlay:play'].forEach(x=>{
+['library:vocab','freePlay:play','talkMenu:talk'].forEach(x=>{
   const [fn, k] = x.split(':'), orig = window[fn];
   window[fn] = function(...a){ const r = orig.apply(this, a); if (cur){ $app.append(navEl(k)); } return r; };
 });
