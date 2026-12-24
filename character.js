@@ -353,13 +353,16 @@ function a3inner(acc, ex){
   const fo = A.avatar ? faceOpt(A) : {}, face = hd && fo.cut;
   const iw = hd ? hd[3] : 3, ih = hd ? hd[4] : 4;
   let inner = '';
-  if (face && fo.skin && HASBODY3(nm)) inner += `<i class="a3n" style="left:${(hd[0]-.06)*100}%;top:${(hd[1]-.05)*100}%;width:12%;height:12%;background:linear-gradient(180deg,${fo.skin} 0%,${fo.skin} 30%,${NECK3[nm]||fo.skin} 100%)"></i>`;
+  if (face && fo.skin && HASBODY3(nm)){ /* neck in the photo's own skin tone, darker under the chin, so head and body join without a colour step */
+    const sh = (hex,k) => '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)*k))).toString(16).padStart(2,'0')).join('');
+    inner += `<i class="a3n" style="left:${(hd[0]-.085)*100}%;top:${(hd[1]-.035)*100}%;width:17%;height:15%;background:linear-gradient(180deg,${sh(fo.skin,.86)} 0%,${sh(fo.skin,.93)} 35%,${sh(fo.skin,.97)} 100%)"></i>`;
+  }
   inner += `<img src="art/${face&&HASBODY3(nm)?'b_':''}${nm}.webp" alt="" draggable="false">`;
   const hh = hd || [.5,.3,.5,3,4];
   let headImg = '', fxv = '', fxs = '';
   if (face){
     const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*(HASBODY3(nm)?1.03:1.2), wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
-    headImg = `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%">`;
+    headImg = `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%;-webkit-mask-image:linear-gradient(180deg,#000 ${chin*100}%,transparent ${Math.min(100,chin*100+13)}%);mask-image:linear-gradient(180deg,#000 ${chin*100}%,transparent ${Math.min(100,chin*100+13)}%)">`;
     /* where the eyes and cheeks of the photo are (as % of the picture) so expressions can be drawn on the real face */
     const ey = top + (chin*.62)*cutH*100, cy = top + (chin*.80)*cutH*100;
     fxv = `--fx:${hd[0]*100}%;--ey:${ey}%;--cy:${cy}%;--ed:${.16*wP*100}%;--kd:${.21*wP*100}%;--fs:${wP*100}%;`;
