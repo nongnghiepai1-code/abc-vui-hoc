@@ -332,7 +332,7 @@ const OUT3 = [
   ['Áo thun',0,{idle:'y_tee'}], ['Áo hoodie',0,{idle:'y_hoodie'}],
   ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}],
   /* nhân vật khác: tài khoản nào cũng chọn được (không ghép được mặt thật) */
-  ['Ngọc Mỹ',0,{idle:'ngocmy'}], ['Rubi',0,{idle:'rubi'}], ['Dâu',0,{idle:'dau'}], ['Cô Emma',0,{idle:'emma'}], ['Thầy Jack',0,{idle:'jack'}]
+  ['Ngọc Mỹ',30,{idle:'ngocmy'}], ['Rubi',30,{idle:'rubi'}], ['Dâu',30,{idle:'dau'}], ['Cô Emma',80,{idle:'emma'}], ['Thầy Jack',80,{idle:'jack'}]
 ];
 const DEF3 = {ngocy:0, ngocmy:6, rubi:7, dau:8}; /* nhân vật mặc định của từng tài khoản */
 const outIdx = A => { const i = A && A.outfit3; return (i>=0 && OUT3[i]) ? i : (DEF3[A&&A.id]||0); };

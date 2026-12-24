@@ -105,3 +105,7 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 - Trò chơi: luôn "Làm quen" rồi 4 trò xoay vòng theo ngày (`DAILY_GAMES`), không bao giờ cùng thứ tự hai ngày liền.
 - Từ mới chưa làm xong không bị bắt học lại hôm sau: hẹn ôn sau 2 ngày.
 - Đã mô phỏng 45 ngày cho lớp 1/5/7: trùng với hôm trước = 0. Sửa luôn lỗi "Chơi tự do" của lớp 5 (thiếu GAMES[5]).
+
+## 7d. Mua nhân vật bằng sao (25/12/2026)
+- Lỗi: bấm nhân vật có giá chỉ hiện nút "Mua" ở dòng thông báo cuối trang, ngoài màn hình nên bé tưởng không mua được. Nay: hộp thoại giữa màn hình (`buyDialog` trong avatar3, v2.js) có ảnh, giá, số dư, nút "Mua ngay"/"Để sau"; thiếu sao thì báo còn thiếu bao nhiêu.
+- Giá: váy tiên 5, cánh hoa 20, tím sao 50; Ngọc Mỹ/Rubi/Dâu 30; Cô Emma/Thầy Jack 80 (nhãn "Xịn"). Nhân vật mặc định của mỗi bé và món đang mặc luôn miễn phí (`own3`). Lưu mua: `a.own` 'o3:i', trừ `a.spent`.

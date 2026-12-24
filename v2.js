@@ -291,22 +291,33 @@ function missionDone(){
 
 /* ---------- character & wardrobe (3D) ---------- */
 const is3D = a => !!(a && art3(a,'idle'));
-const own3 = (a,i) => OUT3[i][1]===0 || (a.own||[]).includes('o3:'+i);
+const own3 = (a,i) => OUT3[i][1]===0 || DEF3[a.id]===i || a.outfit3===i || (a.own||[]).includes('o3:'+i);
 const _avatarScreen = avatarScreen;
 function avatar3(){
   const a = P(); CH_BASE = 'idle'; const cur = outIdx(a);
   const msg = h('div',{class:'msg'});
   const items = OUT3.map((o,i)=>({n:o[0], price:o[1], img:o[2].idle, i}));
   const pick = i => { a.outfit3 = i; save(); cloudSync(); avatar3(); setTimeout(()=>react('cheer'),60); };
+  /* hộp thoại mua: nằm giữa màn hình nên bé luôn thấy (trước đây nút Mua nằm cuối danh sách, ngoài màn hình) */
+  const buyDialog = it => {
+    const bal = chBalance(a), enough = bal >= it.price;
+    const ov = h('div',{class:'overlay'}, h('div',{class:'card pop modal buy3'},
+      h('div',{class:'bim'}, imgEl(it.img)),
+      h('h2',{}, it.n), h('p',{class:'bprice'}, 'Giá: '+it.price+' ', icEl('star')),
+      h('p',{class:'bbal'}, 'Ví của con: '+bal+' sao'+(enough ? ' → còn '+(bal-it.price)+' sao sau khi mua' : ' (còn thiếu '+(it.price-bal)+' sao, học thêm để kiếm nhé!)')),
+      enough ? h('button',{class:'btn block',onclick:()=>{
+        const cur2 = chBalance(P()); if (cur2 < it.price){ ov.remove(); return; }
+        snd('chaching'); setTimeout(()=>snd('magic'),350); a.spent=(a.spent||0)+it.price; (a.own=a.own||[]).push('o3:'+it.i); ov.remove(); pick(it.i); setTimeout(burst,200);
+      }}, 'Mua ngay') : null,
+      h('button',{class:'btn soft block',onclick:()=>ov.remove()}, enough ? 'Để sau' : 'Đóng')));
+    document.body.append(ov); react(enough ? 'surprised' : 'worried');
+  };
   const grid = h('div',{class:'shopg'}, items.map(it=>{
     const owned = own3(a,it.i), on = cur===it.i, short = !owned && chBalance(a) < it.price;
-    return h('button',{class:'shopi'+(on?' on':'')+(owned?'':' lock'), onclick:()=>{
-      if (owned){ pick(it.i); return; }
-      if (short){ msg.className = 'msg warn'; msg.textContent = 'Món này giá '+it.price+' sao. Bạn đang có '+chBalance(a)+' sao, còn thiếu '+(it.price-chBalance(a))+'. Học thêm để kiếm sao nhé!'; react('worried'); return; }
-      msg.className = 'msg'; msg.replaceChildren('Mua '+it.n+' với '+it.price+' sao? ', h('button',{class:'btn sm',style:'margin-left:8px;display:inline-flex',onclick:()=>{ snd('chaching'); setTimeout(()=>snd('magic'),350); a.spent=(a.spent||0)+it.price; (a.own=a.own||[]).push('o3:'+it.i); pick(it.i); }}, 'Mua'));
-      react('surprised');
-    }}, h('div',{class:'im'}, imgEl(it.img)), h('b',{}, it.n),
-      on ? h('small',{class:'on'}, 'Đang mặc') : owned ? h('small',{class:'fr'}, it.price ? 'Đã mua' : 'Miễn phí') : h('small',{}, it.price+' ', icEl('star')));
+    return h('button',{class:'shopi'+(on?' on':'')+(owned?'':' lock'), onclick:()=>{ if (owned) pick(it.i); else buyDialog(it); }},
+      it.price>=50 && !owned ? h('span',{class:'vip'}, 'Xịn') : null,
+      h('div',{class:'im'}, imgEl(it.img)), h('b',{}, it.n),
+      on ? h('small',{class:'on'}, 'Đang mặc') : owned ? h('small',{class:'fr'}, it.price ? 'Đã mua' : 'Miễn phí') : h('small',{}, it.price+' ', icEl('star'), short ? ' · chưa đủ' : ' · mua được'));
   }));
   mount(h('div',{class:'screen nonav'},
     h('div',{class:'pagehd'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:home}, icEl('left')), h('h2',{}, 'Nhân vật'), h('div',{class:'chip',style:'padding:5px 14px;font-size:18px'}, icEl('star'), String(chBalance(a)))),
