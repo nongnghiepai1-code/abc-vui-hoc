@@ -232,7 +232,7 @@ function avatarScreen(tab){
   mount(h('div',{class:'screen'},
     topbarEl('Nhân vật của mình', home),
     h('div',{class:'row',style:'justify-content:center'}, htmlEl(avatarHTML(a,'idle',200,true))),
-    ART3[a.id] ? h('button',{class:'btn soft',onclick:()=>{ a.mode3d = (a.mode3d===false); save(); avatarScreen(); }}, a.mode3d===false ? '✨ Dùng nhân vật 3D đẹp' : '🎨 Tự tạo nhân vật (tóc, mắt, phụ kiện)') : null,
+    ART3[a.id] ? h('button',{class:'btn soft',onclick:()=>{ a.mode3d = (a.mode3d===false); if (a.mode3d) a.avatar.useFace = false; save(); cloudSync(); avatarScreen(); }}, a.mode3d===false ? '✨ Dùng nhân vật 3D đẹp' : '🎨 Tự tạo nhân vật (tóc, mắt, phụ kiện)') : null,
     h('div',{class:'exprs'}, CH_EXPR.map(([k,e,l])=>h('button',{class:'ebtn','aria-label':l,title:l,onclick:()=>react(k)}, e))),
     tabsEl(tab),
     h('div',{class:'card'}, body, msg),
