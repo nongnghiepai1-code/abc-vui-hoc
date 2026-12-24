@@ -109,16 +109,61 @@ const AV_GROUPS = [
   ['top','Áo','opt'],['topC','Màu áo','color',CH_CLOTH],['shoes','Giày dép','opt'],['shoeC','Màu giày','color',CH_CLOTH],
   ['acc','Phụ kiện','opt'],['veh','Phương tiện','opt'],['bg','Nền','color',CH_BG],['voice','Giọng nói','opt'],['photo','Ảnh đại diện','photo'],['pw','Mật khẩu','pw']
 ];
+let _seg = null;
+async function getSegmenter(){
+  if (_seg) return _seg;
+  const m = await import('./vendor/mediapipe/vision_bundle.mjs?v=1');
+  const fs = await m.FilesetResolver.forVisionTasks('./vendor/mediapipe');
+  _seg = await m.ImageSegmenter.createFromOptions(fs, {baseOptions:{modelAssetPath:'./vendor/mediapipe/selfie_multiclass.tflite'}, runningMode:'IMAGE', outputCategoryMask:true, outputConfidenceMasks:false});
+  return _seg;
+}
+/* keeps only hair + face skin, removes background/clothes. returns {url, ar} or null */
+async function cutFace(img){
+  const sc = Math.min(1, 640/Math.max(img.width, img.height)), W = Math.round(img.width*sc), H = Math.round(img.height*sc);
+  const src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').drawImage(img, 0, 0, W, H);
+  const seg = await getSegmenter(), res = seg.segment(src), cm = res.categoryMask, mw = cm.width, mh = cm.height, d = cm.getAsUint8Array();
+  let keep = new Uint8Array(mw*mh), n = 0;
+  for (let i=0;i<d.length;i++) if (d[i]===1 || d[i]===3){ keep[i]=1; n++; }
+  res.close && res.close();
+  if (n < mw*mh*0.01) return null;
+  /* fill holes: flood from the border over empty pixels, whatever is not reached is inside */
+  const out = new Uint8Array(mw*mh), st = [];
+  const push = i => { if (!keep[i] && !out[i]){ out[i]=1; st.push(i); } };
+  for (let x=0;x<mw;x++){ push(x); push((mh-1)*mw+x); } for (let y=0;y<mh;y++){ push(y*mw); push(y*mw+mw-1); }
+  while (st.length){ const i = st.pop(), x = i%mw, y = (i/mw)|0; if (x>0) push(i-1); if (x<mw-1) push(i+1); if (y>0) push(i-mw); if (y<mh-1) push(i+mw); }
+  /* keep the largest connected blob (the person), drop stray bits */
+  const lab = new Int32Array(mw*mh); let best = 0, bestId = 0, id = 0;
+  for (let s0=0;s0<keep.length;s0++){
+    if (out[s0]) continue; if (lab[s0]) continue; id++; let cnt = 0; st.push(s0); lab[s0]=id;
+    while (st.length){ const i = st.pop(); cnt++; const x = i%mw, y = (i/mw)|0;
+      for (const j of [x>0?i-1:-1, x<mw-1?i+1:-1, y>0?i-mw:-1, y<mh-1?i+mw:-1]) if (j>=0 && !out[j] && !lab[j]){ lab[j]=id; st.push(j); } }
+    if (cnt>best){ best=cnt; bestId=id; }
+  }
+  const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; const mx = mc.getContext('2d'), md = mx.createImageData(mw, mh);
+  let x0=mw,y0=mh,x1=0,y1=0;
+  for (let i=0;i<keep.length;i++){ if (!out[i] && lab[i]===bestId){ md.data[i*4+3]=255; const x=i%mw, y=(i/mw)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  mx.putImageData(md, 0, 0);
+  /* soften the edge a little so it looks natural */
+  const soft = document.createElement('canvas'); soft.width = W; soft.height = H; const sx = soft.getContext('2d');
+  sx.filter = 'blur(1.2px)'; sx.drawImage(mc, 0, 0, W, H); sx.filter = 'none';
+  sx.globalCompositeOperation = 'source-in'; sx.drawImage(src, 0, 0);
+  const cx0 = Math.floor(x0/mw*W), cy0 = Math.floor(y0/mh*H), cw = Math.ceil((x1-x0+1)/mw*W), ch = Math.ceil((y1-y0+1)/mh*H);
+  const k = Math.min(1, 260/ch), fc = document.createElement('canvas'); fc.width = Math.max(1,Math.round(cw*k)); fc.height = Math.max(1,Math.round(ch*k));
+  fc.getContext('2d').drawImage(soft, cx0, cy0, cw, ch, 0, 0, fc.width, fc.height);
+  return {url: fc.toDataURL('image/png'), ar: fc.width/fc.height};
+}
 function handlePhoto(file, tab){
   if (!file) return;
   const a = P(), fr = new FileReader();
   fr.onload = () => {
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
+      mount(h('div',{class:'screen'}, topbarEl('Nhân vật của mình', ()=>avatarScreen(tab)), h('div',{class:'card',style:'text-align:center'}, h('h2',{},'Đang cắt nền ảnh...'), h('p',{class:'mute'},'Chỉ giữ lại khuôn mặt và tóc. Lần đầu có thể mất vài giây. Ảnh được xử lý ngay trên máy, không gửi đi đâu.'))));
+      try { const r = await cutFace(img); if (r){ a.cut = r.url; a.cutAR = r.ar; } else { a.cut = ''; } } catch(e){ console.warn('cut failed', e); a.cut = ''; }
       const c = document.createElement('canvas'); c.width = c.height = 160;
       const m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
       c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, 160, 160);
-      a.photo = c.toDataURL('image/jpeg', .75); a.avatar.useFace = true; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('wink'),80);
+      a.photo = c.toDataURL('image/jpeg', .75); a.avatar.useFace = true; save(); cloudSync(); avatarScreen(tab); if (!a.cut) setTimeout(()=>{ const m = document.querySelector('.card .msg'); if (m) m.textContent = 'Chưa tách được nền ảnh này, mình dùng ảnh trong khung tròn. Thử ảnh chụp rõ mặt, nhìn thẳng nhé.'; }, 100); setTimeout(()=>react('wink'),80);
     };
     img.src = fr.result;
   };
@@ -146,12 +191,12 @@ function avatarScreen(tab){
     const sel = a.photoFx || 'none';
     body = [
       h('p',{class:'mute'}, 'Chọn ảnh của bạn, ảnh sẽ hiện thành hình tròn cạnh nhân vật và trên bảng xếp hạng. Thêm sticker hài hước nếu thích.'),
-      a.photo ? htmlEl(photoHTML(a, 110)) : null,
+      a.cut ? h('img',{src:a.cut,alt:'Ảnh đã cắt nền',style:'height:130px;width:auto;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:12px;padding:4px'}) : (a.photo ? htmlEl(photoHTML(a, 110)) : null),
       a.photo ? h('button',{class:'optbtn'+(a.avatar.useFace!==false?' on':''),onclick:()=>{ a.avatar.useFace=(a.avatar.useFace===false); save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('happy'),60); }}, a.avatar.useFace!==false ? '✅ Đang dùng ảnh thật làm khuôn mặt nhân vật' : '🙂 Dùng ảnh thật làm khuôn mặt nhân vật') : null,
       a.avatar.useFace!==false ? h('p',{class:'mute',style:'font-size:14px'},'Ảnh thay luôn phần đầu của nhân vật, vừa khít khung tròn. Mẹo: chụp gần mặt, nhìn thẳng, đủ sáng. Cảm xúc thể hiện qua dáng người, hiệu ứng và âm thanh.') : null,
       h('label',{class:'btn soft filebtn'}, '📷 Chọn ảnh', h('input',{type:'file',accept:'image/*',id:'phfile',onchange:e=>handlePhoto(e.target.files[0],tab)})),
       a.photo ? h('div',{class:'optgrid'}, PHOTO_FX.map(([k,l])=>h('button',{class:'optbtn'+(sel===k?' on':''),onclick:()=>{ a.photoFx=k; save(); cloudSync(); avatarScreen(tab); }}, l))) : null,
-      a.photo ? h('button',{class:'btn soft',onclick:()=>{ a.photo=''; a.photoFx='none'; save(); cloudSync(); avatarScreen(tab); }},'Xóa ảnh') : null
+      a.photo ? h('button',{class:'btn soft',onclick:()=>{ a.photo=''; a.cut=''; a.photoFx='none'; save(); cloudSync(); avatarScreen(tab); }},'Xóa ảnh') : null
     ];
   } else {
     const o = h('input',{class:'field',type:'password',id:'oldpw',placeholder:'Mật khẩu hiện tại',autocomplete:'current-password'});
@@ -172,7 +217,7 @@ function avatarScreen(tab){
 
 /* ---------------- leaderboard ---------------- */
 async function boardRows(){
-  const rows = Object.values(S.accounts).map(a=>({id:a.id,name:a.name,grade:a.grade,avatar:a.avatar,photo:a.photo,photoFx:a.photoFx,total:a.stars||0,months:a.months||{}}));
+  const rows = Object.values(S.accounts).map(a=>({cut:a.cut,cutAR:a.cutAR,id:a.id,name:a.name,grade:a.grade,avatar:a.avatar,photo:a.photo,photoFx:a.photoFx,total:a.stars||0,months:a.months||{}}));
   if (CLOUD.on){
     (await cloudBoard()).forEach(c=>{
       const row = {id:c.username,name:c.name,grade:String(c.grade),avatar:c.avatar||defaultAvatar(5),photo:c.photo||'',photoFx:c.fx||'none',total:c.stars_total||0,months:c.months||{}};

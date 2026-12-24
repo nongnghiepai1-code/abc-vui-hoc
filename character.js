@@ -183,7 +183,13 @@ function charSVG(a, ex, size, o){
   s += chTop(a.top, tc);
   s += chArms(E.arms, skin, a.top===4 ? '#3B8BFF' : tc);
   s += `</g>`;
-  if (o.photo){
+  if (o.photo && o.cut){
+    const hh = 96, ww = Math.min(124, hh*o.ar), h2 = ww/o.ar;
+    s += `<g class="head hd-${ex}"><rect x="91" y="120" width="18" height="20" rx="6" fill="${skin}"/><image href="${o.photo}" x="${100-ww/2}" y="${136-h2}" width="${ww}" height="${h2}" preserveAspectRatio="none"/>`;
+    if (ex==='sad'||ex==='worried') s += `<path d="M64 ${150-h2} Q100 ${132-h2} 136 ${150-h2}" fill="none" stroke="#00000018" stroke-width="8"/>`;
+    if ([3,4,5,6,7].includes(a.acc)) s += chAcc(a.acc);
+    s += `</g>`;
+  } else if (o.photo){
     const id = 'fc'+Math.random().toString(36).slice(2,8);
     s += `<g class="head hd-${ex}"><rect x="90" y="124" width="20" height="16" rx="6" fill="${skin}"/><clipPath id="${id}"><circle cx="100" cy="86" r="50"/></clipPath><circle cx="100" cy="86" r="53" fill="#fff"/><image href="${o.photo}" x="50" y="36" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`;
     if (ex==='sad'||ex==='worried') s += `<path d="M56 60 Q100 40 144 60" fill="none" stroke="#00000022" stroke-width="10" clip-path="url(#${id})"/>`;
@@ -223,7 +229,7 @@ function photoHTML(acc, size){
   return `<div class="ph" style="width:${size}px;height:${size}px"><img src="${acc.photo}" alt="" width="${size}" height="${size}"><svg viewBox="0 0 100 100" class="phfx" aria-hidden="true">${fx}</svg></div>`;
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
-const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && acc.photo) ? {photo:acc.photo} : {};
+const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8} : {photo:acc.photo}) : {};
 function avatarHTML(acc, ex, size, live){
   const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
   return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;
