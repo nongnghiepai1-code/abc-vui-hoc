@@ -332,7 +332,7 @@ const OUT3 = [
   ['Áo thun',0,{idle:'y_tee'}], ['Áo hoodie',0,{idle:'y_hoodie'}],
   ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}]
 ];
-const FX3 = {sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
+const FX3 = {laugh:'😆',love:'😍',shy:'😊',dance:'🎵',sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
 /* head spot per picture: [face centre x, chin y, hair width] as fractions of the picture, and the picture size */
 const NECK3 = {y_wave:'#d9906f',y_cheer:'#eca180',y_wink:'#ce8563',y_tee:'#b97d6c',y_hoodie:'#c8895f',y_fairy:'#d07056',y_flower:'#cd7b48',y_star:'#c4755f'};
 const HEAD3 = {y_wave:[0.58,.33,.5,296,487],y_cheer:[0.55,.33,.52,330,439],y_wink:[0.58,.34,.5,286,489],y_tee:[0.53,.34,.5,324,489],y_hoodie:[0.61,.32,.5,276,504],y_fairy:[0.59,.33,.5,326,504],y_flower:[0.59,.33,.5,305,503],y_star:[0.55,.33,.5,318,498],ngocmy:[.57,.30,.54,266,487],rubi:[.50,.29,.52,259,508],dau:[.50,.28,.54,268,486]};
@@ -351,15 +351,23 @@ function a3inner(acc, ex){
   let inner = '';
   if (face && fo.skin) inner += `<i class="a3n" style="left:${(hd[0]-.06)*100}%;top:${(hd[1]-.05)*100}%;width:12%;height:12%;background:linear-gradient(180deg,${fo.skin} 0%,${fo.skin} 30%,${NECK3[nm]||fo.skin} 100%)"></i>`;
   inner += `<img src="art/${face?'b_':''}${nm}.webp" alt="" draggable="false">`;
+  const hh = hd || [.5,.3,.5,3,4];
+  let headImg = '', fxv = '', fxs = '';
   if (face){
     const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*1.03, wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
-    inner += `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%">`;
+    headImg = `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%">`;
+    /* where the eyes and cheeks of the photo are (as % of the picture) so expressions can be drawn on the real face */
+    const ey = top + (chin*.62)*cutH*100, cy = top + (chin*.80)*cutH*100;
+    fxv = `--fx:${hd[0]*100}%;--ey:${ey}%;--cy:${cy}%;--ed:${.16*wP*100}%;--kd:${.21*wP*100}%;--fs:${wP*100}%;`;
+    fxs = '<i class="a3k l"></i><i class="a3k r"></i><i class="a3t l"></i><i class="a3t r"></i><i class="a3s"></i><b class="a3e l"></b><b class="a3e r"></b>';
   }
+  /* head layer: face photo (if any) + facial effects; moves on its own (nod, tilt, shake) around the neck */
+  inner += `<div class="a3h" style="--hx:${hh[0]*100}%;--hy:${hh[1]*100}%;${fxv}">${headImg}${fxs}</div>`;
   const ratio = hd ? iw/ih : .62;
   return `<div class="a3i" style="aspect-ratio:${ratio}">${inner}</div><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span>`;
 }
 function html3(acc, ex, size, live){
-  return `<div class="av a3 ex-${ex}" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px;height:${Math.round(size*1.12)}px">${a3inner(acc, ex)}</div>`;
+  return `<div class="av a3 ex-${ex}" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px;height:${Math.round(size*1.12)}px;--s:${size}px">${a3inner(acc, ex)}</div>`;
 }
 function avatarHTML(acc, ex, size, live){
   if (art3(acc, ex||'idle')) return html3(acc, ex||'idle', size, live);

@@ -69,6 +69,14 @@ Phiên bản cache hiện tại: `theme.css?v=13`, `character.js?v=20`, `account
 
 Cache hiện tại: `theme.css?v=15`, `plus.js?v=2`, service worker `abc-v3` (đổi `VER` trong `sw.js` để xoá cache cũ).
 
+## 7a. V4 — nhân vật sống động (`motion.js` + cuối `theme.css` + `a3inner` trong `character.js`)
+- 13 biểu cảm: idle, happy, cheer, wink, thinking, sad, worried, surprised, sleepy + **mới**: laugh, love, shy, dance. Mỗi biểu cảm có chuyển động thân (co giãn, nhảy, nghiêng) và đầu riêng (gật, lắc, nghiêng) — `.a3i` thân, `.a3h` đầu.
+- Khi ghép mặt thật: má hồng, sao lấp lánh ở mắt (yêu/vui), nước mắt (buồn), giọt mồ hôi (lo). Vị trí mắt/má tính theo ảnh cắt (`--ey`, `--cy`... ước lượng theo tỉ lệ, có thể lệch với vài ảnh).
+- Hạt bay theo cảm xúc (tim, sao, 🎉, 💧, ❗, 💤, 🎵) — hàm `burst` trong `motion.js`.
+- Đứng yên vẫn cử động: mỗi 4–8 giây nhìn quanh/vươn vai/nhún/nháy mắt/nghĩ/nhảy múa. Chạm nhân vật → 1 trong 11 phản ứng. Đáp án đúng/sai gọi `react()` nên đa dạng hơn (happy→laugh/love, cheer→dance).
+- Nhân vật 3D không ghép mặt: biểu cảm mặt là hình có sẵn (Ngọc Ý có 5 tư thế), chỉ thêm chuyển động và hạt bay; không vẽ đè lên mặt gốc.
+- Cache: `theme.css?v=17`, `character.js?v=22`, `motion.js?v=1`.
+
 ## 7b. Việc còn lại
 - Mục 6: giao diện theo phong cách chú chọn.
 - Triển khai Worker Claude + `config.json` (chú làm bước tạo khoá).

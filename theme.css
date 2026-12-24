@@ -315,3 +315,88 @@ html{-webkit-tap-highlight-color:transparent}button,a,.btn{touch-action:manipula
 .shopi{content-visibility:auto;contain-intrinsic-size:auto 120px}
 img{decoding:async}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ======== V4: chuyển động cơ thể + biểu cảm khuôn mặt ======== */
+.a3{font-size:calc(var(--s,100px)*.1)}
+.a3 .a3i{transform-origin:50% 100%;will-change:transform}
+.a3 .a3h{position:absolute;inset:0;transform-origin:var(--hx) var(--hy);pointer-events:none}
+.a3 .a3h>*{position:absolute}
+/* hiệu ứng mặt: chỉ có khi ghép mặt thật (vị trí tính theo ảnh khuôn mặt) */
+.a3 .a3k{left:calc(var(--fx) - var(--kd) - var(--fs)*.11);top:calc(var(--cy) - var(--fs)*.06);width:calc(var(--fs)*.22);height:calc(var(--fs)*.13);border-radius:50%;background:radial-gradient(#ff5c8acc,#ff5c8a00 70%);opacity:0;transition:opacity .3s}
+.a3 .a3k.r{left:calc(var(--fx) + var(--kd) - var(--fs)*.11)}
+.a3 .a3t{left:calc(var(--fx) - var(--ed) - var(--fs)*.025);top:calc(var(--ey) + var(--fs)*.05);width:calc(var(--fs)*.05);height:calc(var(--fs)*.09);border-radius:50% 50% 55% 55%/35% 35% 65% 65%;background:linear-gradient(#d8f1ff,#4aa8ff);opacity:0}
+.a3 .a3t.r{left:calc(var(--fx) + var(--ed) - var(--fs)*.025)}
+.a3 .a3s{left:calc(var(--fx) + var(--fs)*.3);top:calc(var(--ey) - var(--fs)*.25);width:calc(var(--fs)*.07);height:calc(var(--fs)*.11);border-radius:50% 50% 55% 55%/35% 35% 65% 65%;background:linear-gradient(#e6f6ff,#6fbdff);opacity:0}
+.a3 .a3e{left:calc(var(--fx) - var(--ed) - var(--fs)*.06);top:calc(var(--ey) - var(--fs)*.06);width:calc(var(--fs)*.12);height:calc(var(--fs)*.12);background:#fff6a8;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px #ffc400);opacity:0}
+.a3 .a3e.r{left:calc(var(--fx) + var(--ed) - var(--fs)*.06)}
+.a3.ex-happy .a3k,.a3.ex-cheer .a3k,.a3.ex-laugh .a3k,.a3.ex-wink .a3k{opacity:.65}.a3.ex-love .a3k,.a3.ex-shy .a3k{opacity:1}
+.a3.ex-sad .a3t{animation:mv-tear 1.3s ease-in infinite}.a3.ex-sad .a3t.r{animation-delay:.5s}
+.a3.ex-worried .a3s{animation:mv-sweat 1.4s ease-in infinite}
+.a3.ex-cheer .a3e,.a3.ex-love .a3e,.a3.ex-laugh .a3e,.a3.ex-dance .a3e{animation:mv-twinkle .7s ease-in-out infinite}.a3.ex-cheer .a3e.r,.a3.ex-love .a3e.r,.a3.ex-laugh .a3e.r,.a3.ex-dance .a3e.r{animation-delay:.3s}
+@keyframes mv-tear{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translateY(480%) scale(1)}}
+@keyframes mv-sweat{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(300%) scale(1)}}
+@keyframes mv-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
+/* đầu cử động riêng (nhìn rõ nhất khi ghép mặt thật) */
+.a3.ex-idle .a3h{animation:mv-head-idle 4.6s ease-in-out infinite}
+.a3.ex-happy .a3h{animation:mv-head-bob .5s ease-in-out 4}
+.a3.ex-cheer .a3h{animation:mv-head-cheer .9s ease-in-out 2}
+.a3.ex-laugh .a3h{animation:mv-head-laugh .24s ease-in-out 12 alternate}
+.a3.ex-love .a3h{animation:mv-head-love 1.2s ease-in-out 2}
+.a3.ex-shy .a3h{animation:mv-head-shy 1.8s ease-in-out both}
+.a3.ex-dance .a3h{animation:mv-head-dance .8s ease-in-out infinite}
+.a3.ex-sad .a3h{animation:mv-head-sad 1.4s ease-out both}
+.a3.ex-worried .a3h{animation:mv-head-worry .14s linear 14 alternate}
+.a3.ex-surprised .a3h{animation:mv-head-surp .7s ease-out both}
+.a3.ex-thinking .a3h{animation:mv-head-think 2.6s ease-in-out infinite}
+.a3.ex-wink .a3h{animation:mv-head-wink 1.5s ease-in-out both}
+.a3.ex-sleepy .a3h{animation:mv-head-sleep 3.2s ease-in-out infinite}
+@keyframes mv-head-idle{0%,100%{transform:rotate(0)}30%{transform:rotate(1.8deg) translateY(-.3%)}60%{transform:rotate(-1.6deg)}}
+@keyframes mv-head-bob{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-5deg) translateY(-1%)}75%{transform:rotate(5deg) translateY(-1%)}}
+@keyframes mv-head-cheer{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg) translateY(-2%) scale(1.03)}65%{transform:rotate(8deg) translateY(-2%) scale(1.03)}}
+@keyframes mv-head-laugh{from{transform:rotate(-7deg) translateY(1%)}to{transform:rotate(3deg) translateY(-1.5%) scale(1.02)}}
+@keyframes mv-head-love{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg) translateX(1%)}25%{transform:rotate(-8deg) translateX(-1%)}}
+@keyframes mv-head-shy{0%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(2%) scale(.97)}70%{transform:rotate(-10deg) translateY(2%) scale(.97)}100%{transform:rotate(0)}}
+@keyframes mv-head-dance{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-2%)}}
+@keyframes mv-head-sad{0%{transform:rotate(0)}100%{transform:rotate(7deg) translateY(4%) scale(.98)}}
+@keyframes mv-head-worry{from{transform:translateX(-1%) rotate(-2deg)}to{transform:translateX(1%) rotate(2deg)}}
+@keyframes mv-head-surp{0%{transform:scale(1)}25%{transform:scale(1.1) translateY(-2%) rotate(-4deg)}100%{transform:scale(1.03) rotate(-1deg)}}
+@keyframes mv-head-think{0%,100%{transform:rotate(-9deg) translateX(-1%)}50%{transform:rotate(-4deg) translateY(-.5%)}}
+@keyframes mv-head-wink{0%{transform:rotate(0)}30%,70%{transform:rotate(9deg) translateY(.5%)}100%{transform:rotate(0)}}
+@keyframes mv-head-sleep{0%,100%{transform:rotate(0)}50%{transform:rotate(11deg) translateY(3%)}}
+/* cơ thể: bóp méo co giãn, nghiêng, nhảy */
+.a3.ex-idle .a3i{animation:mv-breathe 3.6s ease-in-out infinite}
+.a3.ex-cheer .a3i{animation:mv-cheer .95s ease-out 2}
+.a3.ex-happy .a3i{animation:mv-happy .6s ease-in-out 3}
+.a3.ex-laugh .a3i{animation:mv-laugh .24s ease-in-out 12 alternate}
+.a3.ex-love .a3i{animation:mv-love 1.2s ease-in-out 2}
+.a3.ex-shy .a3i{animation:mv-shy 1.8s ease-in-out both}
+.a3.ex-dance .a3i{animation:mv-dance .8s ease-in-out infinite}
+.a3.ex-sad .a3i{animation:mv-sad 1.5s ease-out both;filter:saturate(.8)}
+.a3.ex-worried .a3i{animation:mv-worry .14s linear 14 alternate}
+.a3.ex-surprised .a3i{animation:mv-surp .7s cubic-bezier(.2,1.6,.4,1) both}
+.a3.ex-thinking .a3i{animation:mv-think 2.6s ease-in-out infinite}
+.a3.ex-wink .a3i{animation:mv-wink 1.5s ease-in-out both}
+.a3.ex-sleepy .a3i{animation:mv-sleep 3.2s ease-in-out infinite}
+.a3 .a3i.mv-hop{animation:mv-happy .55s ease-in-out 2}.a3 .a3i.mv-look{animation:mv-look 2.2s ease-in-out}.a3 .a3i.mv-stretch{animation:mv-stretch 1.8s ease-in-out}.a3 .a3i.mv-spin{animation:mv-spin .9s ease-in-out}
+@keyframes mv-breathe{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.012,1.026) rotate(.5deg)}}
+@keyframes mv-cheer{0%{transform:scale(1.07,.9)}22%{transform:translateY(-16%) rotate(-6deg) scale(.95,1.1)}45%{transform:scale(1.08,.88)}68%{transform:translateY(-16%) rotate(6deg) scale(.95,1.1)}100%{transform:scale(1,1)}}
+@keyframes mv-happy{0%,100%{transform:scale(1.04,.96)}45%{transform:translateY(-8%) rotate(-3deg) scale(.97,1.05)}75%{transform:translateY(-4%) rotate(3deg)}}
+@keyframes mv-laugh{from{transform:translateY(0) rotate(-2.5deg) scale(1.03,.97)}to{transform:translateY(-2.5%) rotate(2.5deg) scale(.98,1.03)}}
+@keyframes mv-love{0%,100%{transform:rotate(-3deg) scale(1)}25%{transform:rotate(3deg) scale(1.05)}50%{transform:rotate(-3deg) scale(1)}75%{transform:rotate(3deg) scale(1.05)}}
+@keyframes mv-shy{0%{transform:rotate(0) scale(1)}25%,70%{transform:rotate(-4deg) scale(.96,.97) translateY(1%)}100%{transform:rotate(0) scale(1)}}
+@keyframes mv-dance{0%,100%{transform:translateX(-5%) rotate(-7deg) scale(1.03,.97)}25%{transform:translateY(-9%) rotate(0) scale(.97,1.04)}50%{transform:translateX(5%) rotate(7deg) scale(1.03,.97)}75%{transform:translateY(-9%) rotate(0) scale(.97,1.04)}}
+@keyframes mv-sad{0%{transform:none}100%{transform:translateY(2%) rotate(2.5deg) scale(1.02,.93)}}
+@keyframes mv-worry{from{transform:translateX(-1.2%) rotate(-1deg) scale(.98)}to{transform:translateX(1.2%) rotate(1deg) scale(.98)}}
+@keyframes mv-surp{0%{transform:scale(1)}30%{transform:translateY(-9%) scale(.94,1.12) rotate(-3deg)}60%{transform:translateY(0) scale(1.07,.93)}100%{transform:scale(1)}}
+@keyframes mv-think{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2deg) scale(1.01,1.015)}}
+@keyframes mv-wink{0%{transform:none}30%,70%{transform:rotate(3deg) translateY(-1.5%) scale(1.02)}100%{transform:none}}
+@keyframes mv-sleep{0%,100%{transform:rotate(0) scale(1,1)}50%{transform:rotate(3deg) scale(1.01,.965) translateY(1.5%)}}
+@keyframes mv-look{0%,100%{transform:rotate(0)}30%{transform:rotate(-3.5deg) translateX(-2%)}65%{transform:rotate(3.5deg) translateX(2%)}}
+@keyframes mv-stretch{0%,100%{transform:scale(1)}40%{transform:scale(.97,1.07) translateY(-1%)}60%{transform:scale(.97,1.07) translateY(-1%)}}
+@keyframes mv-spin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+/* hạt bay: tim, sao, nước mắt, Zzz… */
+.a3 .a3i{position:relative}
+.pt{position:absolute;left:var(--x,50%);top:var(--y,20%);font-size:1.7em;line-height:1;pointer-events:none;z-index:5;opacity:0;animation:ptfly var(--d,1.5s) ease-out var(--dl,0s) forwards;font-style:normal}
+@keyframes ptfly{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-300%)) scale(1.1) rotate(var(--r,0deg))}}
+.av[data-live]:not(.a3){position:relative}
+@media (prefers-reduced-motion:reduce){.a3 .a3i,.a3 .a3h{animation:none!important}}
