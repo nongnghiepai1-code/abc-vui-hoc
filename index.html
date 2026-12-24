@@ -195,6 +195,11 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .ebtn{width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:24px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
 .tab{flex:none;padding:8px 14px;border-radius:99px;background:#fff;border:2px solid var(--line);font-weight:800;scroll-snap-align:start}
+.tabwrap{position:relative}
+.tabarrow{position:absolute;top:0;z-index:2;width:34px;height:40px;border-radius:50%;border:2px solid var(--pri);background:#fff;color:var(--pri);font-size:16px;font-weight:900;box-shadow:0 2px 8px #0003;animation:nudge 1.4s ease-in-out infinite}
+.tabarrow.l{left:-6px;animation-name:nudgeL}.tabarrow.r{right:-6px}
+.tabwrap::after{content:"";position:absolute;right:0;top:0;bottom:6px;width:36px;background:linear-gradient(90deg,#fff0,var(--bg,#FFF3CF));pointer-events:none}
+@keyframes nudge{50%{transform:translateX(4px)}}@keyframes nudgeL{50%{transform:translateX(-4px)}}
 .tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .optgrid{display:flex;flex-wrap:wrap;gap:8px}
 .optbtn{padding:10px 14px;border-radius:14px;background:#fff;border:3px solid var(--line);font-weight:800;min-height:46px}
@@ -242,9 +247,9 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=10"></script>
+<script src="character.js?v=11"></script>
 <script src="cloud.js?v=6"></script>
-<script src="accounts.js?v=7"></script>
+<script src="accounts.js?v=8"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */

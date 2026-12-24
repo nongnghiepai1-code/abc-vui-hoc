@@ -10,7 +10,7 @@ const CH_OPT = {
   hair:  [['Tóc ngắn',0],['Tóc tém',0],['Búi tóc',0],['Hai bím',0],['Tóc xù',0],['Tóc dài',0],['Cắt cua',0],['Mào gà',20]],
   face:  [['Tròn',0],['Trái xoan',0],['Má phính',0]],
   eyes:  [['Tròn',0],['Long lanh',0],['Mi dài',0],['Mắt sao',10]],
-  top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50],['Váy công chúa',0],['Váy chấm bi',0],['Váy ba-lê',0],['Váy tiên',5],['Áo dài',0],['Váy dạ hội',15]],
+  top:   [['Áo thun',0],['Áo hoodie',0],['Váy',0],['Áo sọc',0],['Siêu nhân',50],['Váy công chúa',0],['Váy chấm bi',0],['Váy ba-lê',0],['Váy tiên',5],['Áo dài',0],['Váy dạ hội',15],['Váy cánh hoa',0,20],['Váy xanh bồng',0,35],['Váy tím sao',0,50]],
   shoes: [['Giày thể thao',0],['Dép',0],['Bốt',0],['Giày phát sáng',25]],
   acc:   [['Không',0],['Kính cận',0],['Kính râm',0],['Nơ',0],['Mũ lưỡi trai',0],['Tai nghe',5],['Kẹp sao',10],['Vương miện',30]],
   veh:   [['Đi bộ',0],['Ván trượt',0],['Xe scooter',0],['Xe đạp',15],['Ván bay',40],['Tên lửa',80],['Đám mây',120]],
@@ -24,6 +24,10 @@ function defaultAvatar(seed){
   return {skin:r(5,1),hair:r(7,2),hairC:r(9,3),face:r(3,4),eyes:r(3,5),top:r(4,6),topC:r(8,7),shoes:r(3,8),shoeC:r(8,9),acc:r(4,10),veh:1+r(2,11),bg:r(7,12),voice:1,freckles:seed%2===0};
 }
 function isUnlocked(group, idx, stars){ return stars >= (CH_OPT[group][idx] ? CH_OPT[group][idx][1] : 0); }
+/* items with a price (3rd value) must be bought with stars; stars spent do not lower the ranking */
+function chPrice(group, idx){ const o = CH_OPT[group] && CH_OPT[group][idx]; return (o && o[2]) || 0; }
+function chOwned(a, group, idx){ return !chPrice(group, idx) || (a.own||[]).includes(group+':'+idx); }
+function chBalance(a){ return Math.max(0, (a.stars||0) - (a.spent||0)); }
 
 /* ---------- drawing ---------- */
 const CH_POSE = {
@@ -40,7 +44,7 @@ function chArm(side, pose, skin, top, longSleeve, wave){
     <rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="${top}"/><rect x="-6.8" y="-4" width="13.6" height="${sleeveLen}" rx="6.5" fill="url(#shdA)"/>${prin?`<ellipse cx="0" cy="3" rx="11" ry="9.5" fill="${top}"/><ellipse cx="0" cy="3" rx="11" ry="9.5" fill="url(#shdA)"/><path d="M-9 11 q2.2 4 4.5 0 q2.2 4 4.5 0 q2.2 4 4.5 0 q2.2 4 4.5 0" fill="#fff" stroke="#0000001c"/>`:''}
     <g transform="translate(0 24)"><g class="elb" style="--a:${el}deg;transform:rotate(${el}deg)"><g class="${wave?'wv':''}">
       <rect x="-5" y="-2" width="10" height="${longSleeve===true?24:25}" rx="5" fill="${skin}"/>
-      ${longSleeve===true ? `<rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="${top}"/><rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="url(#shdA)"/>` : ''}
+      ${longSleeve===true||longSleeve==='g' ? `<rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="${top}"/><rect x="-6.5" y="-3" width="13" height="18" rx="6" fill="url(#shdA)"/>` : ''}
       <circle cx="0" cy="25" r="6.6" fill="${skin}"/><ellipse cx="${-4.5*k}" cy="22" rx="2.3" ry="3.6" fill="${skin}" transform="rotate(${20*k} ${-4.5*k} 22)"/>
       <circle cx="0" cy="25" r="6.6" fill="url(#shdA)" opacity=".6"/>
     </g></g></g></g></g>`;
@@ -56,7 +60,7 @@ const CH_DEFS = `<defs>
   <radialGradient id="shdH" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
 </defs>`;
 function chLegs(top, skin, pc){
-  const leg = x => (top===2||top===5||top===6||top===7||top===8||top===10)
+  const leg = x => [2,5,6,7,8,10,11,12,13].includes(top)
     ? `<rect x="${x}" y="190" width="14" height="30" rx="6" fill="${skin}"/><rect x="${x}" y="190" width="14" height="30" rx="6" fill="url(#shdR)"/>`
     : `<path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="${pc}"/><path d="M${x} 188 h15 v26 q0 6 -6 6 h-3 q-6 0 -6 -6z" fill="url(#shdR)"/><path d="M${x+2} 204 q5 3 11 0" stroke="#00000022" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   return leg(80)+leg(105);
@@ -216,6 +220,25 @@ function chTop(i, c){
       <g fill="#fff" opacity=".9"><circle cx="82" cy="200" r="1.8"/><circle cx="116" cy="206" r="1.8"/><circle cx="94" cy="222" r="1.8"/><circle cx="108" cy="190" r="1.6"/><circle cx="130" cy="224" r="1.6"/><circle cx="70" cy="222" r="1.6"/></g>
       <path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L127 176 Q100 182 73 176Z" fill="${c}"/>${sh}<path d="M80 129 Q90 142 100 134 Q110 142 120 129 Z" fill="${skin0()}"/><path d="M80 129 Q90 142 100 134 Q110 142 120 129" fill="none" stroke="#ffffffcc" stroke-width="2.4"/>
       <path d="M72 170 Q100 180 128 170 L128 178 Q100 188 72 178Z" fill="#fff" opacity=".9"/><path d="M100 178 q-8 -8 -12 0 q4 8 12 0 q8 8 12 0 q-4 -8 -12 0z" fill="#FFC93C"/>`;
+    case 11: { const body='M82 166 Q38 186 40 222 Q100 236 160 222 Q162 186 118 166Z';
+      return `<path d="${body}" fill="#F6D88F"/><path d="${body}" fill="url(#shdR)"/><g fill="#E3B25B"><circle cx="58" cy="214" r="2"/><circle cx="76" cy="222" r="2"/><circle cx="96" cy="226" r="2"/><circle cx="116" cy="224" r="2"/><circle cx="136" cy="222" r="2"/><circle cx="148" cy="212" r="2"/><circle cx="100" cy="206" r="2"/><circle cx="84" cy="208" r="2"/><circle cx="118" cy="208" r="2"/></g>
+      <path d="M98 170 Q50 174 44 214 Q82 222 100 182Z" fill="${c}"/><path d="M102 170 Q150 174 156 214 Q118 222 100 182Z" fill="${c}"/><path d="M98 176 Q62 196 68 232 Q96 220 100 186Z" fill="${c}"/><path d="M102 176 Q138 196 132 232 Q104 220 100 186Z" fill="${c}"/>
+      <path d="M98 170 Q50 174 44 214 Q82 222 100 182Z M102 170 Q150 174 156 214 Q118 222 100 182Z M98 176 Q62 196 68 232 Q96 220 100 186Z M102 176 Q138 196 132 232 Q104 220 100 186Z" fill="#00000014" stroke="#ffffff66" stroke-width="2"/>
+      <g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M60 196 h6 M63 193 v6"/><path d="M130 200 h6 M133 197 v6"/><path d="M84 214 h6 M87 211 v6"/><path d="M112 216 h6 M115 213 v6"/></g>
+      <path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L129 174 Q100 180 71 174Z" fill="#5E9EA8"/>${sh}<path d="M82 129 Q100 146 118 129 L114 127 Q100 136 86 127Z" fill="#F6D88F"/><path d="M82 129 Q100 146 118 129" fill="none" stroke="#E3B25B" stroke-width="2"/>
+      <g fill="#E3B25B"><circle cx="100" cy="142" r="2"/><circle cx="100" cy="150" r="2"/><circle cx="100" cy="158" r="2"/><circle cx="100" cy="166" r="2"/></g><path d="M71 170 Q100 180 129 170 L129 176 Q100 186 71 176Z" fill="#F6D88F"/>`; }
+    case 12: { const sk='M78 164 Q36 192 38 224 Q58 234 70 226 Q84 236 100 228 Q116 236 130 226 Q142 234 162 224 Q164 192 122 164Z';
+      return `<path d="${sk}" fill="${c}"/><path d="${sk}" fill="url(#shdR)"/><path d="M100 184 L100 228 M88 184 Q78 206 72 226 M112 184 Q122 206 128 226 M76 184 Q60 206 52 224 M124 184 Q140 206 148 224" stroke="#00000022" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g fill="#fff" opacity=".95"><circle cx="64" cy="214" r="1.6"/><circle cx="84" cy="220" r="1.6"/><circle cx="108" cy="218" r="1.6"/><circle cx="130" cy="214" r="1.6"/><circle cx="148" cy="212" r="1.6"/><circle cx="96" cy="206" r="1.4"/><circle cx="118" cy="204" r="1.4"/></g>
+      <path d="M70 172 Q100 198 130 172 Q156 182 146 208 Q100 218 54 208 Q44 182 70 172Z" fill="#C9A7F0"/><path d="M70 172 Q100 198 130 172 Q156 182 146 208 Q100 218 54 208 Q44 182 70 172Z" fill="url(#shdR)"/><path d="M62 190 Q100 214 138 190" fill="none" stroke="#ffffff77" stroke-width="3" stroke-linecap="round"/>
+      <path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L129 172 Q100 178 71 172Z" fill="#E4E8EE"/>${sh}<path d="M84 129 Q100 146 116 129" fill="${skin0()}"/><path d="M84 129 Q100 146 116 129" fill="none" stroke="#ffffffcc" stroke-width="2.4"/><g fill="#fff"><circle cx="84" cy="152" r="1.4"/><circle cx="112" cy="156" r="1.4"/><circle cx="96" cy="164" r="1.4"/><circle cx="120" cy="146" r="1.4"/></g>
+      <rect x="70" y="168" width="60" height="8" rx="4" fill="#FFC93C"/><circle cx="100" cy="172" r="5.2" fill="#E8A400"/><circle cx="100" cy="172" r="2.8" fill="#FFE27A"/>`; }
+    case 13: { const sk='M80 166 Q34 196 32 230 Q100 246 168 230 Q166 196 120 166Z';
+      return `<path d="${sk}" fill="${c}"/><path d="${sk}" fill="url(#shdR)"/><path d="M100 178 Q84 208 74 236 Q100 242 126 236 Q116 208 100 178Z" fill="#fff" opacity=".7"/><path d="M100 178 Q84 208 74 236 M100 178 Q116 208 126 236" stroke="#ffffffcc" stroke-width="2" fill="none"/>
+      <path d="M100 180 Q70 184 46 210 Q78 200 100 194Z M100 180 Q130 184 154 210 Q122 200 100 194Z" fill="#E7E4FF" stroke="#00000012" stroke-width="1.4"/>
+      <g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M52 222 h7 M55.5 218.500 v7"/><path d="M142 224 h7 M145.500 220.500 v7"/><path d="M70 236 h6 M73 233 v6"/><path d="M126 238 h6 M129 235 v6"/><path d="M86 208 h6 M89 205 v6"/><path d="M114 214 h6 M117 211 v6"/></g>
+      <path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L128 168 L100 184 L72 168Z" fill="${c}"/><path d="M69 140 Q69 130 82 128.5 L118 128.5 Q131 130 131 140 L128 168 L100 184 L72 168Z" fill="url(#shdR)"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M84 154 h5 M86.500 151.500 v5"/><path d="M112 160 h5 M114.500 157.500 v5"/><path d="M98 170 h5 M100.500 167.500 v5"/></g>
+      <path d="M84 129 Q100 146 116 129" fill="${skin0()}"/><path d="M66 142 Q68 124 90 128 L100 142 L110 128 Q132 124 134 142 Q120 134 100 148 Q80 134 66 142Z" fill="#EEF0FF" stroke="#00000014" stroke-width="1.4"/><circle cx="100" cy="146" r="4.4" fill="#C8CCE8" stroke="#fff" stroke-width="1.4"/>`; }
     case 4: return `<path d="${TORSO}" fill="#3B8BFF"/>${sh}<path d="M100 142 l11 9 -11 24 -11 -24z" fill="#FFC93C" stroke="#E8A400" stroke-width="2"/><text x="100" y="164" font-size="14" font-weight="900" text-anchor="middle" fill="#E23B3B" font-family="Baloo 2,Nunito,sans-serif">S</text><rect x="71" y="184" width="58" height="7" rx="3.5" fill="#FFC93C"/>${folds}`;
   }
   return `<path d="${TORSO}" fill="${c}"/>${sh}<path d="M86 129 Q100 141 114 129" fill="${skin0()}" /><path d="M86 129 Q100 141 114 129" fill="none" stroke="#0000002a" stroke-width="2.4"/>${folds}`;
@@ -272,7 +295,7 @@ function charSVG(a, ex, size, o){
   s += chAcc(a.acc);
   s += `</g>`;
   }
-  s += chArms(ex, skin, a.top===4 ? '#3B8BFF' : tc, a.top===5 ? 'p' : long);
+  s += chArms(ex, skin, a.top===4 ? '#3B8BFF' : tc, a.top===5||a.top===11||a.top===12 ? 'p' : a.top===13 ? 'g' : long);
   s += `</g>`;
   s += chVehicleFront(a.veh);
   s += chFx(E.fx);

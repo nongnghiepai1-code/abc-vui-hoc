@@ -173,11 +173,27 @@ function handlePhoto(file, tab){
   };
   fr.readAsDataURL(file);
 }
+function tabsEl(tab){
+  const bar = h('div',{class:'tabs'}, AV_GROUPS.map(x=>h('button',{class:'tab'+(x[0]===tab?' on':''),onclick:()=>avatarScreen(x[0])}, x[1])));
+  const L = h('button',{class:'tabarrow l','aria-label':'Xem thêm bên trái',onclick:()=>bar.scrollBy({left:-180,behavior:'smooth'})},'◀'), R = h('button',{class:'tabarrow r','aria-label':'Xem thêm bên phải',onclick:()=>bar.scrollBy({left:180,behavior:'smooth'})},'▶');
+  const wrap = h('div',{class:'tabwrap'}, L, bar, R);
+  const upd = () => { L.style.display = bar.scrollLeft > 4 ? '' : 'none'; R.style.display = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4 ? '' : 'none'; };
+  bar.addEventListener('scroll', upd); setTimeout(()=>{ const on = bar.querySelector('.on'); if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - 40); upd(); }, 30); window.addEventListener('resize', upd);
+  return wrap;
+}
 function avatarScreen(tab){
   tab = tab || 'hair'; const a = P(); CH_BASE = 'idle';
-  const msg = h('div',{class:'msg','aria-live':'polite'});
+  const msg = h('div',{class:'msg','aria-live':'polite'}, 'Ví sao của bạn: '+chBalance(a)+' ⭐ (đồ có 🛒 cần mua bằng sao)');
   const g = AV_GROUPS.find(x=>x[0]===tab);
   const pick = (key, i, group) => {
+    const price = group ? chPrice(group, i) : 0;
+    if (price && !chOwned(a, group, i)){
+      const bal = chBalance(a);
+      if (bal < price){ msg.textContent = 'Món này giá '+price+' ⭐. Bạn đang có '+bal+' ⭐, còn thiếu '+(price-bal)+' ⭐. Học thêm để kiếm sao nhé!'; react('worried'); return; }
+      msg.textContent = 'Mua '+CH_OPT[group][i][0]+' với '+price+' ⭐? ';
+      msg.appendChild(h('button',{class:'btn',style:'margin-left:8px',onclick:()=>{ a.spent=(a.spent||0)+price; (a.own=a.own||[]).push(group+':'+i); a.avatar[group]=i; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('cheer'),60); }},'🛒 Mua'));
+      react('surprised'); return;
+    }
     if (group && !isUnlocked(group, i, a.stars||0)){ msg.textContent = 'Cần '+CH_OPT[group][i][1]+' ⭐ để mở khóa. Bạn đang có '+(a.stars||0)+' ⭐.'; react('worried'); return; }
     a.avatar[key] = i; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('happy'),60);
   };
@@ -185,8 +201,8 @@ function avatarScreen(tab){
   if (g[2]==='opt'){
     const group = g[0];
     body = [h('div',{class:'optgrid'}, CH_OPT[group].map((o,i)=>{
-      const lock = !isUnlocked(group, i, a.stars||0);
-      return h('button',{class:'optbtn'+(a.avatar[group]===i?' on':'')+(lock?' lock':''), onclick:()=>pick(group,i,group)}, lock?'🔒 ':'', o[0], lock ? h('small',{}, ' '+o[1]+'⭐') : null);
+      const price = chPrice(group, i), shop = price && !chOwned(a, group, i), lock = !isUnlocked(group, i, a.stars||0);
+      return h('button',{class:'optbtn'+(a.avatar[group]===i?' on':'')+(lock||shop?' lock':''), onclick:()=>pick(group,i,group)}, shop?'🛒 ':(lock?'🔒 ':''), o[0], shop ? h('small',{}, ' '+price+'⭐') : (lock ? h('small',{}, ' '+o[1]+'⭐') : null));
     }))];
     if (group==='face') body.push(h('button',{class:'optbtn'+(a.avatar.freckles?' on':''),onclick:()=>{ a.avatar.freckles=!a.avatar.freckles; save(); cloudSync(); avatarScreen(tab); }}, 'Tàn nhang'));
   } else if (g[2]==='color'){
@@ -214,7 +230,7 @@ function avatarScreen(tab){
     topbarEl('Nhân vật của mình', home),
     h('div',{class:'row',style:'justify-content:center'}, htmlEl(avatarHTML(a,'idle',200,true))),
     h('div',{class:'exprs'}, CH_EXPR.map(([k,e,l])=>h('button',{class:'ebtn','aria-label':l,title:l,onclick:()=>react(k)}, e))),
-    h('div',{class:'tabs'}, AV_GROUPS.map(x=>h('button',{class:'tab'+(x[0]===tab?' on':''),onclick:()=>avatarScreen(x[0])}, x[1]))),
+    tabsEl(tab),
     h('div',{class:'card'}, body, msg),
     h('p',{class:'mute',style:'text-align:center;font-size:14px'}, 'Chạm vào các nút mặt cười để nghe giọng của nhân vật. Chơi nhiều để mở khóa đồ mới!')));
 }
