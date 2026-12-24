@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ứng dụng học tiếng Anh mỗi ngày cho hai bé: bé sắp vào lớp 1 và bạn sắp lên lớp 7. Mỗi ngày có một nhiệm vụ ngắn khoảng 10 phút gồm nghe, nói theo, ghép đôi, xếp chữ hoặc xếp câu, kèm sao thưởng và sticker. Giao diện nhiều màu, nút lớn, không có đồng hồ đếm giờ hay mất mạng. Cũng có thể gọi là game học tiếng Anh cho trẻ em.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Plan: sunny butter + sky blue for lớp 1, cool lavender + indigo for lớp 7. Chunky buttons with a hard bottom edge. One column, 560px max, built for tablets and phones. */
 :root{
@@ -319,17 +319,18 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:400px){.opts.pic .opt{font-size:46px}.word{font-size:44px}.step{font-size:11px}}
 </style>
+<link rel="stylesheet" href="theme.css?v=8">
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=12"></script>
+<script src="character.js?v=13"></script>
 <script src="cloud.js?v=6"></script>
 <script src="sounds.js?v=3"></script>
 <script src="events-data.js?v=1"></script>
 <script src="events.js?v=2"></script>
 <script src="talk-data.js?v=1"></script>
-<script src="talk.js?v=1"></script>
-<script src="accounts.js?v=12"></script>
+<script src="talk.js?v=2"></script>
+<script src="accounts.js?v=13"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */
@@ -953,5 +954,6 @@ function parents(id){
 
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
+<script src="v2.js?v=3"></script>
 </body>
 </html>

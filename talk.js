@@ -2,7 +2,7 @@
 let TALKTOK = 0;
 const tKey = (who, t) => (who==='jack' ? 'jack:' : '')+t;
 const tName = t => t.replace(/\{n\}/g, P().name);
-const tFriendAcc = who => ({avatar:TALK.friends[who].avatar, stars:999});
+const tFriendAcc = who => ({id:who, avatar:TALK.friends[who].avatar, stars:999});
 function talkMenu(){
   TALKTOK++; const p = P(); p.talk = p.talk || {done:{}};
   const list = TALK.topics.filter(t=>t.band===cur);

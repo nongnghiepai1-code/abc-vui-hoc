@@ -49,7 +49,7 @@ function addStars(n, mission){
   save(); cloudSync(); return n;
 }
 function topbarEl(title, back){
-  return h('div',{class:'topbar'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:back},'←'), h('h2',{},title), h('span',{style:'width:48px'}));
+  return h('div',{class:'topbar pagehd'}, h('button',{class:'icon-btn','aria-label':'Quay lại',onclick:back}, icEl('left')), h('h2',{},title), h('span',{style:'width:48px'}));
 }
 
 /* ---------------- login ---------------- */
@@ -232,6 +232,7 @@ function avatarScreen(tab){
   mount(h('div',{class:'screen'},
     topbarEl('Nhân vật của mình', home),
     h('div',{class:'row',style:'justify-content:center'}, htmlEl(avatarHTML(a,'idle',200,true))),
+    ART3[a.id] ? h('button',{class:'btn soft',onclick:()=>{ a.mode3d = (a.mode3d===false); save(); avatarScreen(); }}, a.mode3d===false ? '✨ Dùng nhân vật 3D đẹp' : '🎨 Tự tạo nhân vật (tóc, mắt, phụ kiện)') : null,
     h('div',{class:'exprs'}, CH_EXPR.map(([k,e,l])=>h('button',{class:'ebtn','aria-label':l,title:l,onclick:()=>react(k)}, e))),
     tabsEl(tab),
     h('div',{class:'card'}, body, msg),
@@ -292,10 +293,10 @@ async function boardScreen(mk, from, noCer){
   const mkPod = (r, i, size, cls) => {
     const pav = h('div',{class:'pav'}); pav.innerHTML = avatarHTML(r, 'sleepy', size);
     const el = h('div',{class:'pod hid '+cls, onclick:()=>podTap(el)},
-      h('div',{class:'crown'}, i===0 && st(r)>0 ? '👑' : '\u00A0'), pav, h('b',{}, r.name), h('span',{class:'mute'}, st(r)+' ⭐'), h('div',{class:'block'}, String(i+1)));
+      h('div',{class:'crown'}, i===0 && st(r)>0 ? h('img',{src:'art/crown.webp',alt:'Vương miện'}) : '\u00A0'), pav, h('b',{}, r.name), h('span',{class:'sc'}, st(r)+' sao'), h('div',{class:'block'}, String(i+1)));
     Object.assign(el, {_r:r,_i:i,_pav:pav,_size:size}); pods[i] = el; return el;
   };
-  const podium = h('div',{class:'podium'}, sorted.length >= 3 ? [mkPod(sorted[1],1,92,'p2'), mkPod(sorted[0],0,112,'p1'), mkPod(sorted[2],2,92,'p3')] : sorted.slice(0,2).map((r,i)=>mkPod(r,i,104,'p'+(i+1))));
+  const podium = h('div',{class:'podium'}, sorted.length >= 3 ? [mkPod(sorted[1],1,104,'p2'), mkPod(sorted[0],0,128,'p1'), mkPod(sorted[2],2,104,'p3')] : sorted.slice(0,2).map((r,i)=>mkPod(r,i,104,'p'+(i+1))));
   let busy = false;
   const reveal = (i, quiet) => { const el = pods[i]; if (!el) return; el.classList.remove('hid'); el.classList.add('show'); const r = el._r; setEx(el, st(r)>0 ? exFor(i) : 'sleepy'); if (i===0 && st(r)>0) podium.classList.add('spot'); if (!quiet) snd(i===0 ? 'tada' : 'pop'); };
   const podTap = el => {
@@ -328,10 +329,10 @@ async function boardScreen(mk, from, noCer){
   const list = sorted.map((r,i)=>{
     const bar = h('i',{style:'width:0'}); bars.push([bar, Math.round(st(r)/maxSt*100)]);
     const row = h('div',{class:'lrow'+(r.id===ACC?' me':''), style:'--i:'+i, onclick:()=>{ charVoice(i===0?'cheer':'happy', voiceOf(r)); say(r.name+': '+st(r)+' ⭐ · '+cheerLine(r,i)); row.classList.remove('hop'); void row.offsetWidth; row.classList.add('hop'); }},
-      h('div',{class:'rk'}, i===0&&st(r)>0?'🥇':i===1&&st(r)>0?'🥈':i===2&&st(r)>0?'🥉':String(i+1)),
-      htmlEl(avatarHTML(r, i===0&&st(r)>0?'happy':'idle', 54)),
-      h('div',{class:'lmid'}, h('b',{}, r.name+(r.id===ACC?' (bạn)':'')), h('span',{class:'mute',style:'font-size:13px'}, 'Lớp '+r.grade), h('div',{class:'lbar'}, bar), isNow ? h('span',{class:'lcheer'}, cheerLine(r,i)) : null),
-      h('div',{class:'lstar'}, st(r)+' ⭐'));
+      h('div',{class:'rk'}, String(i+1)),
+      h('div',{class:'av-sm'}, htmlEl(avatarHTML(r, i===0&&st(r)>0?'happy':'idle', 60))),
+      h('div',{class:'lmid'}, h('b',{}, r.name+(r.id===ACC?' (bạn)':'')), h('span',{}, 'Lớp '+r.grade), h('div',{class:'lbar'}, bar), isNow ? h('span',{class:'lcheer'}, cheerLine(r,i)) : null),
+      h('div',{class:'lstar'}, icEl('star'), String(st(r))));
     return row;
   });
   let gap = null;
@@ -343,19 +344,22 @@ async function boardScreen(mk, from, noCer){
   const hist = months.filter(k=>k<now).map(k=>{ const w = order(rows,k)[0]; return w && (w.months[k]||0)>0 ? h('button',{class:'chip',onclick:()=>boardScreen(k,from,true)}, 'T'+k.slice(5)+' 🏆 '+w.name) : null; }).filter(Boolean);
   mount(h('div',{class:'screen'},
     topbarEl('Bảng xếp hạng', back),
-    h('div',{class:'monthnav'},
-      h('button',{class:'icon-btn','aria-label':'Tháng trước',disabled:idx<=0,onclick:()=>boardScreen(months[idx-1],from,true)},'‹'),
+    h('div',{class:'mnav'},
+      h('button',{'aria-label':'Tháng trước',disabled:idx<=0,onclick:()=>boardScreen(months[idx-1],from,true)}, icEl('left')),
       h('b',{}, monthLabel(mk)),
-      h('button',{class:'icon-btn','aria-label':'Tháng sau',disabled:idx>=months.length-1,onclick:()=>boardScreen(months[idx+1],from,true)},'›')),
+      h('button',{'aria-label':'Tháng sau',disabled:idx>=months.length-1,onclick:()=>boardScreen(months[idx+1],from,true)}, icEl('right'))),
+    h('div',{class:'champ'}, h('h2',{}, 'Nhà vô địch tháng'), isNow ? h('span',{class:'pill'}, icEl('cal'), left+' ngày') : null),
     prizeBox,
     cap,
     h('div',{class:'row',style:'justify-content:center'}, skip, replay),
     podium,
     gap ? h('div',{class:'bubble',style:'text-align:center;flex:none'}, gap) : null,
     h('div',{class:'lboard'}, list),
+    h('div',{class:'motive'}, icEl('heart'), 'Tiến bộ mỗi ngày là chiến thắng!'),
     hist.length ? h('div',{class:'card'}, h('h3',{},'Quán quân các tháng trước'), h('div',{class:'row wrap',style:'margin-top:8px'}, hist)) : null,
     h('div',{class:'card',style:'font-size:14px'}, h('b',{},'Cách tính sao: '), 'mỗi bài học được 1 đến 3 sao, xong nhiệm vụ trong ngày được thưởng thêm 3 sao, chơi tự do được tối đa 6 sao mỗi ngày. Cuối tháng bạn nhiều sao nhất sẽ nhận quà.'),
     CLOUD.on ? null : h('p',{class:'mute',style:'text-align:center;font-size:13px'}, 'Hiện bảng xếp hạng tính các bạn dùng chung thiết bị này.')));
+  if (from!=='login') $app.append(navEl('rank'));
   requestAnimationFrame(()=>setTimeout(()=>bars.forEach(([b,w])=>{ b.style.width = w+'%'; }), 250));
   if (win && !noCer && pods.length) ceremony();
   else { pods.forEach((_,i)=>reveal(i,true)); if (win) replay.style.display = ''; if (!win){ playSeq([{k:'v:board_none'}]); } }

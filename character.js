@@ -324,7 +324,27 @@ function photoHTML(acc, size){
 }
 /* character + (optional) photo badge. `live` makes it react to answers. */
 const faceOpt = acc => (acc.avatar && acc.avatar.useFace !== false && (acc.cut || acc.photo)) ? (acc.cut ? {photo:acc.cut, cut:true, ar:acc.cutAR||.8, chin:acc.cutChin||.84, skin:acc.cutSkin||''} : {photo:acc.photo}) : {};
+/* ---------- 3D art characters (from the UI design set) ---------- */
+const ART3 = {ngocy:'y_wave', ngocmy:'ngocmy', rubi:'rubi', dau:'dau', emma:'emma', jack:'jack'};
+/* Ngoc Y wardrobe: [name, price in stars, images by pose] */
+const OUT3 = [
+  ['Váy công chúa',0,{idle:'y_wave',cheer:'y_cheer',happy:'y_cheer',wink:'y_wink',thinking:'y_wink'}],
+  ['Áo thun',0,{idle:'y_tee'}], ['Áo hoodie',0,{idle:'y_hoodie'}],
+  ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}]
+];
+const FX3 = {sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
+function art3(acc, ex){
+  const id = acc && acc.id; if (!id || !ART3[id]) return null;
+  const A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc;
+  if (A.mode3d === false || (A.avatar && faceOpt(A).photo)) return null;
+  if (id === 'ngocy'){ const o = OUT3[A.outfit3||0] || OUT3[0]; return 'art/'+(o[2][ex] || o[2].idle)+'.webp'; }
+  return 'art/'+ART3[id]+'.webp';
+}
+function html3(src, ex, size, live){
+  return `<div class="av a3 ex-${ex}" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px;height:${Math.round(size*1.12)}px"><img src="${src}" alt="" draggable="false"><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span></div>`;
+}
 function avatarHTML(acc, ex, size, live){
+  const s3 = art3(acc, ex||'idle'); if (s3) return html3(s3, ex||'idle', size, live);
   const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
   return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;
 }
@@ -362,6 +382,12 @@ function react(ex, quiet){
   const acc = currentAvatarAcc(); if (!acc) return;
   document.querySelectorAll('[data-live]').forEach(el=>{
     const size = +el.dataset.size || 100; const svgWrap = el;
+    if (el.classList.contains('a3')){
+      const s3 = art3(acc, ex), im = el.querySelector('img'), fx = el.querySelector('.a3fx');
+      if (s3 && im && !im.src.endsWith(s3)) im.src = s3;
+      el.className = 'av a3 ex-'+ex; if (fx) fx.textContent = (FX3[ex] && ex!=='idle') ? FX3[ex] : '';
+      void el.offsetWidth; el.classList.add('bounce'); return;
+    }
     const old = el.querySelector('svg'); if (!old) return;
     const tmp = document.createElement('div'); tmp.innerHTML = charSVG(acc.avatar, ex, size, faceOpt(acc)); old.replaceWith(tmp.firstChild);
     el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce');
