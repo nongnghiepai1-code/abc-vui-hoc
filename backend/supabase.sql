@@ -55,3 +55,21 @@ grant execute on function leaderboard() to anon;
 grant execute on function player_exists(text) to anon;
 grant execute on function login_player(text,text) to anon;
 grant execute on function sync_player(text,text,text,int,jsonb,text,text,int,jsonb) to anon;
+
+-- ===== V5: lưu TOÀN BỘ hồ sơ để đổi máy vẫn giữ nguyên (nhân vật, đồ đã mua, ảnh, sao, tiến độ...) =====
+alter table players add column if not exists profile jsonb;
+
+create or replace function save_profile(p_username text, p_pw text, p_profile jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update players set profile = p_profile, updated_at = now() where username = p_username and pw = p_pw;
+  return found;
+end $$;
+
+create or replace function load_profile(p_username text, p_pw text)
+returns jsonb language sql security definer set search_path = public as $$
+  select profile from players where username = p_username and pw = p_pw
+$$;
+
+grant execute on function save_profile(text,text,jsonb) to anon;
+grant execute on function load_profile(text,text) to anon;

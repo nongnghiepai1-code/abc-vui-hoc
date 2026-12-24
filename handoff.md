@@ -77,6 +77,12 @@ Cache hiện tại: `theme.css?v=15`, `plus.js?v=2`, service worker `abc-v3` (đ
 - Nhân vật 3D không ghép mặt: biểu cảm mặt là hình có sẵn (Ngọc Ý có 5 tư thế), chỉ thêm chuyển động và hạt bay; không vẽ đè lên mặt gốc.
 - Cache: `theme.css?v=17`, `character.js?v=22`, `motion.js?v=1`.
 
+## 7a2. V5 — giữ hồ sơ khi đổi máy (`sync.js`)
+- Mỗi hồ sơ bé có `rev` (thời gian sửa cuối). Bật Supabase (`config.json` + `backend/supabase.sql` mới có `save_profile`/`load_profile`) → tự đẩy **toàn bộ** hồ sơ (nhân vật, đồ, ảnh cắt, sao, tiến độ…) và tự kéo về khi đăng nhập máy mới (bản mới hơn thắng, mật khẩu giữ nguyên).
+- Luôn có: tải/gộp tệp hồ sơ (khu phụ huynh + nút "Mở hồ sơ từ tệp" ở màn chọn hồ sơ), xin trình duyệt giữ dữ liệu lâu dài, nhắc tải tệp sau 7 ngày.
+- **Chưa bật được thay chú**: cần chú tạo project Supabase (docs/DONG-BO-NHIEU-MAY.md). Chưa bật thì chỉ có tệp hồ sơ.
+- Đã thử bằng máy chủ giả: lưu → xoá dữ liệu máy → đăng nhập lại → nhân vật/đồ/sao về đúng.
+
 ## 7b. Việc còn lại
 - Mục 6: giao diện theo phong cách chú chọn.
 - Triển khai Worker Claude + `config.json` (chú làm bước tạo khoá).
