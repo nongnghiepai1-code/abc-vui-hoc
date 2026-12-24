@@ -348,8 +348,9 @@ function a3inner(acc, ex){
   const iw = hd ? hd[3] : 3, ih = hd ? hd[4] : 4;
   let inner = `<img src="art/${face?'b_':''}${nm}.webp" alt="" draggable="false">`;
   if (face){
-    const hw = hd[2], ar = fo.ar || .8, chin = fo.chin || .84, top = (hd[1] - chin*hw*(iw/ih)/ar)*100;
-    inner += `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-hw/2)*100}%;width:${hw*100}%;top:${top}%">`;
+    const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*1.03, wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
+    if (fo.skin) inner += `<i class="a3n" style="left:${(hd[0]-.075)*100}%;top:${(hd[1]-.035)*100}%;width:15%;height:8%;background:${fo.skin}"></i>`;
+    inner += `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%">`;
   }
   const ratio = hd ? iw/ih : .62;
   return `<div class="a3i" style="aspect-ratio:${ratio}">${inner}</div><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span>`;

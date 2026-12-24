@@ -287,3 +287,4 @@ h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
 .a3 .a3i{height:100%;margin:0 auto;position:relative;transform-origin:50% 100%;animation:a3breathe 3.2s ease-in-out infinite}
 .a3 img.a3f{position:absolute;height:auto;object-fit:fill;filter:none;border-radius:0}
 .a3.ex-cheer .a3i,.a3.ex-happy .a3i,.a3.ex-surprised .a3i,.a3.ex-worried .a3i,.a3.ex-sad .a3i,.a3.ex-thinking .a3i,.a3.ex-wink .a3i,.a3.ex-sleepy .a3i{transform-origin:50% 100%}
+.a3 .a3n{position:absolute;border-radius:45%;filter:none}
