@@ -333,18 +333,32 @@ const OUT3 = [
   ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}]
 ];
 const FX3 = {sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
+/* head spot per picture: [face centre x, chin y, hair width] as fractions of the picture, and the picture size */
+const HEAD3 = {y_wave:[.56,.33,.5,296,487],y_cheer:[.52,.33,.52,330,439],y_wink:[.50,.34,.5,286,489],y_tee:[.45,.34,.5,324,489],y_hoodie:[.62,.32,.5,276,504],y_fairy:[.52,.33,.5,326,504],y_flower:[.50,.33,.5,305,503],y_star:[.50,.33,.5,318,498],ngocmy:[.57,.30,.54,266,487],rubi:[.50,.29,.52,259,508],dau:[.50,.28,.54,268,486]};
 function art3(acc, ex){
   const id = acc && acc.id; if (!id || !ART3[id]) return null;
   const A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc;
-  if (A.mode3d === false || (A.avatar && faceOpt(A).photo)) return null;
-  if (id === 'ngocy'){ const o = OUT3[A.outfit3||0] || OUT3[0]; return 'art/'+(o[2][ex] || o[2].idle)+'.webp'; }
-  return 'art/'+ART3[id]+'.webp';
+  if (A.mode3d === false) return null;
+  if (id === 'ngocy'){ const o = OUT3[A.outfit3||0] || OUT3[0]; return o[2][ex] || o[2].idle; }
+  return ART3[id];
 }
-function html3(src, ex, size, live){
-  return `<div class="av a3 ex-${ex}" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px;height:${Math.round(size*1.12)}px"><img src="${src}" alt="" draggable="false"><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span></div>`;
+function a3inner(acc, ex){
+  const nm = art3(acc, ex), id = acc.id, A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc, hd = HEAD3[nm];
+  const fo = A.avatar ? faceOpt(A) : {}, face = hd && fo.cut;
+  const iw = hd ? hd[3] : 3, ih = hd ? hd[4] : 4;
+  let inner = `<img src="art/${face?'b_':''}${nm}.webp" alt="" draggable="false">`;
+  if (face){
+    const hw = hd[2], ar = fo.ar || .8, chin = fo.chin || .84, top = (hd[1] - chin*hw*(iw/ih)/ar)*100;
+    inner += `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-hw/2)*100}%;width:${hw*100}%;top:${top}%">`;
+  }
+  const ratio = hd ? iw/ih : .62;
+  return `<div class="a3i" style="aspect-ratio:${ratio}">${inner}</div><span class="a3fx">${FX3[ex]&&ex!=='idle'?FX3[ex]:''}</span>`;
+}
+function html3(acc, ex, size, live){
+  return `<div class="av a3 ex-${ex}" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px;height:${Math.round(size*1.12)}px">${a3inner(acc, ex)}</div>`;
 }
 function avatarHTML(acc, ex, size, live){
-  const s3 = art3(acc, ex||'idle'); if (s3) return html3(s3, ex||'idle', size, live);
+  if (art3(acc, ex||'idle')) return html3(acc, ex||'idle', size, live);
   const badge = (acc.photo && !faceOpt(acc).photo) ? `<div class="av-badge">${photoHTML(acc, Math.round(size*.42))}</div>` : '';
   return `<div class="av" ${live?`data-live="1" data-size="${size}"`:''} style="width:${size}px">${charSVG(acc.avatar, ex||'idle', size, faceOpt(acc))}${badge}</div>`;
 }
@@ -383,9 +397,7 @@ function react(ex, quiet){
   document.querySelectorAll('[data-live]').forEach(el=>{
     const size = +el.dataset.size || 100; const svgWrap = el;
     if (el.classList.contains('a3')){
-      const s3 = art3(acc, ex), im = el.querySelector('img'), fx = el.querySelector('.a3fx');
-      if (s3 && im && !im.src.endsWith(s3)) im.src = s3;
-      el.className = 'av a3 ex-'+ex; if (fx) fx.textContent = (FX3[ex] && ex!=='idle') ? FX3[ex] : '';
+      el.className = 'av a3 ex-'+ex; el.innerHTML = a3inner(acc, ex);
       void el.offsetWidth; el.classList.add('bounce'); return;
     }
     const old = el.querySelector('svg'); if (!old) return;

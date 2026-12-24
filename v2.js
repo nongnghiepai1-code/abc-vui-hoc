@@ -316,6 +316,8 @@ function avatar3(){
       h('button',{class:'on'}, icEl('shirt'), 'Trang phục'),
       h('button',{onclick:()=>{ a.mode3d = false; save(); avatarScreen('hair'); }}, icEl('scissors'), 'Tóc'),
       h('button',{onclick:()=>{ a.mode3d = false; save(); avatarScreen('acc'); }}, icEl('glasses'), 'Phụ kiện')),
+    h('button',{class:'btn soft block',onclick:()=>{ if (!a.cut){ avatarScreen('photo'); return; } a.avatar.useFace = (a.avatar.useFace===false); save(); cloudSync(); avatar3(); setTimeout(()=>react('happy'),60); }},
+      icEl('user'), !a.cut ? 'Thêm khuôn mặt thật của mình' : (a.avatar.useFace!==false ? 'Đang dùng mặt thật · chạm để bỏ' : 'Dùng khuôn mặt thật của mình')),
     h('div',{class:'shophd'}, h('h3',{}, 'Chọn trang phục'), h('span',{}, 'Ví của bạn: '+chBalance(a)+' sao')),
     grid, msg,
     isY ? null : h('p',{class:'mute',style:'text-align:center;font-size:15px'}, 'Muốn đổi tóc, màu da, trang phục khác? Chạm “Tóc” hoặc “Phụ kiện” để tự tạo nhân vật.'),
