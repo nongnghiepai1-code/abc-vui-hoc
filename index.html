@@ -330,7 +330,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 </head>
 <body>
 <div id="app"></div>
-<script src="character.js?v=23"></script>
+<script src="character.js?v=26"></script>
 <script src="cloud.js?v=6"></script>
 <script src="sounds.js?v=3"></script>
 <script src="events-data.js?v=1"></script>
@@ -961,7 +961,7 @@ function parents(id){
 
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
-<script src="v2.js?v=8"></script>
+<script src="v2.js?v=9"></script>
 <script src="plus.js?v=2"></script>
 <script src="motion.js?v=1"></script>
 <script src="sync.js?v=2"></script>

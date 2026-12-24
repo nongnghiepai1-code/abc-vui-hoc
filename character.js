@@ -339,13 +339,13 @@ const outIdx = A => { const i = A && A.outfit3; return (i>=0 && OUT3[i]) ? i : (
 const FX3 = {laugh:'😆',love:'😍',shy:'😊',dance:'🎵',sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
 /* head spot per picture: [face centre x, chin y, hair width] as fractions of the picture, and the picture size */
 const NECK3 = {y_wave:'#d9906f',y_cheer:'#eca180',y_wink:'#ce8563',y_tee:'#b97d6c',y_hoodie:'#c8895f',y_fairy:'#d07056',y_flower:'#cd7b48',y_star:'#c4755f'};
-const HEAD3 = {y_wave:[0.58,.33,.5,296,487],y_cheer:[0.55,.33,.52,330,439],y_wink:[0.58,.34,.5,286,489],y_tee:[0.53,.34,.5,324,489],y_hoodie:[0.61,.32,.5,276,504],y_fairy:[0.59,.33,.5,326,504],y_flower:[0.59,.33,.5,305,503],y_star:[0.55,.33,.5,318,498],ngocmy:[.57,.30,.54,266,487],rubi:[.50,.29,.52,259,508],dau:[.50,.28,.54,268,486]};
+const HEAD3 = {y_wave:[0.58,.33,.5,296,487],y_cheer:[0.55,.33,.52,330,439],y_wink:[0.58,.34,.5,286,489],y_tee:[0.53,.34,.5,324,489],y_hoodie:[0.61,.32,.5,276,504],y_fairy:[0.59,.33,.5,326,504],y_flower:[0.59,.33,.5,305,503],y_star:[0.55,.33,.5,318,498],ngocmy:[.52,.26,.54,266,487],rubi:[.54,.27,.52,259,508],dau:[.54,.27,.54,268,486],emma:[.53,.27,.62,303,503],jack:[.445,.25,.5,248,508]};
+const HASBODY3 = n => /^y_/.test(n); /* only the y_* pictures have a head-less body; others get the face laid over the original head */
 function art3(acc, ex){
   const id = acc && acc.id; if (!id || !ART3[id]) return null;
   const A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc;
   if (A.mode3d === false) return null;
   const o = OUT3[outIdx(A)], nm = o[2][ex] || o[2].idle;
-  if (!/^y_/.test(nm) && A.avatar && faceOpt(A).cut) return null; /* only the y_* bodies have a head-less version for the real face */
   return nm;
 }
 function a3inner(acc, ex){
@@ -353,12 +353,12 @@ function a3inner(acc, ex){
   const fo = A.avatar ? faceOpt(A) : {}, face = hd && fo.cut;
   const iw = hd ? hd[3] : 3, ih = hd ? hd[4] : 4;
   let inner = '';
-  if (face && fo.skin) inner += `<i class="a3n" style="left:${(hd[0]-.06)*100}%;top:${(hd[1]-.05)*100}%;width:12%;height:12%;background:linear-gradient(180deg,${fo.skin} 0%,${fo.skin} 30%,${NECK3[nm]||fo.skin} 100%)"></i>`;
-  inner += `<img src="art/${face?'b_':''}${nm}.webp" alt="" draggable="false">`;
+  if (face && fo.skin && HASBODY3(nm)) inner += `<i class="a3n" style="left:${(hd[0]-.06)*100}%;top:${(hd[1]-.05)*100}%;width:12%;height:12%;background:linear-gradient(180deg,${fo.skin} 0%,${fo.skin} 30%,${NECK3[nm]||fo.skin} 100%)"></i>`;
+  inner += `<img src="art/${face&&HASBODY3(nm)?'b_':''}${nm}.webp" alt="" draggable="false">`;
   const hh = hd || [.5,.3,.5,3,4];
   let headImg = '', fxv = '', fxs = '';
   if (face){
-    const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*1.03, wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
+    const ar = fo.ar || .8, chin = fo.chin || .84, cutH = (hd[1]/chin)*(HASBODY3(nm)?1.03:1.2), wP = cutH*ar*ih/iw, top = (hd[1]-chin*cutH)*100;
     headImg = `<img class="a3f" src="${fo.photo}" alt="" draggable="false" style="left:${(hd[0]-wP/2)*100}%;width:${wP*100}%;top:${top}%">`;
     /* where the eyes and cheeks of the photo are (as % of the picture) so expressions can be drawn on the real face */
     const ey = top + (chin*.62)*cutH*100, cy = top + (chin*.80)*cutH*100;
