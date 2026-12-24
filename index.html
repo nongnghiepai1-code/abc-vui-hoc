@@ -225,6 +225,31 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .pod .crown{font-size:28px;height:34px;animation:bob 2.4s ease-in-out infinite}
 .pod .block{width:100%;border-radius:14px 14px 0 0;font-family:var(--display);font-size:34px;font-weight:800;color:#fff;display:grid;place-items:center;margin-top:4px}
 .p1 .block{height:84px;background:#F5B301}.p2 .block{height:60px;background:#9AA5B8}.p3 .block{height:44px;background:#CD7F32}
+
+.stagecap{text-align:center;font-family:var(--display);font-size:19px;font-weight:800;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 rgba(38,36,74,.1);min-height:46px;display:grid;place-items:center}
+.stagecap.pop{animation:popin .45s}
+@keyframes popin{0%{transform:scale(.8);opacity:.3}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+.podium{position:relative}
+.podium.spot::before{content:"";position:absolute;left:50%;top:-6px;width:78%;height:100%;transform:translateX(-50%);background:linear-gradient(180deg,#fff3a8cc,#fff3a800 85%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:beam 2.4s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes beam{from{opacity:.55}to{opacity:1}}
+.pod{position:relative;z-index:1;transition:opacity .5s,transform .7s cubic-bezier(.2,1.5,.4,1);cursor:pointer}
+.pod.hid{opacity:0;transform:translateY(70px) scale(.8);pointer-events:none}
+.pod .block{transition:height .8s cubic-bezier(.2,1.2,.4,1)}
+.pod.hid .block{height:0!important}
+.p1.show .pav{animation:pjump 1s ease-in-out infinite}
+.p2.show .pav{animation:bob 2s ease-in-out infinite}
+.p3.show .pav{animation:psway 2.2s ease-in-out infinite}
+@keyframes pjump{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px) rotate(-2deg)}70%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes psway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hop{animation:hopx .5s}
+@keyframes hopx{30%{transform:translateY(-14px) scale(1.05)}60%{transform:translateY(0) scale(.97)}100%{transform:none}}
+.lrow{animation:slidein .55s both;animation-delay:calc(var(--i)*110ms + 300ms);cursor:pointer}
+@keyframes slidein{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+.lbar i{transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.lcheer{font-size:12.5px;font-weight:800;color:var(--pri)}
+.rain{position:fixed;top:-40px;z-index:9999;pointer-events:none;animation:fall 3.4s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.pod,.pod .block{transition:none}.p1.show .pav,.p2.show .pav,.p3.show .pav,.lrow,.podium.spot::before{animation:none}}
 .lboard{display:flex;flex-direction:column;gap:8px}
 .lrow,.arow{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(38,36,74,.08);border:3px solid transparent}
 .lrow.me{border-color:var(--pri);background:var(--soft)}
@@ -249,8 +274,8 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 <div id="app"></div>
 <script src="character.js?v=11"></script>
 <script src="cloud.js?v=6"></script>
-<script src="sounds.js?v=1"></script>
-<script src="accounts.js?v=10"></script>
+<script src="sounds.js?v=2"></script>
+<script src="accounts.js?v=11"></script>
 <script>
 'use strict';
 /* ============ Content (loaded from content/g1.json and content/g7.json) ============ */

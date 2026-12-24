@@ -42,6 +42,7 @@ const SND = {
     [523.25,659.25,783.99,1046.5].forEach(f=>brass(f, 1.4, big?1.1:.7, .06));
     bell(2093, 1.4, .06, 1);
   },
+  drumroll(d){ d = d||1.6; const n = Math.round(d*26); for (let i=0;i<n;i++){ const at = d*Math.pow(i/n,.8), v = .03+.07*(i/n); noise(at, .05, v, 1800, 900, .7); note(150, .06, at, 'triangle', v*.8, 100); } noise(d, .5, .1, 2500, 800, .6); note(110,.5,d,'triangle',.12,60); },
   tada(){ [523.25,659.25,783.99].forEach((f,i)=>note(f,.14,i*.1,'sawtooth',.06,null,2400)); [659.25,784,1046.5].forEach(f=>note(f,.6,.32,'sawtooth',.06,null,2400)); bell(2093,.32,.06,.9); },
   applause(d){ d = d||2.2; const n = Math.round(d*45); for (let i=0;i<n;i++){ const at = Math.random()*d, env = Math.sin(Math.min(1,at/d)*Math.PI)*.8+.2; noise(at, .035+Math.random()*.03, .1*env, 1500+Math.random()*3500, null, .8); } noise(0, d, .05, 2200, null, .5); },
   cheer(){ [0,.18,.36].forEach((t,i)=>note(500+i*120, .35, t, 'sawtooth', .035, 760+i*160, 1400)); noise(0,.9,.04,1800,2600,.6); },

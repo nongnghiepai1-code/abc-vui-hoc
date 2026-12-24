@@ -251,10 +251,23 @@ async function boardRows(){
   }
   return rows;
 }
-async function boardScreen(mk, from){
-  mk = mk || MONTH(); const back = from==='login' ? loginScreen : home;
+let BTOK = 0;
+const bSleep = ms => new Promise(r=>setTimeout(r,ms));
+function rain(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const set = ['🎉','⭐','🎊','✨','💛','🌟','🎈'];
+  for (let i=0;i<34;i++){
+    const s = h('span',{class:'rain'}, set[i%set.length]);
+    s.style.left = (Math.random()*96)+'vw'; s.style.animationDelay = (Math.random()*1.4)+'s'; s.style.animationDuration = (2.6+Math.random()*1.8)+'s'; s.style.fontSize = (18+Math.random()*18)+'px';
+    document.body.append(s); setTimeout(()=>s.remove(), 6500);
+  }
+}
+async function boardScreen(mk, from, noCer){
+  mk = mk || MONTH(); const my0 = ++BTOK; try { A.pause(); } catch(e){}
+  const back0 = from==='login' ? loginScreen : home, back = () => { BTOK++; try { A.pause(); } catch(e){} back0(); };
   mount(h('div',{class:'screen'}, topbarEl('Bảng xếp hạng', back), h('p',{class:'mute',style:'text-align:center'},'Đang tải bảng xếp hạng...')));
   const rows = await boardRows();
+  if (my0 !== BTOK) return;
   const st = r => r.months[mk] || 0;
   const order = (list, key) => list.slice().sort((a,b)=>(b.months[key]||0)-(a.months[key]||0) || b.total-a.total || a.name.localeCompare(b.name));
   const sorted = order(rows, mk);
@@ -264,40 +277,85 @@ async function boardScreen(mk, from){
   const pz = S.prize && S.prize[mk];
   const win = sorted[0] && st(sorted[0]) > 0 ? sorted[0] : null;
   const exFor = i => i===0 ? 'cheer' : i===1 ? 'happy' : i===2 ? 'wink' : 'idle';
-  const pod = (r, i, size, cls) => h('div',{class:'pod '+cls},
-    i===0 && st(r)>0 ? h('div',{class:'crown'},'👑') : h('div',{class:'crown'},'\u00A0'),
-    htmlEl(avatarHTML(r, st(r)>0 ? exFor(i) : 'sleepy', size)),
-    h('b',{}, r.name), h('span',{class:'mute'}, st(r)+' ⭐'),
-    h('div',{class:'block'}, String(i+1)));
-  const podium = sorted.length >= 3 ? [pod(sorted[1],1,92,'p2'), pod(sorted[0],0,112,'p1'), pod(sorted[2],2,92,'p3')] : sorted.slice(0,2).map((r,i)=>pod(r,i,104,'p'+(i+1)));
+  const MEDAL = ['🥇','🥈','🥉'];
+  const cap = h('div',{class:'stagecap'}, win ? '🎬 Lễ trao giải '+monthLabel(mk)+'!' : '😴 Chưa ai có sao trong '+monthLabel(mk).toLowerCase()+'. Học bài đầu tiên để lên bảng nào!');
+  const say = t => { cap.textContent = t; cap.classList.remove('pop'); void cap.offsetWidth; cap.classList.add('pop'); };
+  const vpOf = r => { const a = S.accounts[r.id]; return a && a.vp != null ? a.vp : '__'; };
+  const clip = (r,i) => ({k:'v:'+vpOf(r)+'rank'+Math.min(i+1,4)});
+  const voiceOf = r => CH_VOICE[(r.avatar && r.avatar.voice!=null) ? r.avatar.voice : 1];
+  const setEx = (el, ex) => { el._pav.innerHTML = avatarHTML(el._r, ex, el._size); };
+  const podiumN = Math.min(3, sorted.length);
+  const pods = [];
+  const mkPod = (r, i, size, cls) => {
+    const pav = h('div',{class:'pav'}); pav.innerHTML = avatarHTML(r, 'sleepy', size);
+    const el = h('div',{class:'pod hid '+cls, onclick:()=>podTap(el)},
+      h('div',{class:'crown'}, i===0 && st(r)>0 ? '👑' : '\u00A0'), pav, h('b',{}, r.name), h('span',{class:'mute'}, st(r)+' ⭐'), h('div',{class:'block'}, String(i+1)));
+    Object.assign(el, {_r:r,_i:i,_pav:pav,_size:size}); pods[i] = el; return el;
+  };
+  const podium = h('div',{class:'podium'}, sorted.length >= 3 ? [mkPod(sorted[1],1,92,'p2'), mkPod(sorted[0],0,112,'p1'), mkPod(sorted[2],2,92,'p3')] : sorted.slice(0,2).map((r,i)=>mkPod(r,i,104,'p'+(i+1))));
+  let busy = false;
+  const reveal = (i, quiet) => { const el = pods[i]; if (!el) return; el.classList.remove('hid'); el.classList.add('show'); const r = el._r; setEx(el, st(r)>0 ? exFor(i) : 'sleepy'); if (i===0 && st(r)>0) podium.classList.add('spot'); if (!quiet) snd(i===0 ? 'tada' : 'pop'); };
+  const podTap = el => {
+    if (busy || el.classList.contains('hid')) return; const r = el._r, i = el._i;
+    setEx(el, 'cheer'); charVoice('happy', voiceOf(r)); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+    say(MEDAL[i]+' '+r.name+': '+st(r)+' ⭐'+(i===0?' · Quán quân đây rồi!':i===1?' · Sắp đuổi kịp rồi, cố lên!':' · Bứt phá nào!'));
+    setTimeout(()=>setEx(el, st(r)>0 ? exFor(i) : 'sleepy'), 1800);
+  };
+  const skip = h('button',{class:'btn soft sm',style:'display:none',onclick:()=>{ BTOK++; busy = false; try{A.pause();}catch(e){} pods.forEach((_,i)=>reveal(i,true)); say(win ? '🏆 Quán quân '+monthLabel(mk)+': '+win.name+'!' : cap.textContent); skip.style.display='none'; replay.style.display=''; }}, '⏭ Bỏ qua');
+  const replay = h('button',{class:'btn soft sm',style:'display:none',onclick:()=>boardScreen(mk, from)}, '🎬 Xem lại lễ trao giải');
+  const ceremony = async () => {
+    const tk = ++BTOK, ok = () => tk === BTOK && document.body.contains(cap);
+    busy = true; skip.style.display = '';
+    say('🥁 Cùng xem ai đứng đầu '+monthLabel(mk).toLowerCase()+' nào!'); snd('drumroll', 2); await playSeq([{k:'v:board_intro'}]); if (!ok()) return;
+    for (let i = pods.length-1; i >= 0; i--){
+      if (i === 0 && pods.length > 1){ say('🥁 Và hạng nhất là…'); snd('drumroll', 1.4); await bSleep(1500); if (!ok()) return; }
+      const r = pods[i]._r;
+      reveal(i);
+      say(MEDAL[i]+' Hạng '+(i+1)+': '+r.name+(i===0?' — Quán quân! 🎉':i===1?' — Giỏi lắm, cố lên!':' — Cố gắng lên nào!'));
+      if (i === 0){ burst(); rain(); setTimeout(()=>{ if (ok()) burst(); }, 700); snd('fanfare'); setTimeout(()=>snd('applause',3), 500); }
+      await playSeq([clip(r,i)]); if (!ok()) return; await bSleep(350); if (!ok()) return;
+    }
+    busy = false; skip.style.display = 'none'; replay.style.display = '';
+    say('🏆 Quán quân '+monthLabel(mk)+': '+sorted[0].name+'! Các bạn khác tiếp tục cố gắng nhé 💪');
+  };
   const myIdx = sorted.findIndex(r=>r.id===ACC);
   const maxSt = Math.max(1, ...sorted.map(st));
-  const list = sorted.map((r,i)=>h('div',{class:'lrow'+(r.id===ACC?' me':'')},
-    h('div',{class:'rk'}, i===0&&st(r)>0?'🥇':i===1&&st(r)>0?'🥈':i===2&&st(r)>0?'🥉':String(i+1)),
-    htmlEl(avatarHTML(r, 'idle', 54)),
-    h('div',{class:'lmid'}, h('b',{}, r.name+(r.id===ACC?' (bạn)':'')), h('span',{class:'mute',style:'font-size:13px'}, 'Lớp '+r.grade), h('div',{class:'lbar'}, h('i',{style:'width:'+Math.round(st(r)/maxSt*100)+'%'}))),
-    h('div',{class:'lstar'}, st(r)+' ⭐')));
+  const cheerLine = (r,i) => st(r)===0 ? 'Hãy học bài đầu tiên nhé!' : i===0 ? '🔥 Đang dẫn đầu!' : 'Cố lên! Còn '+(st(sorted[i-1])-st(r)+1)+' ⭐ để vượt '+sorted[i-1].name;
+  const bars = [];
+  const list = sorted.map((r,i)=>{
+    const bar = h('i',{style:'width:0'}); bars.push([bar, Math.round(st(r)/maxSt*100)]);
+    const row = h('div',{class:'lrow'+(r.id===ACC?' me':''), style:'--i:'+i, onclick:()=>{ charVoice(i===0?'cheer':'happy', voiceOf(r)); say(r.name+': '+st(r)+' ⭐ · '+cheerLine(r,i)); row.classList.remove('hop'); void row.offsetWidth; row.classList.add('hop'); }},
+      h('div',{class:'rk'}, i===0&&st(r)>0?'🥇':i===1&&st(r)>0?'🥈':i===2&&st(r)>0?'🥉':String(i+1)),
+      htmlEl(avatarHTML(r, i===0&&st(r)>0?'happy':'idle', 54)),
+      h('div',{class:'lmid'}, h('b',{}, r.name+(r.id===ACC?' (bạn)':'')), h('span',{class:'mute',style:'font-size:13px'}, 'Lớp '+r.grade), h('div',{class:'lbar'}, bar), isNow ? h('span',{class:'lcheer'}, cheerLine(r,i)) : null),
+      h('div',{class:'lstar'}, st(r)+' ⭐'));
+    return row;
+  });
   let gap = null;
   if (isNow && myIdx > 0) gap = 'Còn '+(st(sorted[myIdx-1])-st(sorted[myIdx])+1)+' ⭐ nữa để vượt '+sorted[myIdx-1].name+'!';
   else if (isNow && myIdx === 0 && st(sorted[0])>0) gap = 'Bạn đang đứng đầu! Giữ vững nhé 💪';
   const prizeBox = isNow
     ? h('div',{class:'prize'}, h('div',{class:'giftbox'},'🎁'), h('div',{}, h('b',{},'Quà bất ngờ từ chú Thắng'), h('div',{class:'mute',style:'font-size:14px'}, 'Dành cho hạng 1 cuối tháng. Còn '+left+' ngày nữa là mở hộp quà!')))
     : h('div',{class:'prize won'}, h('div',{class:'giftbox'},'🏆'), h('div',{}, win ? h('b',{}, 'Quán quân '+monthLabel(mk)+': '+win.name) : h('b',{}, monthLabel(mk)+' chưa có quán quân'), win ? h('div',{style:'font-size:15px'}, '🎁 '+(pz || 'Quà bất ngờ đang được chú Thắng chuẩn bị.')) : null));
-  const hist = months.filter(k=>k<now).map(k=>{ const w = order(rows,k)[0]; return w && (w.months[k]||0)>0 ? h('button',{class:'chip',onclick:()=>boardScreen(k,from)}, 'T'+k.slice(5)+' 🏆 '+w.name) : null; }).filter(Boolean);
+  const hist = months.filter(k=>k<now).map(k=>{ const w = order(rows,k)[0]; return w && (w.months[k]||0)>0 ? h('button',{class:'chip',onclick:()=>boardScreen(k,from,true)}, 'T'+k.slice(5)+' 🏆 '+w.name) : null; }).filter(Boolean);
   mount(h('div',{class:'screen'},
     topbarEl('Bảng xếp hạng', back),
     h('div',{class:'monthnav'},
-      h('button',{class:'icon-btn','aria-label':'Tháng trước',disabled:idx<=0,onclick:()=>boardScreen(months[idx-1],from)},'‹'),
+      h('button',{class:'icon-btn','aria-label':'Tháng trước',disabled:idx<=0,onclick:()=>boardScreen(months[idx-1],from,true)},'‹'),
       h('b',{}, monthLabel(mk)),
-      h('button',{class:'icon-btn','aria-label':'Tháng sau',disabled:idx>=months.length-1,onclick:()=>boardScreen(months[idx+1],from)},'›')),
+      h('button',{class:'icon-btn','aria-label':'Tháng sau',disabled:idx>=months.length-1,onclick:()=>boardScreen(months[idx+1],from,true)},'›')),
     prizeBox,
-    h('div',{class:'podium'}, podium),
+    cap,
+    h('div',{class:'row',style:'justify-content:center'}, skip, replay),
+    podium,
     gap ? h('div',{class:'bubble',style:'text-align:center;flex:none'}, gap) : null,
     h('div',{class:'lboard'}, list),
     hist.length ? h('div',{class:'card'}, h('h3',{},'Quán quân các tháng trước'), h('div',{class:'row wrap',style:'margin-top:8px'}, hist)) : null,
     h('div',{class:'card',style:'font-size:14px'}, h('b',{},'Cách tính sao: '), 'mỗi bài học được 1 đến 3 sao, xong nhiệm vụ trong ngày được thưởng thêm 3 sao, chơi tự do được tối đa 6 sao mỗi ngày. Cuối tháng bạn nhiều sao nhất sẽ nhận quà.'),
     CLOUD.on ? null : h('p',{class:'mute',style:'text-align:center;font-size:13px'}, 'Hiện bảng xếp hạng tính các bạn dùng chung thiết bị này.')));
-  if (!from || from==='home') { const me = rows.find(r=>r.id===ACC); if (me && isNow) setTimeout(()=>react(myIdx===0&&st(sorted[0])>0?'cheer':myIdx<0?'idle':'happy'), 400); }
+  requestAnimationFrame(()=>setTimeout(()=>bars.forEach(([b,w])=>{ b.style.width = w+'%'; }), 250));
+  if (win && !noCer && pods.length) ceremony();
+  else { pods.forEach((_,i)=>reveal(i,true)); if (win) replay.style.display = ''; if (!win){ playSeq([{k:'v:board_none'}]); } }
 }
 
 /* ---------------- parent / chú Thắng area ---------------- */
