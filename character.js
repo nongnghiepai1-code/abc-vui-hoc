@@ -330,8 +330,12 @@ const ART3 = {ngocy:'y_wave', ngocmy:'ngocmy', rubi:'rubi', dau:'dau', emma:'emm
 const OUT3 = [
   ['Váy công chúa',0,{idle:'y_wave',cheer:'y_cheer',happy:'y_cheer',wink:'y_wink',thinking:'y_wink'}],
   ['Áo thun',0,{idle:'y_tee'}], ['Áo hoodie',0,{idle:'y_hoodie'}],
-  ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}]
+  ['Váy tiên',5,{idle:'y_fairy'}], ['Váy cánh hoa',20,{idle:'y_flower'}], ['Váy tím sao',50,{idle:'y_star'}],
+  /* nhân vật khác: tài khoản nào cũng chọn được (không ghép được mặt thật) */
+  ['Ngọc Mỹ',0,{idle:'ngocmy'}], ['Rubi',0,{idle:'rubi'}], ['Dâu',0,{idle:'dau'}], ['Cô Emma',0,{idle:'emma'}], ['Thầy Jack',0,{idle:'jack'}]
 ];
+const DEF3 = {ngocy:0, ngocmy:6, rubi:7, dau:8}; /* nhân vật mặc định của từng tài khoản */
+const outIdx = A => { const i = A && A.outfit3; return (i>=0 && OUT3[i]) ? i : (DEF3[A&&A.id]||0); };
 const FX3 = {laugh:'😆',love:'😍',shy:'😊',dance:'🎵',sad:'😢',worried:'😟',surprised:'😮',sleepy:'😴',thinking:'🤔',wink:'✨',cheer:'🎉',happy:'💖'};
 /* head spot per picture: [face centre x, chin y, hair width] as fractions of the picture, and the picture size */
 const NECK3 = {y_wave:'#d9906f',y_cheer:'#eca180',y_wink:'#ce8563',y_tee:'#b97d6c',y_hoodie:'#c8895f',y_fairy:'#d07056',y_flower:'#cd7b48',y_star:'#c4755f'};
@@ -340,9 +344,9 @@ function art3(acc, ex){
   const id = acc && acc.id; if (!id || !ART3[id]) return null;
   const A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc;
   if (A.mode3d === false) return null;
-  if (id !== 'ngocy' && A.avatar && faceOpt(A).cut) return null; /* only Ngoc Y's body has a head-less version */
-  if (id === 'ngocy'){ const o = OUT3[A.outfit3||0] || OUT3[0]; return o[2][ex] || o[2].idle; }
-  return ART3[id];
+  const o = OUT3[outIdx(A)], nm = o[2][ex] || o[2].idle;
+  if (!/^y_/.test(nm) && A.avatar && faceOpt(A).cut) return null; /* only the y_* bodies have a head-less version for the real face */
+  return nm;
 }
 function a3inner(acc, ex){
   const nm = art3(acc, ex), id = acc.id, A = (typeof S!=='undefined' && S.accounts && S.accounts[id]) || acc, hd = HEAD3[nm];

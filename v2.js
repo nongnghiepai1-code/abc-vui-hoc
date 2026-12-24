@@ -294,16 +294,16 @@ const is3D = a => !!(a && art3(a,'idle'));
 const own3 = (a,i) => OUT3[i][1]===0 || (a.own||[]).includes('o3:'+i);
 const _avatarScreen = avatarScreen;
 function avatar3(){
-  const a = P(); CH_BASE = 'idle'; a.outfit3 = a.outfit3||0;
-  const msg = h('div',{class:'msg'}), isY = a.id==='ngocy';
-  const items = isY ? OUT3.map((o,i)=>({n:o[0], price:o[1], img:o[2].idle, i})) : [{n:'Bộ đồ hiện tại', price:0, img:ART3[a.id], i:0}];
+  const a = P(); CH_BASE = 'idle'; const cur = outIdx(a);
+  const msg = h('div',{class:'msg'});
+  const items = OUT3.map((o,i)=>({n:o[0], price:o[1], img:o[2].idle, i}));
+  const pick = i => { a.outfit3 = i; if (!/^y_/.test(OUT3[i][2].idle) && a.cut && a.avatar && a.avatar.useFace!==false){ a.avatar.useFace = false; } save(); cloudSync(); avatar3(); setTimeout(()=>react('cheer'),60); };
   const grid = h('div',{class:'shopg'}, items.map(it=>{
-    const owned = isY ? own3(a,it.i) : true, on = isY ? (a.outfit3===it.i) : true, short = !owned && chBalance(a) < it.price;
+    const owned = own3(a,it.i), on = cur===it.i, short = !owned && chBalance(a) < it.price;
     return h('button',{class:'shopi'+(on?' on':'')+(owned?'':' lock'), onclick:()=>{
-      if (!isY) return;
-      if (owned){ a.outfit3 = it.i; save(); cloudSync(); avatar3(); setTimeout(()=>react('cheer'),60); return; }
+      if (owned){ pick(it.i); return; }
       if (short){ msg.className = 'msg warn'; msg.textContent = 'Món này giá '+it.price+' sao. Bạn đang có '+chBalance(a)+' sao, còn thiếu '+(it.price-chBalance(a))+'. Học thêm để kiếm sao nhé!'; react('worried'); return; }
-      msg.className = 'msg'; msg.replaceChildren('Mua '+it.n+' với '+it.price+' sao? ', h('button',{class:'btn sm',style:'margin-left:8px;display:inline-flex',onclick:()=>{ snd('chaching'); setTimeout(()=>snd('magic'),350); a.spent=(a.spent||0)+it.price; (a.own=a.own||[]).push('o3:'+it.i); a.outfit3 = it.i; save(); cloudSync(); avatar3(); setTimeout(()=>react('cheer'),60); }}, 'Mua'));
+      msg.className = 'msg'; msg.replaceChildren('Mua '+it.n+' với '+it.price+' sao? ', h('button',{class:'btn sm',style:'margin-left:8px;display:inline-flex',onclick:()=>{ snd('chaching'); setTimeout(()=>snd('magic'),350); a.spent=(a.spent||0)+it.price; (a.own=a.own||[]).push('o3:'+it.i); pick(it.i); }}, 'Mua'));
       react('surprised');
     }}, h('div',{class:'im'}, imgEl(it.img)), h('b',{}, it.n),
       on ? h('small',{class:'on'}, 'Đang mặc') : owned ? h('small',{class:'fr'}, it.price ? 'Đã mua' : 'Miễn phí') : h('small',{}, it.price+' ', icEl('star')));
@@ -317,11 +317,11 @@ function avatar3(){
       h('button',{class:'on'}, icEl('shirt'), 'Trang phục'),
       h('button',{onclick:()=>{ a.mode3d = false; save(); avatarScreen('hair'); }}, icEl('scissors'), 'Tóc'),
       h('button',{onclick:()=>{ a.mode3d = false; save(); avatarScreen('acc'); }}, icEl('glasses'), 'Phụ kiện')),
-    h('button',{class:'btn soft block',onclick:()=>{ if (!a.cut){ avatarScreen('photo'); return; } a.avatar.useFace = (a.avatar.useFace===false); save(); cloudSync(); avatar3(); setTimeout(()=>react('happy'),60); }},
+    h('button',{class:'btn soft block',onclick:()=>{ if (!a.cut){ avatarScreen('photo'); return; } a.avatar.useFace = (a.avatar.useFace===false); if (a.avatar.useFace!==false && !/^y_/.test(OUT3[outIdx(a)][2].idle)) a.outfit3 = 0; save(); cloudSync(); avatar3(); setTimeout(()=>react('happy'),60); }},
       icEl('user'), !a.cut ? 'Thêm khuôn mặt thật của mình' : (a.avatar.useFace!==false ? 'Đang dùng mặt thật · chạm để bỏ' : 'Dùng khuôn mặt thật của mình')),
     h('div',{class:'shophd'}, h('h3',{}, 'Chọn trang phục'), h('span',{}, 'Ví của bạn: '+chBalance(a)+' sao')),
     grid, msg,
-    isY ? null : h('p',{class:'mute',style:'text-align:center;font-size:15px'}, 'Muốn đổi tóc, màu da, trang phục khác? Chạm “Tóc” hoặc “Phụ kiện” để tự tạo nhân vật.'),
+    h('p',{class:'mute',style:'text-align:center;font-size:15px'}, 'Muốn đổi tóc, màu da? Chạm “Tóc” hoặc “Phụ kiện” để tự tạo nhân vật. Mặt thật chỉ ghép được với các váy/áo của Ngọc Ý.'),
     h('div',{class:'nextbar'}, h('button',{class:'btn block',onclick:()=>{ snd('chaching'); react('cheer'); setTimeout(home,500); }}, 'Lưu nhân vật', icEl('check'))),
     h('div',{class:'foot2'}, h('button',{onclick:()=>avatarScreen('bday')}, icEl('cal'), 'Sinh nhật'), h('button',{onclick:()=>avatarScreen('photo')}, icEl('user'), 'Ảnh'), h('button',{onclick:()=>avatarScreen('pw')}, icEl('gear'), 'Mật khẩu'))));
 }
