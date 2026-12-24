@@ -191,7 +191,7 @@ function avatarScreen(tab){
       const bal = chBalance(a);
       if (bal < price){ msg.textContent = 'Món này giá '+price+' ⭐. Bạn đang có '+bal+' ⭐, còn thiếu '+(price-bal)+' ⭐. Học thêm để kiếm sao nhé!'; react('worried'); return; }
       msg.textContent = 'Mua '+CH_OPT[group][i][0]+' với '+price+' ⭐? ';
-      msg.appendChild(h('button',{class:'btn',style:'margin-left:8px',onclick:()=>{ a.spent=(a.spent||0)+price; (a.own=a.own||[]).push(group+':'+i); a.avatar[group]=i; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('cheer'),60); }},'🛒 Mua'));
+      msg.appendChild(h('button',{class:'btn',style:'margin-left:8px',onclick:()=>{ snd('chaching'); setTimeout(()=>snd('magic'),350); a.spent=(a.spent||0)+price; (a.own=a.own||[]).push(group+':'+i); a.avatar[group]=i; save(); cloudSync(); avatarScreen(tab); setTimeout(()=>react('cheer'),60); }},'🛒 Mua'));
       react('surprised'); return;
     }
     if (group && !isUnlocked(group, i, a.stars||0)){ msg.textContent = 'Cần '+CH_OPT[group][i][1]+' ⭐ để mở khóa. Bạn đang có '+(a.stars||0)+' ⭐.'; react('worried'); return; }
