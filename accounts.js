@@ -38,11 +38,12 @@ async function hashPw(id, pw){
   const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode('abc-vui-hoc:'+id), iterations:100000, hash:'SHA-256'}, key, 256);
   return hex(bits);
 }
+const FREE_CAP = 30; /* sao tối đa mỗi ngày khi chơi tự do (nhiệm vụ không bị giới hạn) */
 function addStars(n, mission){
   const a = P(), t = TODAY();
   if (!mission){
     if (!a.daily || a.daily.date !== t) a.daily = {date:t, free:0};
-    n = Math.min(n, Math.max(0, 6 - a.daily.free)); a.daily.free += n;
+    n = Math.min(n, Math.max(0, FREE_CAP - a.daily.free)); a.daily.free += n;
   }
   a.stars = (a.stars||0) + n;
   const mk = MONTH(); a.months[mk] = (a.months[mk]||0) + n;

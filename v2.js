@@ -265,6 +265,7 @@ function resultScreen(r, ctx){
   const lines = {3:'Tuyệt vời, '+p.name+'!',2:'Giỏi lắm, '+p.name+'!',1:p.name+' đã cố gắng rất tốt!'};
   const leads = {3:'Con làm rất giỏi!',2:'Sắp hoàn hảo rồi.',1:'Mai mình gặp lại những từ này nhé.'};
   const lastStep = ctx.mission && !(P().mission.keys.length > P().mission.step+1);
+  if (!ctx.mission && earned < st) leads[st] = earned ? 'Hôm nay con đã gần đủ '+FREE_CAP+' sao chơi tự do. Làm nhiệm vụ để có thêm sao nhé!' : 'Hôm nay con đã đủ '+FREE_CAP+' sao chơi tự do rồi. Mai chơi tiếp, hoặc làm nhiệm vụ để có thêm sao nhé!';
   resScreen({st, earned, title:lines[st], lead:leads[st], score:r.right+'/'+r.total, scoreLbl:'câu đúng',
     primary: ctx.mission ? [lastStep ? 'Hoàn thành nhiệm vụ' : 'Bước tiếp theo', ()=>afterStep(st), lastStep?'check':'arrow'] : ['Chơi lại', ()=>ctx.again(), 'redo'],
     second: ctx.mission ? null : ['Về trang chủ', home, 'home']});
