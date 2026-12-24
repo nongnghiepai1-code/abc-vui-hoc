@@ -502,17 +502,29 @@ function micBlock(target){
 }
 
 /* ============ Screens ============ */
+/* Mỗi ngày một bài khác hôm trước: từ mới + từ ôn + thứ tự/loại trò chơi đều không trùng với nhiệm vụ gần nhất. */
+const DAILY_GAMES = {1:['listen','match','spell','phonics','sentpic'], 5:['listen','match','order','fill','challenge'], 7:['listen','match','order','fill','challenge']};
 function missionToday(){
   const p = P(), t = TODAY();
   if (p.mission && p.mission.date === t){ if (!p.mission.keys) p.mission.keys = BASE[cur].slice(); return p.mission; }
-  if (p.mission && !p.mission.done) p.seen = p.seen.filter(id => !p.mission.newIds.includes(id));
   const all = WORDS[cur], dn = dayNum(t), N = cur==='1' ? 4 : 5;
-  const fresh = all.filter(w=>!p.seen.includes(w.id)).slice(0,N);
-  const rev = all.filter(w=>p.box[w.id] && p.box[w.id].due<=dn && !fresh.includes(w)).sort((a,b)=>p.box[a.id].due-p.box[b.id].due).slice(0,4);
+  const prevM = p.mission || null, prevIds = new Set(prevM && prevM.ids ? prevM.ids : []), prevSig = prevM && prevM.keys ? prevM.keys.join() : '';
+  p.shown = p.shown || {};
+  /* từ mới của hôm trước mà chưa làm xong vẫn tính là đã gặp: hẹn ôn lại sau 2 ngày, không bắt học lại đúng ngày hôm sau */
+  if (prevM && !prevM.done && prevM.newIds) prevM.newIds.forEach(id=>{ if (!p.box[id]) p.box[id] = {b:0, due:dn+2}; });
+  let fresh = all.filter(w=>!p.seen.includes(w.id) && !prevIds.has(w.id)).slice(0,N);
+  if (fresh.length < N){ /* đã học hết một vòng: học lại vòng mới, ưu tiên từ lâu chưa gặp nhất */
+    const more = all.filter(w=>!fresh.includes(w) && !prevIds.has(w.id)).sort((a,b)=>(p.shown[a.id]||0)-(p.shown[b.id]||0) || a.u-b.u).slice(0, N-fresh.length);
+    fresh = fresh.concat(more);
+  }
+  const rev = all.filter(w=>p.box[w.id] && p.box[w.id].due<=dn && !fresh.includes(w) && !prevIds.has(w.id)).sort((a,b)=>p.box[a.id].due-p.box[b.id].due).slice(0,4);
   const ids = [...fresh, ...rev];
-  if (ids.length < 5) ids.push(...shuffle(all.filter(w=>!ids.includes(w))).slice(0, 6-ids.length));
-  fresh.forEach(w=>p.seen.push(w.id));
-  const keys = BASE[cur].slice(); if (p.days.length % 3 === 2) keys.push(cur==='1' ? 'sentpic' : 'challenge');
+  if (ids.length < 6) ids.push(...shuffle(all.filter(w=>!ids.includes(w) && !prevIds.has(w.id))).slice(0, 6-ids.length));
+  fresh.forEach(w=>{ if (!p.seen.includes(w.id)) p.seen.push(w.id); });
+  ids.forEach(w=>{ p.shown[w.id] = dn; });
+  /* loại trò chơi: luôn mở đầu bằng "Làm quen", 4 trò còn lại xoay vòng theo ngày nên thứ tự/bộ trò khác mỗi ngày */
+  const pool = DAILY_GAMES[cur] || DAILY_GAMES[7]; let off = (dn + (p.id||'').length) % pool.length, keys;
+  for (let tries=0; tries<pool.length; tries++){ keys = ['learn', ...[0,1,2,3].map(i=>pool[(off+i)%pool.length])]; if (keys.join() !== prevSig) break; off = (off+1) % pool.length; }
   p.mission = {date:t, step:0, keys, newIds:fresh.map(w=>w.id), ids:ids.map(w=>w.id), stars:[], done:false};
   save(); return p.mission;
 }
@@ -635,6 +647,7 @@ const GAMES = {
   1:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['spell','🔤','Xếp chữ'],['phonics','🅰️','Chữ cái đầu'],['sentpic','🎧','Nghe cả câu']],
   7:[['listen','👂','Nghe & chọn'],['match','🧩','Ghép đôi'],['order','🧱','Xếp câu'],['fill','✍️','Điền từ'],['challenge','🚀','Thử thách nâng cao']]
 };
+GAMES[5] = GAMES[5] || GAMES[7];
 function freePlay(){
   if (cur==='1') setTimeout(()=>playSeq([Vv('freeplay')]),350);
   const p = P();
@@ -955,7 +968,7 @@ function parents(id){
       h('p',{class:'mute'},'Tiến độ chỉ lưu trên trình duyệt của thiết bị này. Đổi thiết bị hoặc xóa dữ liệu trình duyệt sẽ mất tiến độ.'),
       resetBox, h('button',{class:'btn soft',onclick:()=>{
         resetBox.replaceChildren(h('p',{},'Xóa toàn bộ tiến độ của '+p.name+'?'),
-          h('div',{class:'row'}, h('button',{class:'btn soft',onclick:()=>parents(p.id)},'Giữ lại'), h('button',{class:'btn',style:'background:var(--acc)',onclick:()=>{ Object.assign(p,{stars:0,months:{},daily:null,days:[],streak:0,last:'',box:{},seen:[],stickers:[],mission:null}); save(); adminScreen(); }},'Xóa hết')));
+          h('div',{class:'row'}, h('button',{class:'btn soft',onclick:()=>parents(p.id)},'Giữ lại'), h('button',{class:'btn',style:'background:var(--acc)',onclick:()=>{ Object.assign(p,{stars:0,months:{},daily:null,days:[],streak:0,last:'',box:{},seen:[],shown:{},stickers:[],mission:null}); save(); adminScreen(); }},'Xóa hết')));
       }},'Xóa tiến độ'))));
 }
 
@@ -964,6 +977,6 @@ loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.sessi
 <script src="v2.js?v=10"></script>
 <script src="plus.js?v=2"></script>
 <script src="motion.js?v=1"></script>
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 </body>
 </html>

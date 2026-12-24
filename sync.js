@@ -31,6 +31,7 @@ function mergeAcc(L, R){
   ['days','seen','stickers','own'].forEach(k=>{ if (Array.isArray(L[k]) || Array.isArray(R[k])) out[k] = uni(L[k], R[k]); });
   if (Array.isArray(out.days)) out.days.sort();
   out.box = Object.assign({}, other.box, base.box); Object.keys(out.box).forEach(k=>{ const a = (L.box||{})[k], b = (R.box||{})[k]; if (a && b) out.box[k] = (a.b>b.b || (a.b===b.b && a.due>=b.due)) ? a : b; });
+  out.shown = Object.assign({}, other.shown, base.shown); Object.keys(out.shown).forEach(k=>{ out.shown[k] = Math.max((L.shown||{})[k]||0, (R.shown||{})[k]||0); });
   const lastNew = (L.last||'') >= (R.last||'') ? L : R; out.last = lastNew.last; out.streak = lastNew.streak;
   if (L.tel && R.tel){ out.tel = JSON.parse(JSON.stringify(base.tel)); }
   out.rev = Math.max(L.rev||0, R.rev||0, Date.now());

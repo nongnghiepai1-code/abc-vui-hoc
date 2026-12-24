@@ -99,3 +99,9 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 - Không đưa mật khẩu, khoá API, ảnh/giọng của trẻ lên dịch vụ bên ngoài; tách nền và thu âm chạy trên máy.
 - Hỏi chú trước khi dùng dịch vụ ngoài mới (đăng ký, trả tiền, mua tên miền, nộp app).
 - Trả lời chú bằng tiếng Việt, ngắn gọn, nói thật cái gì đã/chưa kiểm tra.
+
+## 7c. Bài mỗi ngày không trùng hôm trước (24/12/2026)
+- `missionToday()` (index.html): từ mới = từ chưa học, bỏ các từ có trong nhiệm vụ gần nhất; học hết một vòng thì xoay lại, ưu tiên từ lâu chưa gặp (`p.shown[id]` = số ngày lần cuối). Từ ôn và từ lấp chỗ trống cũng bỏ từ của nhiệm vụ gần nhất.
+- Trò chơi: luôn "Làm quen" rồi 4 trò xoay vòng theo ngày (`DAILY_GAMES`), không bao giờ cùng thứ tự hai ngày liền.
+- Từ mới chưa làm xong không bị bắt học lại hôm sau: hẹn ôn sau 2 ngày.
+- Đã mô phỏng 45 ngày cho lớp 1/5/7: trùng với hôm trước = 0. Sửa luôn lỗi "Chơi tự do" của lớp 5 (thiếu GAMES[5]).
