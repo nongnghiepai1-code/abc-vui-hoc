@@ -434,19 +434,30 @@ function browserSay(text, rate){
 let AUDIO = {}, tok = 0, unlocked = false;
 const A = new Audio();
 fetch('audio/manifest.json').then(r=>r.json()).then(m=>{ AUDIO = m; }).catch(()=>{});
-addEventListener('pointerdown', ()=>{
-  if (unlocked) return; unlocked = true;
-  try { A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; A.play().catch(()=>{}); } catch(e){}
-}, {once:true});
+const unlockAudio = () => {
+  if (unlocked) return;
+  if (!A.paused || A.src.indexOf('audio/')>=0 && !A.ended){ return; }
+  try {
+    A.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    const p = A.play(); if (p && p.then) p.then(()=>{ unlocked = true; }).catch(()=>{}); else unlocked = true;
+    if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+  } catch(e){}
+};
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev, unlockAudio, {passive:true}));
 const E = (text, slow) => ({k:text+(slow?'~':''), t:text, slow:!!slow});
 const Vv = name => { const a = curAcc(); return {k:'v:'+(a && a.vp!=null ? a.vp : '__')+name}; };
 const praise = () => (cur==='1' || Math.random()<.4) ? Vv('praise'+(1+Math.floor(Math.random()*3))) : null;
 function playKey(it){
   return new Promise(res=>{
-    const f = AUDIO[it.k];
-    if (!f){ if (it.t) browserSay(it.t, it.slow?0.7:0.85); return res(); }
-    A.onended = A.onerror = () => res();
-    A.src = 'audio/'+f; A.play().catch(()=>res());
+    const f = AUDIO[it.k]; let done = false, guard = 0;
+    const fin = () => { if (!done){ done = true; clearTimeout(guard); res(); } };
+    /* tệp tiếng lỗi/không phát được (iPhone chặn, mạng yếu...) thì đọc bằng giọng của máy, không để im lặng */
+    const fallback = () => { if (done) return; if (it.t) browserSay(it.t, it.slow?0.7:0.85); fin(); };
+    if (!f) return fallback();
+    guard = setTimeout(fallback, 6000);
+    A.onended = fin; A.onerror = fallback;
+    A.src = 'audio/'+f;
+    const pr = A.play(); if (pr && pr.then) pr.then(()=>{ unlocked = true; }, fallback);
   });
 }
 async function playSeq(items){

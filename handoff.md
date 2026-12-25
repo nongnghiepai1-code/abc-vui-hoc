@@ -109,3 +109,8 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 ## 7d. Mua nhân vật bằng sao (25/12/2026)
 - Lỗi: bấm nhân vật có giá chỉ hiện nút "Mua" ở dòng thông báo cuối trang, ngoài màn hình nên bé tưởng không mua được. Nay: hộp thoại giữa màn hình (`buyDialog` trong avatar3, v2.js) có ảnh, giá, số dư, nút "Mua ngay"/"Để sau"; thiếu sao thì báo còn thiếu bao nhiêu.
 - Giá: váy tiên 5, cánh hoa 20, tím sao 50; Ngọc Mỹ/Rubi/Dâu 30; Cô Emma/Thầy Jack 80 (nhãn "Xịn"). Nhân vật mặc định của mỗi bé và món đang mặc luôn miễn phí (`own3`). Lưu mua: `a.own` 'o3:i', trừ `a.spent`.
+
+## 7e. Sửa mất tiếng phát âm (25/12/2026)
+- Nguyên nhân khả dĩ nhất: service worker (sw.js) trả tệp tiếng từ cache bằng đáp ứng 200 nguyên tệp; Safari/iPhone đòi Range (206) nên tệp tiếng câm, chỉ còn tiếng hiệu ứng WebAudio. Nay sw.js (VER abc-v5) không xử lý /audio/ và mọi request có Range.
+- playKey: tệp lỗi/bị chặn/quá 6 giây thì tự đọc bằng giọng của máy (speechSynthesis) thay vì im lặng. Mở khóa âm thanh thử lại ở mỗi lần chạm cho tới khi phát được.
+- Đã kiểm: 100% từ và câu của lớp 1/5/7 có tệp tiếng; 4 bộ giọng hướng dẫn (chung, m_, r_, d_) đủ.
