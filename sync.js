@@ -10,6 +10,8 @@ const SIG = {}, PULLED = {}, T = {};
 const ST = {last:0, err:'', pulled:0};
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 
+/* ghi chữ ký lúc mở trang, để thay đổi ĐẦU TIÊN (vd. mua nhân vật) cũng được đóng dấu rev và không bị bản cũ trên mạng ghi đè */
+try { Object.values(S.accounts||{}).forEach(a=>{ SIG[a.id] = sigOf(a); }); } catch(e){}
 const _save = save;
 save = function(){
   try {

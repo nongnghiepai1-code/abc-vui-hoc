@@ -98,7 +98,7 @@ function home(){
   const stk = p.stickers.slice(-5);
   mount(h('div',{class:'screen'},
     h('div',{class:'htop'}, logoEl(),
-      h('div',{class:'right'}, h('div',{class:'chip'}, icEl('star'), String(p.stars)),
+      h('div',{class:'right'}, h('div',{class:'chip'}, icEl('star'), String(chBalance(p))),
         h('button',{class:'hav icon-btn','aria-label':'Nhân vật của mình',onclick:()=>avatarScreen()}, htmlEl(avatarHTML(p,'idle',54))))),
     eventFxEl(), ...birthdayBanners(), eventBanner(),
     h('div',{class:'herob home'}, h('div',{class:'tx'}, h('h2',{}, 'Chào '+p.name+'!', h('em',{}, done ? 'Giỏi quá!' : 'Học vui nhé!')), h('p',{}, msg),
@@ -135,7 +135,7 @@ function frame(title, total, gkey){
   mount(h('div',{class:'screen nonav'},
     h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Thoát',onclick:confirmExit}, icEl('x')),
       h('div',{class:'gprog'}, h('div',{class:'bar'}, bar), h('div',{class:'lbl'}, h('span',{}, title), cnt)),
-      h('div',{class:'chip',style:'padding:5px 14px;font-size:18px'}, icEl('star'), String(P().stars)),
+      h('div',{class:'chip',style:'padding:5px 14px;font-size:18px'}, icEl('star'), String(chBalance(P()))),
       (cur==='1' && gkey) ? h('button',{class:'icon-btn','aria-label':'Nghe hướng dẫn',onclick:()=>playSeq([Vv(gkey)])}, icEl('vol')) : null),
     h('h2',{class:'gtitle'}, t[0]), t[1] ? h('div',{class:'gsub'}, t[1]) : null, stage));
   return {stage, prog:i=>{ bar.style.width = Math.round((i+1)/Math.max(1,total)*100)+'%'; cnt.textContent = Math.min(i+1,total)+'/'+total; }};

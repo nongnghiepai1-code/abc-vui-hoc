@@ -114,3 +114,7 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 - Nguyên nhân khả dĩ nhất: service worker (sw.js) trả tệp tiếng từ cache bằng đáp ứng 200 nguyên tệp; Safari/iPhone đòi Range (206) nên tệp tiếng câm, chỉ còn tiếng hiệu ứng WebAudio. Nay sw.js (VER abc-v5) không xử lý /audio/ và mọi request có Range.
 - playKey: tệp lỗi/bị chặn/quá 6 giây thì tự đọc bằng giọng của máy (speechSynthesis) thay vì im lặng. Mở khóa âm thanh thử lại ở mỗi lần chạm cho tới khi phát được.
 - Đã kiểm: 100% từ và câu của lớp 1/5/7 có tệp tiếng; 4 bộ giọng hướng dẫn (chung, m_, r_, d_) đủ.
+
+## 7f. Sao sau khi mua (25/12/2026)
+- Lỗi: ô sao ở trang chủ/đầu màn hình hiện TỔNG sao tích lũy (`p.stars`, dùng cho xếp hạng, không giảm) nên mua xong thấy sao "giữ nguyên". Nay các ô sao hiện ví còn lại `chBalance(p)`; "sao tích lũy" ở thống kê và bảng xếp hạng vẫn là tổng.
+- sync.js: chữ ký hồ sơ được ghi ngay lúc mở trang, để lần lưu đầu tiên (vd. mua nhân vật) cũng đóng dấu rev, tránh bản cũ trên mạng ghi đè.

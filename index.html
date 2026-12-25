@@ -557,7 +557,7 @@ function home(){
   mount(h('div',{class:'screen'},
     h('div',{class:'topbar'},
       h('button',{class:'icon-btn','aria-label':'Đăng xuất',title:'Đăng xuất',onclick:loginScreen},'🚪'),
-      h('div',{class:'row'}, h('div',{class:'chip'}, '⭐ '+p.stars), h('button',{class:'chip','aria-label':'Bảng xếp hạng',onclick:()=>boardScreen(null,'home')}, '🏆 Xếp hạng')),
+      h('div',{class:'row'}, h('div',{class:'chip'}, '⭐ '+chBalance(p)), h('button',{class:'chip','aria-label':'Bảng xếp hạng',onclick:()=>boardScreen(null,'home')}, '🏆 Xếp hạng')),
       h('button',{class:'icon-btn','aria-label':S.mute?'Bật âm thanh':'Tắt âm thanh',onclick:()=>{S.mute=!S.mute;save();home();}}, S.mute?'🔇':'🔊')),
     eventFxEl(), ...birthdayBanners(), eventBanner(),
     h('div',{class:'hero'},
@@ -985,9 +985,9 @@ function parents(id){
 
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
-<script src="v2.js?v=11"></script>
+<script src="v2.js?v=12"></script>
 <script src="plus.js?v=2"></script>
 <script src="motion.js?v=1"></script>
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
 </body>
 </html>
