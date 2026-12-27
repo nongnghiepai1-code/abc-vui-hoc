@@ -43,6 +43,14 @@ function mergeAcc(L, R){
     m.day = x.date === y.date ? {date:x.date, stars:Math.max(x.stars, y.stars)} : (x.date > y.date ? x : y);
     out.math = m;
   }
+  /* cờ vua: số ván và sao trong ngày lấy số cao nhất, ván dở lấy bản mới hơn */
+  if (L.chess || R.chess){
+    const a = L.chess||{}, b = R.chess||{}, c = Object.assign({}, base.chess || other.chess);
+    ['wins','losses','draws'].forEach(k=>{ c[k] = Math.max(a[k]||0, b[k]||0); });
+    const x = a.day||{date:'',stars:0}, y = b.day||{date:'',stars:0};
+    c.day = x.date === y.date ? {date:x.date, stars:Math.max(x.stars, y.stars)} : (x.date > y.date ? x : y);
+    out.chess = c;
+  }
   if (L.tel && R.tel){ out.tel = JSON.parse(JSON.stringify(base.tel)); }
   out.rev = Math.max(L.rev||0, R.rev||0, Date.now());
   return out;

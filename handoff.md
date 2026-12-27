@@ -135,3 +135,8 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 ## 7i. Chợ trái cây, toán lớp 1 (27/12/2026) — cuối math.js
 - 8 câu/lượt, chọn số 0–10. Nấc: cộng trong 5 → cộng trong 10 → trừ trong 10 → trộn, không hình. Chạm từng quả để đếm.
 - Đọc đề bằng giọng máy `vi-VN` (speechSynthesis), chưa có tệp thu sẵn. Dùng chung `p.math` và trần 20 sao/ngày.
+
+## 7j. Cờ vua (27/12/2026) — chess-logic.js, chess.js
+- Ô trên trang chủ cho mọi lớp. Đấu với máy: lớp 1 "Gà con" (gần ngẫu nhiên, không cố chiếu hết), lớp 5 "Cáo nhỏ" (tính 1 nước, 25% đi ngẫu nhiên), lớp 7 "Đại bàng" (tính 3 nước). Đi lại/gợi ý: 99/3/1. Có chế độ hai bạn (không tính sao).
+- Sao: thắng 5, hòa 2, thua mà đi ≥15 nước 1; tối đa 10/ngày. Dữ liệu `p.chess` (kèm ván dở), gộp trong `mergeAcc`.
+- Kiểm thử luật: `node tools/test-chess.js` (perft).
