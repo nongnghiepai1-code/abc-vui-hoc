@@ -477,16 +477,20 @@ img{decoding:async}
 /* Cờ vua (chess.js) */
 .advban.chessban{background:linear-gradient(135deg,#1F6F54,#14496B)}
 .screen.cscr{gap:10px;padding-bottom:20px}
-.cboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:440px;margin:0 auto;border:3px solid #5B3A22;border-radius:8px;overflow:hidden}
-.csq{position:relative;aspect-ratio:1;min-width:0;border:0;padding:0;font-size:clamp(28px,9.4vw,42px);line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols2',sans-serif}
-.csq.lt{background:#F4DFC0}.csq.dk{background:#C08A5B}
-.csq.last{box-shadow:inset 0 0 0 40px rgba(255,214,0,.35)}
-.csq.sel{box-shadow:inset 0 0 0 4px #1D4ED8}
-.csq.tip{box-shadow:inset 0 0 0 5px #16A34A}
-.csq.chk{background:#EF6A6A}
-.csq.go::after{content:'';position:absolute;inset:36%;border-radius:50%;background:rgba(22,101,52,.65)}
-.csq.eat{box-shadow:inset 0 0 0 4px #DC2626}
-.cw{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000}
-.cb{color:#1c1c1c}
+.csky{width:100%;border-radius:18px;display:block}
+/* bàn cờ theo ảnh mẫu: khung gỗ viền vàng, ô kem và xanh ngọc, quân đứng cao hơn ô */
+.cboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:440px;margin:0 auto;padding:14px 4px 5px;background:linear-gradient(#8A3D22,#5E2313);border:3px solid #E9B949;border-radius:14px;box-shadow:0 6px 14px rgba(40,20,10,.35)}
+.csq{position:relative;aspect-ratio:1;min-width:0;border:0;padding:0}
+.csq.lt{background:#F8E6BD}.csq.dk{background:#12604F}
+.cpc{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:108%;width:auto;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
+.cboard .cK{height:140%}.cboard .cQ{height:130%}.cboard .cB,.cboard .cN{height:119%}.cboard .cR{height:109%}.cboard .cP{height:92%}
+.csq.last{box-shadow:inset 0 0 0 40px rgba(255,214,0,.4)}
+.csq.sel{box-shadow:inset 0 0 0 40px rgba(64,156,255,.55)}
+.csq.sel .cpc{bottom:14%}
+.csq.tip{box-shadow:inset 0 0 0 5px #38E06B}
+.csq.chk{background:#E5484D}
+.csq.go::after{content:'';position:absolute;inset:35%;z-index:2;border-radius:50%;background:#3DDC84;border:2px solid #0B3D2E;pointer-events:none}
+.csq.eat{box-shadow:inset 0 0 0 4px #FF3B30}
+.cpro{display:inline-flex;align-items:center;gap:4px}.cpro .cpc{position:static;transform:none;height:34px}
 .ctools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-.chow{display:flex;gap:10px;margin:8px 0 0;align-items:center}.chow>span:first-child{font-size:30px;width:34px;text-align:center}
+.chow{display:flex;gap:10px;margin:8px 0 0;align-items:center}.chow>span:first-child{position:relative;flex:0 0 40px;height:48px}.chow .cpc{height:100%;bottom:0}

@@ -4,7 +4,8 @@
 'use strict';
 (function(){
 const CHESS_CAP = 10;
-const GLYPH = {K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟'};
+/* quân cờ cắt từ ảnh mẫu của gia đình: trắng ngà viền vàng, xanh đêm viền bạc */
+const pieceImg = (t, white) => h('img',{class:'cpc c'+t, src:'art/chess/'+(white?'w':'b')+t.toLowerCase()+'.png', alt:'', draggable:'false'});
 const NAME = {K:'Vua', Q:'Hậu', R:'Xe', B:'Tượng', N:'Mã', P:'Tốt'};
 const HOW = {K:'đi một ô, mọi hướng. Phải giữ Vua an toàn.', Q:'đi thẳng hoặc chéo, xa bao nhiêu cũng được.', R:'đi thẳng ngang, dọc.',
   B:'đi chéo.', N:'nhảy hình chữ L, được nhảy qua quân khác.', P:'đi thẳng 1 ô (lần đầu được 2), ăn quân chéo.'};
@@ -24,12 +25,13 @@ function menu(){
   const saved = d.saved && d.saved.s;
   mount(h('div',{class:'screen nonav cscr'},
     h('div',{class:'gtop'}, h('button',{class:'icon-btn','aria-label':'Về trang chủ',onclick:home}, icEl('left')), h('h2',{class:'advh'}, '♟️ Cờ vua'), h('div',{class:'chip'}, icEl('star'), String(chBalance(p)))),
+    h('img',{class:'csky',src:'art/chess/sky.jpg',alt:''}),
     h('p',{class:'morder'}, 'Đối thủ của con: ', h('b',{}, lv.who)),
     h('p',{class:'mute',style:'text-align:center;margin:0'}, 'Thắng '+d.wins+' · Hòa '+d.draws+' · Thua '+d.losses+' · Sao cờ hôm nay '+d.day.stars+'/'+CHESS_CAP),
     saved ? h('button',{class:'btn block',onclick:()=>play(d.saved.two, d.saved)}, 'Đánh tiếp ván dở ▶') : null,
     h('button',{class:'btn block'+(saved?' soft':''),onclick:()=>play(false)}, 'Đấu với máy'),
     h('button',{class:'btn soft block',onclick:()=>play(true)}, '👫 Hai bạn đấu nhau'),
-    h('div',{class:'card'}, h('b',{}, 'Cách đi của các quân'), Object.keys(GLYPH).map(k=>h('p',{class:'chow'}, h('span',{}, GLYPH[k]+'\uFE0E'), h('span',{}, h('b',{}, NAME[k]+': '), HOW[k]))))));
+    h('div',{class:'card'}, h('b',{}, 'Cách đi của các quân'), Object.keys(NAME).map(k=>h('p',{class:'chow'}, h('span',{}, pieceImg(k, true)), h('span',{}, h('b',{}, NAME[k]+': '), HOW[k]))))));
 }
 
 function play(two, saved){
@@ -58,13 +60,13 @@ function paint(){
     if (G.last && (G.last.f===i || G.last.t===i)) cls.push('last');
     if (G.tip && (G.tip.f===i || G.tip.t===i)) cls.push('tip');
     if (i===check) cls.push('chk');
-    const label = 'abcdefgh'[i&7]+(8-(i>>3))+(pc ? ' '+NAME[pc.toUpperCase()]+(Co.isW(pc)?' trắng':' đen') : '');
-    return h('button',{class:cls.join(' '),'aria-label':label,onclick:()=>tap(i)}, pc ? h('span',{class:Co.isW(pc)?'cw':'cb'}, GLYPH[pc.toUpperCase()]+'\uFE0E') : null);
+    const label = 'abcdefgh'[i&7]+(8-(i>>3))+(pc ? ' '+NAME[pc.toUpperCase()]+(Co.isW(pc)?' trắng':' xanh') : '');
+    return h('button',{class:cls.join(' '),'aria-label':label,onclick:()=>tap(i)}, pc ? pieceImg(pc.toUpperCase(), Co.isW(pc)) : null);
   }));
-  G.turn.textContent = G.over ? 'Ván cờ kết thúc' : G.two ? 'Lượt quân '+(s.w?'TRẮNG':'ĐEN') : s.w ? 'Đến lượt con (quân trắng)' : 'Máy đang nghĩ...';
+  G.turn.textContent = G.over ? 'Ván cờ kết thúc' : G.two ? 'Lượt quân '+(s.w?'TRẮNG':'XANH') : s.w ? 'Đến lượt con (quân trắng)' : 'Máy đang nghĩ...';
   const tools = [];
   if (G.over) tools.push(h('button',{class:'btn block',onclick:()=>play(G.two)}, 'Ván mới'));
-  else if (G.promo) tools.push(h('b',{}, 'Phong cấp thành:'), ...G.promo.map(m=>h('button',{class:'btn soft sm',onclick:()=>move(m)}, NAME[m.p.toUpperCase()])));
+  else if (G.promo) tools.push(h('b',{}, 'Phong cấp thành:'), ...G.promo.map(m=>h('button',{class:'btn soft sm cpro',onclick:()=>move(m)}, pieceImg(m.p.toUpperCase(), Co.isW(m.p)), NAME[m.p.toUpperCase()])));
   else {
     if (!G.two) tools.push(
       h('button',{class:'btn soft sm',disabled:!G.hist.length || !G.undo || G.busy,onclick:undo}, '↩ Đi lại'+(G.undo<99?' ('+G.undo+')':'')),
@@ -118,7 +120,7 @@ function hint(){
 function finish(end){
   G.over = true; const d = D(), loserWhite = G.s.w;
   let text, got = 0;
-  if (G.two) text = end==='mate' ? 'Chiếu hết! Quân '+(loserWhite?'ĐEN':'TRẮNG')+' thắng.' : WHY[end]+'.';
+  if (G.two) text = end==='mate' ? 'Chiếu hết! Quân '+(loserWhite?'XANH':'TRẮNG')+' thắng.' : WHY[end]+'.';
   else {
     const res = end!=='mate' ? 'draws' : loserWhite ? 'losses' : 'wins'; d[res]++;
     const want = res==='wins' ? 5 : res==='draws' ? 2 : G.mine >= 15 ? 1 : 0;
