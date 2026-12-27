@@ -440,3 +440,36 @@ img{decoding:async}
 @keyframes advhit{0%{transform:scale(1)}30%{transform:scale(.7) rotate(-14deg);filter:brightness(1.8)}100%{transform:scale(1)}}@keyframes advlaugh{30%{transform:scale(1.25) rotate(8deg)}60%{transform:scale(1.15) rotate(-8deg)}100%{transform:scale(1)}}
 .advboss .bhp{flex:1;height:26px;border-radius:14px;background:#E7E4F6;position:relative;overflow:hidden}.advboss .bhp i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#E0507A,#FF9F1C);transition:width .4s}.advboss .bhp b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .advrank .advrk>div{flex:1;min-width:0}.advrank small{display:block}
+
+/* ---------- Tiệm bánh phân số (math.js) ---------- */
+.advban.mathban{background:linear-gradient(135deg,#C2410C,#BE185D)}
+.screen.mscr{gap:8px;padding-bottom:20px}
+.morder{margin:0;text-align:center}
+.mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;min-width:1.6em;gap:0}
+.mfrac>span:first-child{border-bottom:3px solid currentColor;padding:0 4px}
+.mq{font-size:28px;font-weight:900;text-align:center}
+.mbar{display:flex;height:36px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:5px 0;background:#fff}
+.mbar i{flex:1;border-right:1px solid var(--ink)}
+.mbar i:last-child{border-right:0}
+.mbar i.a{background:#F2A03D}
+.mbar i.b{background:#D9577B}
+.mans{display:flex;justify-content:center}
+.mans .mfrac{gap:4px}
+.mbox{min-width:76px;height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:26px;font-weight:900;color:var(--ink)}
+.mbox.on{border-color:var(--ink);box-shadow:0 0 0 3px #F2A03D}
+.mmsg{min-height:48px;text-align:center}
+.mmsg.good{color:#1F7A4D;font-weight:900}
+.mpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mkey{min-height:48px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:21px;font-weight:900;color:var(--ink)}
+.mpad .mhelp,.mpad .mgo{grid-column:span 2;width:100%}
+
+/* Chợ trái cây (lớp 1) */
+.morder.big{font-size:22px;font-weight:900}
+.msum{font-size:40px;font-weight:900;text-align:center}
+.mpics{display:flex;flex-direction:column;gap:8px}
+.mgroup{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border:2px dashed var(--line);border-radius:16px;background:#fff}
+.mfruit{position:relative;min-height:52px;border:0;background:none;font-size:34px;padding:0}
+.mfruit.gone{opacity:.3;text-decoration:line-through}
+.mfruit[data-n]::after{content:attr(data-n);position:absolute;right:2px;bottom:0;min-width:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:15px;font-weight:900;line-height:22px}
+.mpad.five{grid-template-columns:repeat(4,1fr)}
+.mpad.five .mkey{min-height:54px;font-size:26px}

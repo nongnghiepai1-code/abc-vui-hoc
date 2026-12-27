@@ -124,3 +124,14 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 - Dùng từ/câu/giọng thu sẵn của từng lớp; đáp án nhiễu chọn theo độ giống chữ + cùng bài; ưu tiên từ đã học (nếu ≥14 từ).
 - Sao: tối đa 40/ngày riêng cho Đấu trường (ADV_CAP), +2 sao lần đầu mỗi trò mỗi ngày, trò "của ngày" thưởng ×1.5 (xoay theo ngày). Điểm tích lũy `p.adv.pts` -> 5 cấp: Tập sự, Chiến binh, Cao thủ, Bậc thầy, Huyền thoại. Dữ liệu: `p.adv` {pts,best,plays,day}.
 - Mở rộng sau này: thêm trò vào MODES + MODEFN + QT (sinh câu hỏi) trong adv.js.
+
+## 7h. Tiệm bánh phân số, môn toán đầu tiên (27/12/2026) — math.js
+- Ô trên trang chủ, chỉ hiện cho lớp 5 và 7. Mỗi lượt 8 đơn cộng/trừ phân số, 4 nấc (cùng mẫu → mẫu chia hết → khác mẫu → không hình, có trừ); tự lên/xuống nấc.
+- Sinh đề + chấm: `math-logic.js` (chấm theo giá trị; nhận ra lỗi cộng cả mẫu, quên đổi tử). Kiểm thử: `node tools/test-math.js`.
+- Sao: tối đa 20/ngày riêng cho toán (`MATH_CAP`), 2 sao nếu đúng ngay, 1 sao nếu có sai/gợi ý. Cộng vào tổng sao và xếp hạng tháng. Không tính vào chuỗi ngày.
+- Dữ liệu `p.math` {level, plays, right, err, day}; `mergeAcc` trong `sync.js` đã gộp.
+- Chưa làm: giọng đọc thu sẵn, báo cáo lỗi cho phụ huynh, thử trên điện thoại thật.
+
+## 7i. Chợ trái cây, toán lớp 1 (27/12/2026) — cuối math.js
+- 8 câu/lượt, chọn số 0–10. Nấc: cộng trong 5 → cộng trong 10 → trừ trong 10 → trộn, không hình. Chạm từng quả để đếm.
+- Đọc đề bằng giọng máy `vi-VN` (speechSynthesis), chưa có tệp thu sẵn. Dùng chung `p.math` và trần 20 sao/ngày.

@@ -35,6 +35,14 @@ function mergeAcc(L, R){
   out.box = Object.assign({}, other.box, base.box); Object.keys(out.box).forEach(k=>{ const a = (L.box||{})[k], b = (R.box||{})[k]; if (a && b) out.box[k] = (a.b>b.b || (a.b===b.b && a.due>=b.due)) ? a : b; });
   out.shown = Object.assign({}, other.shown, base.shown); Object.keys(out.shown).forEach(k=>{ out.shown[k] = Math.max((L.shown||{})[k]||0, (R.shown||{})[k]||0); });
   const lastNew = (L.last||'') >= (R.last||'') ? L : R; out.last = lastNew.last; out.streak = lastNew.streak;
+  /* toán: sao trong ngày và số đơn lấy số cao nhất, nấc khó lấy bản mới hơn */
+  if (L.math || R.math){
+    const a = L.math||{}, b = R.math||{}, m = Object.assign({}, other.math, base.math);
+    ['plays','right'].forEach(k=>{ m[k] = Math.max(a[k]||0, b[k]||0); });
+    const x = a.day||{date:'',stars:0}, y = b.day||{date:'',stars:0};
+    m.day = x.date === y.date ? {date:x.date, stars:Math.max(x.stars, y.stars)} : (x.date > y.date ? x : y);
+    out.math = m;
+  }
   if (L.tel && R.tel){ out.tel = JSON.parse(JSON.stringify(base.tel)); }
   out.rev = Math.max(L.rev||0, R.rev||0, Date.now());
   return out;
