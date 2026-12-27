@@ -326,7 +326,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:400px){.opts.pic .opt{font-size:46px}.word{font-size:44px}.step{font-size:11px}}
 </style>
-<link rel="stylesheet" href="theme.css?v=18">
+<link rel="stylesheet" href="theme.css?v=20">
 </head>
 <body>
 <div id="app"></div>
@@ -986,6 +986,7 @@ function parents(id){
 loadContent().then(cloudInit).then(()=>{ loadS(); migrate(); const sid = S.session; if (sid && S.accounts[sid] && S.accounts[sid].pw){ ACC = sid; cur = S.accounts[sid].grade; home(); } else loginScreen(); }).catch(()=>{ $app.textContent = 'Không tải được bài học. Hãy kiểm tra mạng rồi tải lại trang.'; });
 </script>
 <script src="v2.js?v=12"></script>
+<script src="adv.js?v=2"></script>
 <script src="plus.js?v=2"></script>
 <script src="motion.js?v=1"></script>
 <script src="sync.js?v=4"></script>

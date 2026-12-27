@@ -118,3 +118,9 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 ## 7f. Sao sau khi mua (25/12/2026)
 - Lỗi: ô sao ở trang chủ/đầu màn hình hiện TỔNG sao tích lũy (`p.stars`, dùng cho xếp hạng, không giảm) nên mua xong thấy sao "giữ nguyên". Nay các ô sao hiện ví còn lại `chBalance(p)`; "sao tích lũy" ở thống kê và bảng xếp hạng vẫn là tổng.
 - sync.js: chữ ký hồ sơ được ghi ngay lúc mở trang, để lần lưu đầu tiên (vd. mua nhân vật) cũng đóng dấu rev, tránh bản cũ trên mạng ghi đè.
+
+## 7g. Đấu trường nâng cao (27/12/2026) — adv.js
+- Nút "Đấu trường nâng cao" trên trang chủ (trên ô Nói chuyện). 4 trò: Chạy đua 60 giây (combo, sai trừ 4 giây), Thám tử nghe-gõ (gõ từ/cả câu, gợi ý chữ đầu), Câu nào đúng? (câu bị xáo trộn, 3 tim), Đại chiến Trùm cuối (HP 100, 3 tim, câu hỏi hỗn hợp).
+- Dùng từ/câu/giọng thu sẵn của từng lớp; đáp án nhiễu chọn theo độ giống chữ + cùng bài; ưu tiên từ đã học (nếu ≥14 từ).
+- Sao: tối đa 40/ngày riêng cho Đấu trường (ADV_CAP), +2 sao lần đầu mỗi trò mỗi ngày, trò "của ngày" thưởng ×1.5 (xoay theo ngày). Điểm tích lũy `p.adv.pts` -> 5 cấp: Tập sự, Chiến binh, Cao thủ, Bậc thầy, Huyền thoại. Dữ liệu: `p.adv` {pts,best,plays,day}.
+- Mở rộng sau này: thêm trò vào MODES + MODEFN + QT (sinh câu hỏi) trong adv.js.
