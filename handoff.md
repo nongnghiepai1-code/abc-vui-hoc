@@ -124,3 +124,10 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 - Dùng từ/câu/giọng thu sẵn của từng lớp; đáp án nhiễu chọn theo độ giống chữ + cùng bài; ưu tiên từ đã học (nếu ≥14 từ).
 - Sao: tối đa 40/ngày riêng cho Đấu trường (ADV_CAP), +2 sao lần đầu mỗi trò mỗi ngày, trò "của ngày" thưởng ×1.5 (xoay theo ngày). Điểm tích lũy `p.adv.pts` -> 5 cấp: Tập sự, Chiến binh, Cao thủ, Bậc thầy, Huyền thoại. Dữ liệu: `p.adv` {pts,best,plays,day}.
 - Mở rộng sau này: thêm trò vào MODES + MODEFN + QT (sinh câu hỏi) trong adv.js.
+
+## 7h. Cờ vua hoàng gia (chess-engine.js + chess.js + art/chess/)
+- Hình gốc do chú gửi → tách 12 quân bằng Vision (Swift, trên máy), dựng lại bàn trống (art/chess/board.webp, 1254×1254) từ chính các ô cẩm thạch của hình; hero.webp là hình gốc.
+- Bàn là hình thang đối xứng quanh x=630: nửa rộng w(y)=454+0.075(y-490)+7·t^2.2; hàng chia theo phối cảnh (1/w tuyến tính). Công thức nằm trong chess.js (Wf, yOfV, xOfU, pointToUV); sprite đặt theo đáy quân ở 0.93 chiều cao ô, cỡ = FS(0.8)·rộng ô·hệ số.
+- chess-engine.js: luật đầy đủ, perft khớp (20/400/8902/197281; kiwipete 48/2039/97862). Máy: Dễ (ngẫu nhiên 55% + 1 nước), Vừa (độ sâu 2), Khó (độ sâu 4, 1,5 giây).
+- Sao: thắng Dễ 2 / Vừa 4 / Khó 7, hoà 1/2/3; bớt 1 sao mỗi gợi ý; +1 thắng lần đầu mỗi mức mỗi ngày; trần CH_CAP=15 sao/ngày, tách riêng. Dữ liệu p.chess.
+- Banner .chban ngay dưới .advban. Hook kiểm thử: chessGame(level, side) trả {st, setup(fen), clickSq}.
