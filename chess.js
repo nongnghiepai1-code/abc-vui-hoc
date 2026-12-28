@@ -8,7 +8,7 @@ const E_ = window.ChessEngine;
 const CH_CAP = 15;
 const IMG = 1254, Y0 = 126, Y8 = 1098;
 const ASSET = 'art/chess/';
-const FS = 0.7; // cỡ quân so với ô (nhỏ lại cho hàng sau không đè hàng tốt)
+const FS = 0.76; // cỡ quân so với ô (nhỏ lại cho hàng sau không đè hàng tốt)
 /* [rộng, cao, tâm đáy, rộng đáy, hệ số] của từng hình quân (ảnh cắt từ bức tranh) */
 const SP = {"wR":[130,204,63.5,128,0.996],"wN":[122,196,61.5,118,0.923],"wB":[115,221,57.0,115,0.888],"wQ":[126,213,66.5,118,0.919],"wK":[146,230,70.0,129,1.028],"wP":[87,128,41.0,83,0.708],"bR":[104,147,52.0,103,0.996],"bN":[97,142,48.5,96,0.923],"bB":[91,161,45.0,91,0.888],"bQ":[104,167,54.0,95,0.919],"bK":[118,180,54.0,109,1.028],"bP":[89,116,41.5,80,0.708]};
 const LET = {1:'P',2:'N',3:'B',4:'R',5:'Q',6:'K'};
