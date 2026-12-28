@@ -6,9 +6,9 @@
 (function(){
 const E_ = window.ChessEngine;
 const CH_CAP = 15;
-const IMG = 1254, Y0 = 126, Y8 = 1098;
+const IMG = 800; // bàn phẳng: 8×8 ô vuông bằng nhau, mỗi ô 100
 const ASSET = 'art/chess/';
-const FS = 0.76; // cỡ quân so với ô (nhỏ lại cho hàng sau không đè hàng tốt)
+const FS = 0.74; // cỡ quân so với ô
 /* [rộng, cao, tâm đáy, rộng đáy, hệ số] của từng hình quân (ảnh cắt từ bức tranh) */
 const SP = {"wR":[130,204,63.5,128,0.996],"wN":[122,196,61.5,118,0.923],"wB":[115,221,57.0,115,0.888],"wQ":[126,213,66.5,118,0.919],"wK":[146,230,70.0,129,1.028],"wP":[87,128,41.0,83,0.708],"bR":[104,147,52.0,103,0.996],"bN":[97,142,48.5,96,0.923],"bB":[91,161,45.0,91,0.888],"bQ":[104,167,54.0,95,0.919],"bK":[118,180,54.0,109,1.028],"bP":[89,116,41.5,80,0.708]};
 const LET = {1:'P',2:'N',3:'B',4:'R',5:'Q',6:'K'};
@@ -22,14 +22,12 @@ const snd_ = n => { try { snd(n); } catch(e){} };
 const say_ = t => { try { say(t); } catch(e){} };
 let RUN = 0;
 
-/* ---------- hình học bàn cờ (giống lúc dựng bàn trống) ---------- */
-const Wf = y => 454 + 0.075*(y-490) + 7*Math.pow(Math.min(1,Math.max(0,(y-Y0)/972)), 2.2);
-const w0 = Wf(Y0), w8 = Wf(Y8);
-function yOfV(v){ const wv = 1/(1/w0 - (v/8)*(1/w0 - 1/w8)); let lo = Y0, hi = Y8; for (let i=0;i<40;i++){ const m=(lo+hi)/2; if (Wf(m) < wv) lo = m; else hi = m; } return (lo+hi)/2; }
-const xOfU = (u, y) => 630 + (u-4)*Wf(y)/4;
-const YV = []; for (let k=0;k<=80;k++) YV.push(yOfV(k/10));
-const yV = v => { const k = Math.min(79, Math.max(0, Math.floor(v*10))), t = v*10-k; return YV[k]*(1-t) + YV[k+1]*t; };
-function pointToUV(px, py){ if (py < Y0 || py > Y8) return null; const w = Wf(py), v = 8*(1/w0-1/w)/(1/w0-1/w8), u = 4+4*(px-630)/w; if (u<0||u>=8||v<0||v>=8) return null; return {u, v}; }
+
+/* ---------- hình học bàn cờ phẳng ---------- */
+const Wf = () => 400;
+const yV = v => v*100;
+const xOfU = (u) => u*100;
+function pointToUV(px, py){ const u = px/100, v = py/100; if (u<0||u>=8||v<0||v>=8) return null; return {u, v}; }
 
 /* ---------- dữ liệu hồ sơ ---------- */
 function C(){ const p = P(); p.chess = p.chess || {plays:0, wins:{e:0,m:0,h:0}, draws:0}; return p.chess; }
@@ -78,7 +76,7 @@ function game(level, mySide){
 
   /* đặt hình quân lên bàn theo hình học thật */
   function place(el, k, sq){
-    const {u,j} = uvOf(sq), s = SP[k], yb = yV(j+0.95), xc = xOfU(u+0.5, yb), tw = Wf(yb)/4;
+    const {u,j} = uvOf(sq), s = SP[k], yb = yV(j+0.93), xc = xOfU(u+0.5), tw = Wf()/4;
     const dw = FS*tw*s[4]*s[0]/s[3], sc = dw/s[0], dh = s[1]*sc;
     el.style.width = (dw/IMG*100)+'%'; el.style.left = ((xc - s[2]*sc)/IMG*100)+'%'; el.style.top = ((yb - dh)/IMG*100)+'%'; el.style.zIndex = String(10+j);
     return {left:xc - s[2]*sc, top:yb-dh, sc, k};
@@ -91,11 +89,11 @@ function game(level, mySide){
 
   /* lớp tô sáng (SVG) */
   function poly(sq, cls, shrink){
-    const {u,j} = uvOf(sq), pad = shrink||0; const pts = [[u+pad,j+pad],[u+1-pad,j+pad],[u+1-pad,j+1-pad],[u+pad,j+1-pad]].map(([a,b])=>{ const y = yV(b); return xOfU(a,y).toFixed(1)+','+y.toFixed(1); }).join(' ');
+    const {u,j} = uvOf(sq), pad = shrink||0; const pts = [[u+pad,j+pad],[u+1-pad,j+pad],[u+1-pad,j+1-pad],[u+pad,j+1-pad]].map(([a,b])=>{ const y = yV(b); return xOfU(a).toFixed(1)+','+y.toFixed(1); }).join(' ');
     return '<polygon class="'+cls+'" points="'+pts+'"/>';
   }
   function dot(sq, cap){
-    const {u,j} = uvOf(sq), y = yV(j+(cap?0.84:0.58)), x = xOfU(u+0.5,y), tw = Wf(y)/4;
+    const {u,j} = uvOf(sq), y = yV(j+(cap?0.84:0.58)), x = xOfU(u+0.5), tw = Wf()/4;
     return cap ? '<ellipse class="tgcap" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(tw*0.46).toFixed(1)+'" ry="'+(tw*0.2).toFixed(1)+'"/>'
                : '<ellipse class="tgdot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(tw*0.22).toFixed(1)+'" ry="'+(tw*0.13).toFixed(1)+'"/>';
   }
