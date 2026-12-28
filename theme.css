@@ -501,8 +501,8 @@ img{decoding:async}
 .chwho{font-weight:900;font-size:15px;color:var(--ink,#26244A)}
 .chtray{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0;max-width:62%;min-height:26px}
 .chtray img{height:26px;margin-left:-6px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.chwrap{width:min(100%,640px,calc(100vh - 330px));min-width:280px;margin:2px auto 4px}
-.chboard{position:relative;aspect-ratio:1/1;width:100%;background:#2b1a5e url(art/chess/board.webp?v=2) center/100% 100% no-repeat;border-radius:16px;overflow:hidden;box-shadow:0 8px 0 rgba(38,36,74,.22);touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+.chwrap{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:1080/1110;width:min(calc(100% + 20px),760px,calc((100vh - 290px)*0.973));min-width:280px;margin:2px auto 4px;left:0;box-shadow:0 8px 0 rgba(38,36,74,.22)}
+.chboard{position:absolute;left:-8.33%;top:-3.6%;aspect-ratio:1/1;width:116.1%;background:#2b1a5e url(art/chess/board.webp?v=2) center/100% 100% no-repeat;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
 .chsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .chp{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(0 3px 2px rgba(20,0,40,.5));transition:left .35s ease,top .35s ease,opacity .35s,transform .35s;-webkit-user-drag:none}
 .chp.cap{opacity:0;transform:scale(.35) translateY(-20px)}
