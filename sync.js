@@ -46,9 +46,10 @@ function mergeAcc(L, R){
   /* cờ vua: số ván và sao trong ngày lấy số cao nhất, ván dở lấy bản mới hơn */
   if (L.chess || R.chess){
     const a = L.chess||{}, b = R.chess||{}, c = Object.assign({}, base.chess || other.chess);
-    ['wins','losses','draws'].forEach(k=>{ c[k] = Math.max(a[k]||0, b[k]||0); });
-    const x = a.day||{date:'',stars:0}, y = b.day||{date:'',stars:0};
-    c.day = x.date === y.date ? {date:x.date, stars:Math.max(x.stars, y.stars)} : (x.date > y.date ? x : y);
+    c.plays = Math.max(a.plays||0, b.plays||0); c.draws = Math.max(a.draws||0, b.draws||0);
+    c.wins = {}; ['e','m','h'].forEach(k=>{ c.wins[k] = Math.max((a.wins&&a.wins[k])||0, (b.wins&&b.wins[k])||0); });
+    const x = a.day||{date:'',stars:0,first:{}}, y = b.day||{date:'',stars:0,first:{}};
+    c.day = x.date === y.date ? {date:x.date, stars:Math.max(x.stars,y.stars), first:Object.assign({}, x.first, y.first)} : (x.date > y.date ? x : y);
     out.chess = c;
   }
   if (L.tel && R.tel){ out.tel = JSON.parse(JSON.stringify(base.tel)); }
