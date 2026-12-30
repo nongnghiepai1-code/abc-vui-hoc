@@ -150,3 +150,6 @@ Bật đồng bộ nhiều máy: chú phải bấm Connect + Allow cho Supabase 
 
 ## 7k. Cờ vua hoàng gia THAY bản cờ vua cũ (28/12/2026)
 Bản 7j (chess-logic.js, ảnh quân xanh) đã bị thay bằng 7h theo ảnh mới của chú. Dữ liệu p.chess đổi dạng (wins theo mức e/m/h, day.first); sync.js đã sửa gộp. Mất: chế độ hai bạn đấu nhau và lưu ván dở (nếu cần thì thêm lại).
+
+## 7l. Mục Chơi đầy đủ + lưới an toàn (31/12/2026)
+hub.js (nạp cuối): mục Chơi thêm Đấu trường, Cờ vua, Toán, Nói chuyện, Từ vựng; hàm màn hình lỗi thì hiện thẻ 'Về trang chủ/Tải lại' thay vì trang trắng. Trang có CSP chặn eval, không dùng eval. chess.js chuẩn hoá dữ liệu p.chess cũ (wins là số).

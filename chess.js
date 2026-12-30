@@ -30,8 +30,11 @@ const xOfU = (u) => u*100;
 function pointToUV(px, py){ const u = px/100, v = py/100; if (u<0||u>=8||v<0||v>=8) return null; return {u, v}; }
 
 /* ---------- dữ liệu hồ sơ ---------- */
-function C(){ const p = P(); p.chess = p.chess || {plays:0, wins:{e:0,m:0,h:0}, draws:0}; return p.chess; }
-function dayState(){ const c = C(), t = TODAY(); if (!c.day || c.day.date !== t) c.day = {date:t, stars:0, first:{}}; return c.day; }
+function C(){ const p = P(); let c = p.chess;
+  if (!c || typeof c !== 'object') c = p.chess = {};
+  if (!c.wins || typeof c.wins !== 'object') c.wins = {e:0,m:0,h:0};   // dữ liệu cờ vua bản cũ: wins là một số
+  c.plays = c.plays|0; c.draws = c.draws|0; return c; }
+function dayState(){ const c = C(), t = TODAY(); if (!c.day || c.day.date !== t) c.day = {date:t, stars:0, first:{}}; if (!c.day.first || typeof c.day.first !== 'object') c.day.first = {}; c.day.stars = c.day.stars|0; return c.day; }
 function award(n, lvl, win){
   const c = C(), day = dayState(); let bonus = 0;
   if (win && !day.first[lvl]){ day.first[lvl] = 1; bonus = 1; }
